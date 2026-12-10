@@ -1,3 +1,5 @@
+import type { PizzaBuild } from './workshop'
+
 /** Tarifin hangi yemek türüne ait olduğu. */
 export type RecipeCategory =
   | 'pizza'
@@ -42,6 +44,8 @@ export interface Recipe {
   steps: RecipeStep[]
   /** Görsel adresi. Boşsa kategori renginde hazır bir kapak gösterilir. */
   imageUrl: string
+  /** Tarif pizza atölyesinde hazırlandıysa pizzanın görünümü. Varsa kapak olarak bu pizza çizilir. */
+  pizza?: PizzaBuild
   createdAt: string
   updatedAt: string
 }

@@ -59,9 +59,14 @@ export default function RecipesPage() {
           <h1 className="mt-2 text-4xl font-bold leading-tight sm:text-5xl">Bugün mutfakta ne pişiyor?</h1>
           <p className="mt-3 text-cream/90">Sevdiğin tarifleri kaydet, düzenle ve istediğin an bul.</p>
         </div>
-        <Link to="/tarif/yeni" className="w-fit rounded-full bg-cream px-6 py-3 font-semibold text-tomato shadow-sm hover:bg-white">
-          + Yeni tarif ekle
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link to="/atolye/pizza" className="w-fit rounded-full bg-cream px-6 py-3 font-semibold text-tomato shadow-sm hover:bg-white">
+            Atölyede pizza yap
+          </Link>
+          <Link to="/tarif/yeni" className="w-fit rounded-full border border-cream/60 px-6 py-3 font-semibold text-cream hover:bg-cream/10">
+            + Yeni tarif ekle
+          </Link>
+        </div>
       </section>
 
       <section className="space-y-4">

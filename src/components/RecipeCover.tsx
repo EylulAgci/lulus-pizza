@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { CATEGORIES } from '../data/categories'
 import type { Recipe } from '../interfaces/recipe'
+import PizzaPreview from './workshop/PizzaPreview'
 
 interface Props {
-  recipe: Pick<Recipe, 'title' | 'category' | 'imageUrl'>
+  recipe: Pick<Recipe, 'title' | 'category' | 'imageUrl' | 'pizza'>
   className?: string
 }
 
@@ -11,6 +12,15 @@ interface Props {
 export default function RecipeCover({ recipe, className = '' }: Props) {
   const [failed, setFailed] = useState(false)
   const category = CATEGORIES[recipe.category] ?? CATEGORIES.diger
+
+  // Atölyede hazırlanan pizza, kendi malzemeleriyle çizilir.
+  if (recipe.pizza && !recipe.imageUrl) {
+    return (
+      <div className={`grid place-items-center bg-[#efe3cf] ${className}`} role="img" aria-label={recipe.title}>
+        <PizzaPreview build={recipe.pizza} baked className="h-[88%] max-h-full" />
+      </div>
+    )
+  }
 
   if (recipe.imageUrl && !failed) {
     return (

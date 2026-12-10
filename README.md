@@ -11,6 +11,7 @@ Tariflerini ekleyip listeleyebileceğin, düzenleyip silebileceğin bir tarif si
 - **Güncelleme:** tarifin bütün alanları aynı form üzerinden düzenlenebilir.
 - **Silme:** silmeden önce onay penceresi gösterilir.
 - **Form doğrulama:** boş tarif adı, geçersiz porsiyon veya süre, malzemesiz ya da adımsız tarif kaydedilmez; hatalar alanın altında gösterilir.
+- **Pizza atölyesi:** pizza adım adım, etkileşimli olarak hazırlanır. Hamur malzemeleri kaseye, sos malzemeleri tencereye sürüklenir; sos kaşıkla karıştırılır, hamur merdaneyle açılır, üzerine sos dökülür, malzemeler pizzanın üstüne yerleştirilir ve pizza fırında pişirilir. Yan taraftaki not kağıdı eklenen her malzemeyi ve miktarını gösterir. Bitince pizza, malzemeleri ve yapılış adımlarıyla birlikte tariflere kaydedilir; kapağında hazırlanan pizzanın kendisi görünür. Malzemeler dokunarak da eklenebildiği için telefonda da kullanılabilir.
 - **Örnek tarifler:** ilk açılışta defter sekiz örnek tarifle başlar. Bütün tarifler silinirse örnekler tek tıkla geri getirilebilir.
 - Telefon, tablet ve bilgisayarda uyumlu görünüm.
 
@@ -48,13 +49,14 @@ Geliştirme sunucusu açıldıktan sonra terminalde yazan adres (varsayılan `ht
 ```
 src/
 ├── components/   → tekrar kullanılan arayüz parçaları (kart, form, onay penceresi, sayfa düzeni)
-├── pages/        → sayfalar (tarif listesi, detay, yeni tarif, düzenleme, bulunamadı)
-├── interfaces/   → tarif veri yapısının TypeScript tanımları
-├── services/     → LocalStorage okuma ve yazma işlemleri
-├── data/         → kategoriler, birimler ve örnek tarifler
+│   └── workshop/ → atölye parçaları (malzeme tepsisi, sürüklenebilir malzeme, not kağıdı, pizza çizimi)
+├── pages/        → sayfalar (tarif listesi, detay, yeni tarif, düzenleme, atölye, bulunamadı)
+├── interfaces/   → tarif ve atölye veri yapılarının TypeScript tanımları
+├── services/     → LocalStorage işlemleri ve atölyede hazırlanan pizzanın tarife çevrilmesi
+├── data/         → kategoriler, birimler, örnek tarifler ve atölye malzemeleri
 └── context/      → bildirim (toast) altyapısı
 public/
-├── images/       → tarif görselleri
+├── images/       → tarif ve atölye görselleri
 └── _redirects    → Netlify'da sayfa adreslerinin doğrudan açılabilmesi için yönlendirme
 ```
 
@@ -63,6 +65,8 @@ public/
 | Adres | Sayfa |
 |---|---|
 | `/` | Tarif listesi, arama ve kategori filtresi |
+| `/atolye` | Atölyede hazırlanacak yemeğin seçimi |
+| `/atolye/pizza` | Pizza atölyesi |
 | `/tarif/yeni` | Yeni tarif ekleme |
 | `/tarif/:id` | Tarif detayı |
 | `/tarif/:id/duzenle` | Tarifi düzenleme |
