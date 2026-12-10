@@ -1,6 +1,6 @@
-# Tarif Defteri
+# Recipe Website
 
-Tariflerini ekleyip listeleyebileceğin, düzenleyip silebileceğin bir tarif defteri. React, TypeScript ve Tailwind CSS ile geliştirildi. Veriler tarayıcının LocalStorage alanında saklanır; sunucu veya üyelik gerekmez.
+Tariflerini ekleyip listeleyebileceğin, düzenleyip silebileceğin bir tarif sitesi. React, TypeScript ve Tailwind CSS ile geliştirildi. Veriler tarayıcının LocalStorage alanında saklanır; sunucu veya üyelik gerekmez.
 
 > Bu proje geliştirme aşamasındadır. Canlı bağlantı ve ekran görüntüleri yayına alındıktan sonra eklenecektir.
 
@@ -69,7 +69,7 @@ public/
 
 ## Veri Saklama
 
-Tarifler tarayıcıda `tarif-defteri:recipes` anahtarıyla saklanır. Bu nedenle her ziyaretçinin defteri kendine aittir; bir cihazda eklenen tarif başka bir cihazda görünmez. Tarayıcı verileri temizlendiğinde eklenen tarifler de silinir.
+Tarifler tarayıcıda `recipe-website:recipes` anahtarıyla saklanır. Bu nedenle her ziyaretçinin defteri kendine aittir; bir cihazda eklenen tarif başka bir cihazda görünmez. Tarayıcı verileri temizlendiğinde eklenen tarifler de silinir.
 
 ## Hazırlayan
 

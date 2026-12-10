@@ -15,7 +15,7 @@ export default function Layout() {
                 <path d="M3 15h18M12 5v2" strokeLinecap="round" />
               </svg>
             </span>
-            <span className="whitespace-nowrap font-display text-lg font-bold sm:text-xl">Tarif Defteri</span>
+            <span className="whitespace-nowrap font-display text-lg font-bold sm:text-xl">Recipe Website</span>
           </Link>
           <nav className="flex items-center gap-1">
             <NavLink to="/" end className={navClass}>

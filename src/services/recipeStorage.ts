@@ -1,7 +1,7 @@
 import { SAMPLE_RECIPES } from '../data/sampleRecipes'
 import type { Recipe, RecipeInput } from '../interfaces/recipe'
 
-const STORAGE_KEY = 'tarif-defteri:recipes'
+const STORAGE_KEY = 'recipe-website:recipes'
 
 function newId(): string {
   return crypto.randomUUID()
