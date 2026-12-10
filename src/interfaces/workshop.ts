@@ -11,6 +11,11 @@ export interface WorkshopIngredient {
   units: string[]
   /** Pencere ilk açıldığında yazan miktar (varsayılan birimle). */
   amount: number
+  /**
+   * Kaba nasıl girdiği: `pour` akarak (un, su, yağ), `sprinkle` serpilerek (tuz, maya, kekik),
+   * `drop` bütün halde düşerek (domates, sarımsak). `color` akan/serpilen şeyin rengidir.
+   */
+  pour: { kind: 'pour' | 'sprinkle' | 'drop'; color: string }
 }
 
 /** Pizzanın üstüne serilen malzeme tanımı. */
@@ -20,26 +25,30 @@ export interface ToppingDefinition {
   image: string
   /** Not kağıdında parça sayısının yanında yazan birim (dilim, adet, tutam...). */
   unit: string
-  /** Bir parçanın pizza çapına oranı (0-1). */
-  size: number
-  /** Bir kez serpildiğinde pizzaya kaç parça düşer. */
+  /** Bütün pizzaya serpilmiş hali; pizza görseliyle aynı boyutta bir katman. */
+  layer: string
+  /** Bir kez serpildiğinde pizzaya kaç parça düşer (not kağıdında yazar). */
   count: number
   /** Pişince eriyen malzemeler (peynir) biraz büyür ve yumuşar. */
   melts?: boolean
 }
 
-/** Pizzanın üstündeki tek bir parça. Konumlar pizzaya göre 0-1 arasıdır. */
+/** Pizzaya serpilmiş bir malzeme ve kaç parça olduğu. */
 export interface PlacedTopping {
-  id: string
   toppingId: string
-  x: number
-  y: number
-  rotation: number
+  count: number
 }
 
 /** Atölyede hazırlanan pizzanın görünümü; tarifle birlikte saklanır. */
 export interface PizzaBuild {
+  /** Serpilme sırasıyla malzemeler. */
   toppings: PlacedTopping[]
+}
+
+/** Fırın ayarı: kaç derecede kaç dakika. */
+export interface BakeSetting {
+  temperature: number
+  minutes: number
 }
 
 /** Not kağıdındaki bir satır: hangi malzemeden hangi birimle ne kadar eklendiği. */

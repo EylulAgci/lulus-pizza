@@ -11,7 +11,7 @@ Tariflerini ekleyip listeleyebileceğin, düzenleyip silebileceğin bir tarif si
 - **Güncelleme:** tarifin bütün alanları aynı form üzerinden düzenlenebilir.
 - **Silme:** silmeden önce onay penceresi gösterilir.
 - **Form doğrulama:** boş tarif adı, geçersiz porsiyon veya süre, malzemesiz ya da adımsız tarif kaydedilmez; hatalar alanın altında gösterilir.
-- **Pizza atölyesi:** pizza dört adımda, etkileşimli olarak hazırlanır. Hamur malzemeleri yandan görünen bir miksere, sos malzemeleri ocaktaki tencereye sürüklenir; her malzeme eklenirken miktarı ve birimi (g, kg, ml, su bardağı gibi) küçük bir pencereden seçilir. Mikser çalıştırılınca hamur yoğrulur, sos kaşıkla karıştırılarak pişer. Ardından hamur kendiliğinden merdaneyle açılır ve soslanır. Malzemeler eldivenli bir elle tutulup pizzanın üstüne getirilir ve bütün pizzaya serpilir. Pizza fırında pişirilir. Yan taraftaki not kağıdı eklenen her malzemeyi ve miktarını gösterir, satıra dokunarak miktar değiştirilebilir. Bitince pizza, malzemeleri ve yapılış adımlarıyla birlikte tariflere kaydedilir; kapağında hazırlanan pizzanın kendisi görünür. Malzemeler dokunarak da eklenebildiği için telefonda da kullanılabilir.
+- **Pizza atölyesi:** pizza dört adımda, etkileşimli olarak hazırlanır. Hamur malzemeleri yandan görünen bir miksere, sos malzemeleri ocaktaki tencereye sürüklenir; her malzeme eklenirken miktarı ve birimi (g, kg, ml, su bardağı gibi) küçük bir pencereden seçilir. Un paketi, su bardağı ve yağ şişesi kabın üstünde eğilerek içindekini döker; tuz, maya ve kekik serpilir. Malzeme eklendikçe kasedeki karışım ve tencerede sos belirir. Mikser çalıştırılınca yoğurma kancası döner, sos kaşıkla karıştırılarak pişer. Ardından hamur kendiliğinden merdaneyle açılır ve soslanır. Malzemeler eldivenli bir elle tutulup pizzanın üstüne getirilir ve bütün pizzaya serpilir. Ardından pizza küreğe alınıp üstten görünen taş fırına götürülür. Pişme süresi mutfak zamanlayıcısının ibresi çevrilerek, sıcaklık ise bir çubukla seçilir; seçilen ayara göre pizza soluk, kıvamında ya da yanık çıkar ve sonunda kürekle fırından alınır. Yan taraftaki not kağıdı eklenen her malzemeyi ve miktarını gösterir, satıra dokunarak miktar değiştirilebilir. Bitince pizza, malzemeleri ve yapılış adımlarıyla birlikte tariflere kaydedilir; kapağında hazırlanan pizzanın kendisi görünür. Malzemeler dokunarak da eklenebildiği için telefonda da kullanılabilir.
 - **Örnek tarifler:** ilk açılışta defter sekiz örnek tarifle başlar. Bütün tarifler silinirse örnekler tek tıkla geri getirilebilir.
 - Telefon, tablet ve bilgisayarda uyumlu görünüm.
 
@@ -49,7 +49,7 @@ Geliştirme sunucusu açıldıktan sonra terminalde yazan adres (varsayılan `ht
 ```
 src/
 ├── components/   → tekrar kullanılan arayüz parçaları (kart, form, onay penceresi, sayfa düzeni)
-│   └── workshop/ → atölye parçaları (malzeme tepsisi, sürüklenebilir malzeme, not kağıdı, pizza çizimi)
+│   └── workshop/ → atölye parçaları (malzeme tepsisi, sürüklenebilir malzeme, not kağıdı, pizza çizimi, dökme animasyonu, mutfak zamanlayıcısı)
 ├── pages/        → sayfalar (tarif listesi, detay, yeni tarif, düzenleme, atölye, bulunamadı)
 ├── interfaces/   → tarif ve atölye veri yapılarının TypeScript tanımları
 ├── services/     → LocalStorage işlemleri ve atölyede hazırlanan pizzanın tarife çevrilmesi

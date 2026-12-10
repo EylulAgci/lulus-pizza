@@ -1,6 +1,6 @@
 import { countToppings, DOUGH_INGREDIENTS, SAUCE_INGREDIENTS } from '../data/pizzaWorkshop'
 import type { Ingredient, RecipeInput, RecipeStep } from '../interfaces/recipe'
-import type { AddedIngredient, PlacedTopping, WorkshopIngredient } from '../interfaces/workshop'
+import type { AddedIngredient, BakeSetting, PlacedTopping, WorkshopIngredient } from '../interfaces/workshop'
 import { newItemId } from './recipeStorage'
 
 interface PizzaWork {
@@ -9,6 +9,7 @@ interface PizzaWork {
   dough: AddedIngredient[]
   sauce: AddedIngredient[]
   toppings: PlacedTopping[]
+  bake: BakeSetting
 }
 
 const toIngredients = (items: AddedIngredient[], definitions: WorkshopIngredient[], group: string): Ingredient[] =>
@@ -41,8 +42,8 @@ export function pizzaToRecipe(work: PizzaWork): RecipeInput {
     step('Hamurun üzeri örtülür ve ılık bir yerde ikiye katlanana kadar mayalanmaya bırakılır.', 45),
     step(`${joinNames(sauce.map((item) => item.name))} tencerede kısık ateşte karıştırılarak koyulaşana kadar pişirilir.`, 10),
     step('Hamur merdaneyle yuvarlak açılır ve üzerine sos sürülür.', 5),
-    step(`Üzerine ${joinNames(toppings.map((item) => item.name))} yerleştirilir.`, 5),
-    step('250 derecede ısıtılmış fırında kenarları kızarana kadar pişirilir.', 12),
+    step(`Üzerine ${joinNames(toppings.map((item) => item.name))} serpilir.`, 5),
+    step(`Kürekle ${work.bake.temperature} derecede ısıtılmış taş fırına verilir ve ${work.bake.minutes} dakika pişirilir.`, work.bake.minutes),
   ]
 
   return {

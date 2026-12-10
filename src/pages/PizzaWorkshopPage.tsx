@@ -1,39 +1,52 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AmountDialog from '../components/workshop/AmountDialog'
 import IngredientTray from '../components/workshop/IngredientTray'
+import KitchenTimer from '../components/workshop/KitchenTimer'
 import NotePaper, { type NoteSection } from '../components/workshop/NotePaper'
 import PizzaPreview from '../components/workshop/PizzaPreview'
+import PourAnimation, { POUR_MS } from '../components/workshop/PourAnimation'
 import { useToast } from '../context/toastContext'
 import {
+  BAKE_LIMITS,
+  DEFAULT_BAKE,
   DOUGH_INGREDIENTS,
+  doneness,
   findTopping,
   PIZZA_STEPS,
   REQUIRED_DOUGH,
   REQUIRED_SAUCE,
   SAUCE_INGREDIENTS,
-  spreadTopping,
   TOPPINGS,
   workshopImage,
 } from '../data/pizzaWorkshop'
-import type { AddedIngredient, PlacedTopping, WorkshopIngredient } from '../interfaces/workshop'
+import type { AddedIngredient, BakeSetting, PlacedTopping, WorkshopIngredient } from '../interfaces/workshop'
 import { pizzaToRecipe } from '../services/pizzaRecipe'
 import { createRecipe, newItemId } from '../services/recipeStorage'
 
 type Point = { x: number; y: number } | null
-type OvenState = 'idle' | 'baking' | 'done'
+/** Fırın adımının aşamaları: ayar, küreğe alıp fırına koyma, pişme, küreğe alıp çıkarma, bitti. */
+type OvenPhase = 'setup' | 'loading' | 'baking' | 'unloading' | 'done'
 
-const BAKE_SECONDS = 5
-const MIX_MS = 2600
-const COOK_MS = 2600
+const MIX_MS = 2800
+const COOK_MS = 2800
 const ROLL_MS = 1800
-const POUR_MS = 1500
+const SAUCE_POUR_MS = 1500
+const PEEL_IN_MS = 800
+const PEEL_OUT_MS = 900
+const BAKE_MS = 4500
 /** Malzemelerin bırakılabileceği daire (pizza çapına oranla yarıçap). */
 const PIZZA_RADIUS = 0.45
 
-/** Yandan görünen mikser kasesinin ve tencerenin ağzı: düşen malzemeler buraya iner (sahneye göre %). */
-const MIXER_MOUTH = { left: 38, top: 38 }
-const POT_MOUTH = { left: 33, top: 22 }
+/**
+ * Dökülen malzemelerin indiği yer (sahneye göre %). Mikserin başı kasenin üstünü kapattığı için
+ * malzemeler kasenin sol tarafından dökülür; tencerede üstü açık olduğundan sağdan.
+ */
+const MIXER_MOUTH = { left: 21, top: 46 }
+const POT_MOUTH = { left: 31, top: 29 }
+/** Mikserin yoğurma kancasının bulunduğu bölge (görsele göre %) ve döndüğü eksen. */
+const HOOK_CLIP = 'inset(35% 54% 46% 30%)'
+const HOOK_AXIS = '38.3% 50%'
 
 const isInside = (point: { x: number; y: number }, element: HTMLElement | null) => {
   if (!element) return false
@@ -46,6 +59,12 @@ const primaryButton =
 const secondaryButton = 'rounded-full border border-line bg-paper px-5 py-3 font-semibold transition hover:border-ink disabled:opacity-40'
 
 const definitionsOf = (section: NoteSection) => (section === 'dough' ? DOUGH_INGREDIENTS : SAUCE_INGREDIENTS)
+
+const DONENESS_MESSAGE = {
+  pale: 'Pizza biraz soluk kaldı; bir dahaki sefere sıcaklığı veya süreyi artırabilirsin.',
+  ok: 'Afiyet olsun! Pizzan tam kıvamında pişti.',
+  burnt: 'Kenarlar biraz yanmış; bir dahaki sefere sıcaklığı veya süreyi azaltabilirsin.',
+}
 
 /** Sürüklerken görünen şekil: eldivenli bir el, parmaklarının arasında bir tutam malzeme. */
 function HandGhost({ image }: { image: string }) {
@@ -61,6 +80,22 @@ function HandGhost({ image }: { image: string }) {
         style={{ width: size, height: size, left: size / 2 - 0.25 * size, top: size / 2 - 0.42 * size }}
       />
     </div>
+  )
+}
+
+/**
+ * Pizza küreği: yuvarlak ağzı pizzanın tam altına gelecek şekilde çizilir.
+ * Görselde ağzın çapı genişliğin %62'si, merkezi yukarıdan %34'te; pizza kutusu da kareyi doldurur.
+ */
+function Peel({ className = '', style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <img
+      src={workshopImage('kurek')}
+      alt=""
+      draggable={false}
+      className={`pointer-events-none absolute max-w-none select-none drop-shadow-xl ${className}`}
+      style={{ width: '152%', left: '-26%', top: '-2%', ...style }}
+    />
   )
 }
 
@@ -81,18 +116,22 @@ export default function PizzaWorkshopPage() {
 
   /** Miktar penceresinde açık olan malzeme. */
   const [dialog, setDialog] = useState<{ section: NoteSection; id: string } | null>(null)
-  /** Miksere/tencereye düşmekte olan malzemeler (yalnızca animasyon için). */
-  const [drops, setDrops] = useState<{ key: string; image: string }[]>([])
+  /** Şu an dökülmekte olan malzemeler (yalnızca animasyon için). */
+  const [pours, setPours] = useState<{ key: string; ingredient: WorkshopIngredient }[]>([])
 
   const [rolled, setRolled] = useState(false)
   const [rolling, setRolling] = useState(false)
   const [sauced, setSauced] = useState(false)
-  const [pouring, setPouring] = useState(false)
+  const [pouringSauce, setPouringSauce] = useState(false)
 
   const [toppings, setToppings] = useState<PlacedTopping[]>([])
+  const [spreadFrom, setSpreadFrom] = useState<{ toppingId: string; x: number; y: number } | null>(null)
+  /** Malzemeler bitince kürek pizzanın altına girer (`in`) ve pizzayla birlikte aşağı kayar (`out`). */
+  const [peel, setPeel] = useState<'none' | 'in' | 'out'>('none')
 
-  const [oven, setOven] = useState<OvenState>('idle')
-  const [secondsLeft, setSecondsLeft] = useState(BAKE_SECONDS)
+  const [bake, setBake] = useState<BakeSetting>(DEFAULT_BAKE)
+  const [ovenPhase, setOvenPhase] = useState<OvenPhase>('setup')
+  const [bakeProgress, setBakeProgress] = useState(0)
   const [title, setTitle] = useState('Benim Pizzam')
   const [servings, setServings] = useState(2)
 
@@ -101,7 +140,9 @@ export default function PizzaWorkshopPage() {
   const timers = useRef<number[]>([])
 
   const step = PIZZA_STEPS[stepIndex]
-  const busy = mixing || cooking || rolling || pouring || oven === 'baking'
+  const ovenBusy = ovenPhase === 'loading' || ovenPhase === 'baking' || ovenPhase === 'unloading'
+  const busy = mixing || cooking || rolling || pouringSauce || peel !== 'none' || ovenBusy || pours.length > 0
+  const result = doneness(bake)
 
   // Sayfadan çıkılırsa bekleyen animasyon zamanlayıcıları temizlenir.
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), [])
@@ -137,10 +178,10 @@ export default function PizzaWorkshopPage() {
       return
     }
     setListOf(section)((list) => [...list, { ingredientId: id, amount, unit }])
-    setMessage(`${definition.name} ${section === 'dough' ? 'miksere' : 'tencereye'} eklendi.`)
+    setMessage(`${definition.name} ${section === 'dough' ? 'miksere' : 'tencereye'} ekleniyor...`)
     const key = newItemId()
-    setDrops((list) => [...list, { key, image: definition.image }])
-    later(() => setDrops((list) => list.filter((drop) => drop.key !== key)), 900)
+    setPours((list) => [...list, { key, ingredient: definition }])
+    later(() => setPours((list) => list.filter((pour) => pour.key !== key)), POUR_MS)
   }
 
   function removeIngredient(section: NoteSection, id: string) {
@@ -193,28 +234,28 @@ export default function PizzaWorkshopPage() {
     later(() => {
       setRolling(false)
       setRolled(true)
-      setPouring(true)
+      setPouringSauce(true)
       setMessage('Sos hamura dökülüyor...')
     }, ROLL_MS)
     later(() => {
-      setPouring(false)
+      setPouringSauce(false)
       setSauced(true)
       setMessage('Hamur hazır. Malzemeleri pizzanın üstüne getir.')
-    }, ROLL_MS + POUR_MS)
+    }, ROLL_MS + SAUCE_POUR_MS)
   }
 
-  // ---- Malzemeler: her malzeme bütün pizzaya bir katman olarak serpilir ----
+  // ---- Malzemeler: her malzeme bütün pizzaya tek bir katman olarak serpilir ----
 
   function addTopping(toppingId: string, point: Point) {
     const topping = findTopping(toppingId)
     if (!topping) return
-    const exists = toppings.some((piece) => piece.toppingId === toppingId)
+    const exists = toppings.some((item) => item.toppingId === toppingId)
+    let origin = { x: 0.5, y: 0.5 }
     if (point) {
       const rect = pizzaRef.current?.getBoundingClientRect()
       if (!rect) return
-      const x = (point.x - rect.left) / rect.width
-      const y = (point.y - rect.top) / rect.height
-      if (Math.hypot(x - 0.5, y - 0.5) > PIZZA_RADIUS) {
+      origin = { x: (point.x - rect.left) / rect.width, y: (point.y - rect.top) / rect.height }
+      if (Math.hypot(origin.x - 0.5, origin.y - 0.5) > PIZZA_RADIUS) {
         setMessage(`${topping.name} pizzanın dışına düştü. Elini pizzanın üstüne getirip bırak.`)
         return
       }
@@ -223,28 +264,46 @@ export default function PizzaWorkshopPage() {
         return
       }
     } else if (exists) {
-      // Dokunuşla açılıp kapanır: ikinci dokunuş katmanı kaldırır.
-      setToppings((list) => list.filter((piece) => piece.toppingId !== toppingId))
+      // Dokunuşla açılıp kapanır: ikinci dokunuş malzemeyi kaldırır.
+      setToppings((list) => list.filter((item) => item.toppingId !== toppingId))
       setMessage(`${topping.name} kaldırıldı.`)
       return
     }
-    setToppings((list) => [...list, ...spreadTopping(topping, newItemId)])
+    setSpreadFrom({ toppingId, ...origin })
+    setToppings((list) => [...list, { toppingId, count: topping.count }])
     setMessage(`${topping.name} pizzaya serpildi.`)
+  }
+
+  /** Kürek pizzanın altına girer, pizzayla birlikte aşağı kayar ve fırın adımına geçilir. */
+  function carryToOven() {
+    setMessage('Pizza küreğe alınıyor...')
+    setPeel('in')
+    later(() => setPeel('out'), PEEL_IN_MS + 250)
+    later(() => {
+      setPeel('none')
+      goTo(3)
+    }, PEEL_IN_MS + 250 + PEEL_OUT_MS)
   }
 
   // ---- Fırın ----
 
-  function bake() {
-    setOven('baking')
-    setSecondsLeft(BAKE_SECONDS)
-    setMessage('Pizza fırında...')
-    for (let second = 1; second <= BAKE_SECONDS; second++) {
-      later(() => setSecondsLeft(BAKE_SECONDS - second), second * 1000)
-    }
+  function startBaking() {
+    setOvenPhase('loading')
+    setMessage('Pizza küreğe alındı, fırına giriyor...')
     later(() => {
-      setOven('done')
-      setMessage('Afiyet olsun! Pizzan pişti.')
-    }, BAKE_SECONDS * 1000 + 200)
+      setOvenPhase('baking')
+      setMessage(`Pizza ${bake.temperature} °C'de pişiyor...`)
+      const ticks = 30
+      for (let tick = 1; tick <= ticks; tick++) later(() => setBakeProgress(tick / ticks), (BAKE_MS / ticks) * tick)
+    }, 1300)
+    later(() => {
+      setOvenPhase('unloading')
+      setMessage('Kürekle fırından çıkarılıyor...')
+    }, 1300 + BAKE_MS + 200)
+    later(() => {
+      setOvenPhase('done')
+      setMessage(DONENESS_MESSAGE[result])
+    }, 1300 + BAKE_MS + 200 + PEEL_IN_MS + PEEL_OUT_MS)
   }
 
   function save() {
@@ -253,7 +312,7 @@ export default function PizzaWorkshopPage() {
       setMessage('Pizzana bir ad ver.')
       return
     }
-    const recipe = createRecipe(pizzaToRecipe({ title: name.slice(0, 80), servings, dough, sauce, toppings }))
+    const recipe = createRecipe(pizzaToRecipe({ title: name.slice(0, 80), servings, dough, sauce, toppings, bake }))
     showToast('Pizzan tariflere eklendi')
     navigate(`/tarif/${recipe.id}`)
   }
@@ -269,13 +328,17 @@ export default function PizzaWorkshopPage() {
     setSauceCooked(false)
     setCooking(false)
     setDialog(null)
-    setDrops([])
+    setPours([])
     setRolled(false)
     setRolling(false)
     setSauced(false)
-    setPouring(false)
+    setPouringSauce(false)
     setToppings([])
-    setOven('idle')
+    setSpreadFrom(null)
+    setPeel('none')
+    setBake(DEFAULT_BAKE)
+    setOvenPhase('setup')
+    setBakeProgress(0)
     setMessage('')
   }
 
@@ -291,11 +354,18 @@ export default function PizzaWorkshopPage() {
   function next() {
     if (step.id === 'hamur' && !doughMixed) return mixDough()
     if (step.id === 'sos' && !sauceCooked) return cookSauce()
+    if (step.id === 'malzeme') return carryToOven()
     goTo(stepIndex + 1)
   }
 
   const nextLabel =
-    step.id === 'hamur' && !doughMixed ? 'Mikseri çalıştır →' : step.id === 'sos' && !sauceCooked ? 'Sosu pişir →' : 'Sonraki adım →'
+    step.id === 'hamur' && !doughMixed
+      ? 'Mikseri çalıştır →'
+      : step.id === 'sos' && !sauceCooked
+        ? 'Sosu pişir →'
+        : step.id === 'malzeme'
+          ? 'Fırına götür →'
+          : 'Sonraki adım →'
   const canContinue = [dough.length > 0, sauce.length > 0, toppings.length > 0, false][stepIndex]
   const continueHint = ['Önce miksere malzeme ekle.', 'Önce tencereye malzeme ekle.', 'Devam etmek için en az bir malzeme serp.', ''][stepIndex]
 
@@ -304,36 +374,46 @@ export default function PizzaWorkshopPage() {
     sauceCooked && 'Sos ocakta pişirildi',
     rolled && 'Hamur merdaneyle açıldı',
     sauced && 'Sos hamura sürüldü',
-    oven === 'done' && 'Pizza fırında pişti',
+    ovenPhase === 'done' && `Pizza ${bake.temperature} °C'de ${bake.minutes} dakika pişti`,
   ].filter((text): text is string => Boolean(text))
 
   // ---- Görünüm ----
 
-  const fallingDrops = (mouth: { left: number; top: number }) =>
-    drops.map((drop) => (
-      <img
-        key={drop.key}
-        src={workshopImage(drop.image)}
-        alt=""
-        className="pointer-events-none absolute w-[18%] animate-[fall-in_0.9s_ease-in_forwards] drop-shadow-lg"
-        style={{ left: `${mouth.left}%`, top: `${mouth.top}%` }}
-      />
-    ))
+  const pourAnimations = (mouth: { left: number; top: number }, side: 'left' | 'right') =>
+    pours.map((pour) => <PourAnimation key={pour.key} ingredient={pour.ingredient} mouth={mouth} side={side} />)
 
   let stage: ReactNode
   let tray: ReactNode = null
   let actions: ReactNode = null
 
   if (step.id === 'hamur') {
+    // Kasedeki karışım: malzeme eklendikçe kasede yükselir, mikser çalışınca pürüzsüz hamura dönüşür.
+    const fill = doughMixed || mixing ? 1 : dough.length ? Math.min(0.9, 0.45 + dough.length * 0.1) : 0
+    const fillTop = doughMixed || mixing ? 0 : 47 - dough.length * 1.6
     stage = (
       <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-md">
         <div className={`absolute inset-0 ${mixing ? 'animate-[mixer-run_0.09s_linear_infinite]' : ''}`}>
+          <img src={workshopImage('mikser-bos')} alt="Stand mikser" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl" />
           <img
-            src={workshopImage(doughMixed ? 'mikser-hamur' : 'mikser-bos')}
-            alt={doughMixed ? 'Hamuru yoğurmuş mikser' : 'Stand mikser'}
+            src={workshopImage('mikser-hamur')}
+            alt={doughMixed ? 'Kasede yoğrulmuş hamur' : ''}
             draggable={false}
-            className="h-full w-full select-none object-contain drop-shadow-xl"
+            className="absolute inset-0 h-full w-full select-none object-contain"
+            style={{
+              opacity: fill,
+              clipPath: `inset(${fillTop}% 0 0 0)`,
+              filter: doughMixed ? 'none' : 'brightness(1.15) saturate(0.45)',
+              transition: `opacity ${mixing ? MIX_MS : 500}ms ease-in-out, filter ${mixing ? MIX_MS : 500}ms ease-in-out, clip-path ${mixing ? MIX_MS : 500}ms ease-in-out`,
+            }}
           />
+          {mixing && (
+            // Kancanın olduğu bölge kendi ekseninde yatay olarak çevrilerek dönüyormuş gibi gösterilir.
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 animate-[hook-spin_0.32s_linear_infinite] bg-contain bg-center bg-no-repeat"
+              style={{ backgroundImage: `url(${workshopImage('mikser-hamur')})`, clipPath: HOOK_CLIP, transformOrigin: HOOK_AXIS }}
+            />
+          )}
         </div>
         {mixing && (
           <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-ink/75 px-3 py-1 text-sm font-semibold text-cream">
@@ -341,7 +421,7 @@ export default function PizzaWorkshopPage() {
             Çalışıyor
           </span>
         )}
-        {fallingDrops(MIXER_MOUTH)}
+        {pourAnimations(MIXER_MOUTH, 'left')}
       </div>
     )
     tray = (
@@ -354,33 +434,41 @@ export default function PizzaWorkshopPage() {
       />
     )
   } else if (step.id === 'sos') {
+    // Tencerenin içi: malzeme eklendikçe çiğ domates sosu belirir, pişince koyulaşır.
+    const fill = sauceCooked || cooking ? 1 : sauce.length ? Math.min(0.9, 0.5 + sauce.length * 0.1) : 0
     stage = (
       <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-md">
+        <img src={workshopImage('ocak-bos')} alt="Ocakta sos tenceresi" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl" />
         <img
-          src={workshopImage(sauceCooked ? 'ocak-sos' : 'ocak-bos')}
-          alt={sauceCooked ? 'Ocakta pişmiş domates sosu' : 'Ocakta boş sos tenceresi'}
+          src={workshopImage('ocak-sos')}
+          alt={sauce.length ? 'Tencerede domates sosu' : ''}
           draggable={false}
-          className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl"
+          className="absolute inset-0 h-full w-full select-none object-contain"
+          style={{
+            opacity: fill,
+            filter: sauceCooked ? 'none' : 'saturate(0.85) brightness(1.08)',
+            transition: `opacity 600ms ease-out, filter ${cooking ? COOK_MS : 600}ms ease-in-out`,
+          }}
         />
-        {(cooking || sauceCooked) &&
+        {cooking &&
           [0, 1, 2].map((index) => (
             <span
               key={index}
               aria-hidden="true"
               className="absolute h-10 w-10 rounded-full bg-white/70 blur-md"
-              style={{
-                left: `${POT_MOUTH.left - 8 + index * 8}%`,
-                top: `${POT_MOUTH.top - 14}%`,
-                animation: `steam 2.2s ease-out ${index * 0.6}s infinite`,
-              }}
+              style={{ left: `${POT_MOUTH.left - 8 + index * 8}%`, top: `${POT_MOUTH.top - 12}%`, animation: `steam 2.2s ease-out ${index * 0.6}s infinite` }}
             />
           ))}
         {cooking && (
-          <div className="pointer-events-none absolute h-[40%] w-[40%]" style={{ left: `${POT_MOUTH.left - 13}%`, top: `${POT_MOUTH.top - 24}%` }}>
-            <img src={workshopImage('kasik')} alt="" className="h-full w-full animate-[spoon-stir_0.8s_ease-in-out_infinite] object-contain drop-shadow-lg" />
+          // Kaşığın sosa batan kısmı tencerenin ağız çizgisinin altında kalır, yalnızca sapı görünür.
+          <div className="pointer-events-none absolute inset-0" style={{ clipPath: `inset(0 0 ${100 - POT_MOUTH.top - 3}% 0)` }}>
+            <div className="absolute h-[36%] w-[36%] animate-[spoon-stir_1s_ease-in-out_infinite]" style={{ left: `${POT_MOUTH.left - 14}%`, top: `${POT_MOUTH.top - 22}%` }}>
+              {/* Görselde kaşığın çukuru solda; -70 derece çevrilince çukur sosa, sap sağ üste bakar. */}
+              <img src={workshopImage('kasik')} alt="" className="h-full w-full object-contain drop-shadow-lg" style={{ transform: 'rotate(-70deg)' }} />
+            </div>
           </div>
         )}
-        {fallingDrops(POT_MOUTH)}
+        {pourAnimations(POT_MOUTH, 'right')}
       </div>
     )
     tray = (
@@ -394,8 +482,15 @@ export default function PizzaWorkshopPage() {
     )
   } else if (step.id === 'malzeme') {
     stage = sauced ? (
-      <div ref={pizzaRef} className="mx-auto w-full max-w-md">
-        <PizzaPreview build={{ toppings }} />
+      <div className="relative mx-auto w-full max-w-md">
+        <div
+          ref={pizzaRef}
+          className="relative"
+          style={peel === 'out' ? { animation: `slide-down ${PEEL_OUT_MS}ms ease-in forwards` } : undefined}
+        >
+          {peel !== 'none' && <Peel style={{ animation: peel === 'in' ? `peel-in ${PEEL_IN_MS}ms ease-out` : undefined }} />}
+          <PizzaPreview build={{ toppings }} spreadFrom={spreadFrom} className="relative" />
+        </div>
       </div>
     ) : (
       <div className="relative mx-auto aspect-square w-full max-w-md">
@@ -415,7 +510,7 @@ export default function PizzaWorkshopPage() {
           src={workshopImage('soslu-hamur')}
           alt=""
           draggable={false}
-          className={`absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-[1200ms] ${pouring ? 'opacity-100' : 'opacity-0'}`}
+          className={`absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-[1200ms] ${pouringSauce ? 'opacity-100' : 'opacity-0'}`}
         />
         {!rolled && (
           <img
@@ -425,7 +520,7 @@ export default function PizzaWorkshopPage() {
             className={`pointer-events-none absolute top-1/2 left-1/2 w-[95%] select-none drop-shadow-xl ${rolling ? 'animate-[roll_0.9s_ease-in-out_2]' : '-translate-x-1/2 -translate-y-[84%]'}`}
           />
         )}
-        {pouring && (
+        {pouringSauce && (
           <img
             src={workshopImage('tencere-sos')}
             alt=""
@@ -438,49 +533,106 @@ export default function PizzaWorkshopPage() {
       <IngredientTray
         title="Malzemeler"
         items={TOPPINGS}
-        selected={[...new Set(toppings.map((piece) => piece.toppingId))]}
-        disabled={!sauced}
+        selected={toppings.map((item) => item.toppingId)}
+        disabled={!sauced || peel !== 'none'}
         ghost={(item) => <HandGhost image={item.image} />}
         onAdd={addTopping}
       />
     )
-    actions = sauced ? (
-      <button type="button" className={secondaryButton} onClick={() => setToppings([])} disabled={toppings.length === 0}>
-        Hepsini kaldır
-      </button>
-    ) : null
-  } else {
-    stage =
-      oven === 'done' ? (
-        <div className="mx-auto w-full max-w-md animate-[float-in_0.6s_ease-out]">
-          <PizzaPreview build={{ toppings }} baked />
-        </div>
-      ) : (
-        <div className="relative mx-auto aspect-[4/3] w-full max-w-lg overflow-hidden rounded-[2.5rem] border-[14px] border-stone-700 bg-stone-900 shadow-2xl">
-          <div
-            className={`absolute inset-0 transition-opacity duration-700 ${oven === 'baking' ? 'animate-[glow_1.2s_ease-in-out_infinite] opacity-100' : 'opacity-30'}`}
-            style={{ background: 'radial-gradient(ellipse at 50% 90%, #ff8a3d 0%, #c2412d 35%, #2b1a14 75%)' }}
-          />
-          <div className={`absolute inset-x-[18%] bottom-[8%] ${oven === 'baking' ? 'animate-[slide-in-oven_0.8s_ease-out]' : ''}`}>
-            <PizzaPreview build={{ toppings }} className={oven === 'baking' ? 'brightness-90' : ''} />
-          </div>
-          {oven === 'baking' && (
-            <p aria-live="polite" className="absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-4 py-1 font-display text-2xl font-bold text-orange-200">
-              {secondsLeft} sn
-            </p>
-          )}
-        </div>
-      )
     actions =
-      oven === 'done' ? null : (
-        <button type="button" className={primaryButton} onClick={bake} disabled={oven === 'baking'}>
-          {oven === 'baking' ? 'Pişiyor...' : 'Fırına ver'}
+      sauced && peel === 'none' ? (
+        <button type="button" className={secondaryButton} onClick={() => setToppings([])} disabled={toppings.length === 0}>
+          Hepsini kaldır
         </button>
-      )
+      ) : null
+  } else if (ovenPhase === 'done') {
+    stage = (
+      <div className="mx-auto w-full max-w-md animate-[float-in_0.6s_ease-out]">
+        <PizzaPreview build={{ toppings }} baked doneness={result} />
+      </div>
+    )
+  } else {
+    // Fırının içi tam üstten: pizza taş tabanın ortasına konur.
+    const inOven = ovenPhase === 'baking' || ovenPhase === 'unloading'
+    stage = (
+      <div className="relative mx-auto aspect-square w-full max-w-lg overflow-hidden rounded-3xl shadow-2xl">
+        <img src={workshopImage('firin-ic')} alt="Odun ateşli taş fırının içi" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${ovenPhase === 'baking' ? 'animate-[glow_1.1s_ease-in-out_infinite] opacity-100' : 'opacity-0'}`}
+          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(255,140,50,0.55) 0%, rgba(194,65,45,0.25) 40%, transparent 70%)' }}
+        />
+        {(ovenPhase === 'loading' || inOven) && (
+          <div
+            className="absolute top-[22%] left-[22%] w-[56%]"
+            style={
+              ovenPhase === 'loading'
+                ? { animation: 'slide-up-in 1.1s ease-out' }
+                : ovenPhase === 'unloading'
+                  ? { animation: `slide-down ${PEEL_OUT_MS}ms ease-in ${PEEL_IN_MS}ms forwards` }
+                  : undefined
+            }
+          >
+            {(ovenPhase === 'loading' || ovenPhase === 'unloading') && (
+              <Peel
+                style={
+                  ovenPhase === 'loading'
+                    ? { animation: 'slide-down 0.6s ease-in 0.9s forwards' }
+                    : { animation: `peel-in ${PEEL_IN_MS}ms ease-out` }
+                }
+              />
+            )}
+            <div className="relative">
+              <PizzaPreview build={{ toppings }} />
+              {/* Pişme ilerledikçe pişmiş hali yavaş yavaş belirir. */}
+              <div className="absolute inset-0" style={{ opacity: ovenPhase === 'unloading' ? 1 : bakeProgress }}>
+                <PizzaPreview build={{ toppings }} baked doneness={result} />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    )
   }
 
   const dialogIngredient = dialog ? (definitionsOf(dialog.section).find((d) => d.id === dialog.id) ?? null) : null
   const dialogCurrent = dialog ? (listOf(dialog.section).find((item) => item.ingredientId === dialog.id) ?? null) : null
+
+  const ovenControls = step.id === 'firin' && ovenPhase !== 'done' && (
+    <div className="mx-auto grid max-w-lg items-center gap-6 rounded-3xl border border-line bg-paper p-5 sm:grid-cols-[auto_1fr]">
+      <KitchenTimer
+        value={bake.minutes}
+        onChange={(minutes) => setBake((current) => ({ ...current, minutes }))}
+        remaining={ovenPhase === 'setup' ? null : bake.minutes * (1 - bakeProgress)}
+      />
+      <div className="space-y-3">
+        <label htmlFor="oven-temperature" className="flex items-baseline justify-between font-semibold">
+          Fırın sıcaklığı
+          <span className="font-display text-2xl text-tomato">{bake.temperature} °C</span>
+        </label>
+        <input
+          id="oven-temperature"
+          type="range"
+          min={BAKE_LIMITS.minTemperature}
+          max={BAKE_LIMITS.maxTemperature}
+          step={10}
+          value={bake.temperature}
+          disabled={ovenPhase !== 'setup'}
+          onChange={(event) => setBake((current) => ({ ...current, temperature: Number(event.target.value) }))}
+          className="h-3 w-full cursor-pointer appearance-none rounded-full accent-tomato disabled:cursor-not-allowed"
+          style={{ background: 'linear-gradient(to right, #f6d365, #f59e0b, #c2412d, #7f1d1d)' }}
+        />
+        <div className="flex justify-between text-xs text-muted">
+          <span>{BAKE_LIMITS.minTemperature} °C</span>
+          <span>{BAKE_LIMITS.maxTemperature} °C</span>
+        </div>
+        <p className="text-sm text-muted">Zamanlayıcının ibresini çevirerek süreyi seç. Taş fırında pizza genellikle 250 °C'de 10-12 dakikada pişer.</p>
+        <button type="button" className={`${primaryButton} w-full`} onClick={startBaking} disabled={ovenPhase !== 'setup'}>
+          {ovenPhase === 'setup' ? 'Tamam, fırına ver' : 'Pişiyor...'}
+        </button>
+      </div>
+    </div>
+  )
 
   return (
     <div className="space-y-6">
@@ -517,9 +669,9 @@ export default function PizzaWorkshopPage() {
         <section className="order-1 min-w-0 space-y-4 lg:order-2" aria-labelledby="step-title">
           <div>
             <h2 id="step-title" className="text-2xl font-bold">
-              {oven === 'done' ? 'Afiyet olsun!' : step.title}
+              {ovenPhase === 'done' ? 'Pizzan hazır!' : step.title}
             </h2>
-            <p className="mt-1 text-muted">{oven === 'done' ? 'Pizzana bir ad ver ve tariflerine kaydet.' : step.hint}</p>
+            <p className="mt-1 text-muted">{ovenPhase === 'done' ? 'Pizzana bir ad ver ve tariflerine kaydet.' : step.hint}</p>
           </div>
 
           {/* Telefonda tepsi, sürükleme mesafesi kısa olsun diye sahnenin hemen üstünde durur. */}
@@ -536,9 +688,11 @@ export default function PizzaWorkshopPage() {
             {message}
           </p>
 
+          {ovenControls}
+
           {actions && <div className="flex flex-wrap justify-center gap-3">{actions}</div>}
 
-          {oven === 'done' && (
+          {ovenPhase === 'done' && (
             <form
               className="mx-auto max-w-md space-y-4 rounded-3xl border border-line bg-paper p-5"
               onSubmit={(event) => {
@@ -587,7 +741,7 @@ export default function PizzaWorkshopPage() {
           )}
 
           <div className="flex items-center justify-between gap-3 border-t border-line pt-4">
-            <button type="button" className={secondaryButton} onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0 || busy || oven !== 'idle'}>
+            <button type="button" className={secondaryButton} onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0 || busy || ovenPhase !== 'setup'}>
               ← Geri
             </button>
             {stepIndex < PIZZA_STEPS.length - 1 && (
@@ -607,10 +761,18 @@ export default function PizzaWorkshopPage() {
             sauce={sauce}
             toppings={toppings}
             done={done}
-            editable={step.id === 'hamur' && !doughMixed && !mixing ? 'dough' : step.id === 'sos' && !sauceCooked && !cooking ? 'sauce' : step.id === 'malzeme' && sauced ? 'toppings' : null}
+            editable={
+              step.id === 'hamur' && !doughMixed && !mixing
+                ? 'dough'
+                : step.id === 'sos' && !sauceCooked && !cooking
+                  ? 'sauce'
+                  : step.id === 'malzeme' && sauced && peel === 'none'
+                    ? 'toppings'
+                    : null
+            }
             onEdit={(section, id) => setDialog({ section, id })}
             onRemove={removeIngredient}
-            onRemoveTopping={(toppingId) => setToppings((list) => list.filter((piece) => piece.toppingId !== toppingId))}
+            onRemoveTopping={(toppingId) => setToppings((list) => list.filter((item) => item.toppingId !== toppingId))}
           />
         </div>
       </div>
