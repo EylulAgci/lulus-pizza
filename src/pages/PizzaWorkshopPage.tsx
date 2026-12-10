@@ -53,6 +53,15 @@ const PHOTO_ARCH_TOP = 77
 const OVEN_MOUTH: OvenMouth = { x: photoX(49.4), top: photoY(PHOTO_ARCH_TOP), bottom: photoY(87.7), width: photoX(63.8) - photoX(35) }
 /** Fotoğraf kenarlarından taş zemine yumuşakça kaybolur. */
 const PHOTO_MASK = 'linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, black 93%, transparent)'
+/**
+ * Ayar yapılırken fırın biraz geride (yukarıda) durur, gövdesinin az kısmı görünür. Pizza fırına verilince fırın
+ * yumuşakça öne gelir ve ağzıyla birlikte tamamı görünür. Kayma, sahne yüksekliğinin %12'sidir.
+ */
+const OVEN_BACK_SHIFT = 12
+const ovenBackStyle = (back: boolean): CSSProperties => ({
+  transform: back ? `translateY(-${(OVEN_BACK_SHIFT / PHOTO_HEIGHT) * 100}%)` : 'none',
+  transition: 'transform 700ms ease-in-out',
+})
 const photoStyle: CSSProperties = {
   left: `${PHOTO.left}%`,
   top: `${PHOTO.top}%`,
@@ -627,7 +636,7 @@ export default function PizzaWorkshopPage() {
           alt=""
           draggable={false}
           className="absolute select-none"
-          style={{ ...photoStyle, clipPath: `inset(0 0 ${100 - PHOTO_ARCH_TOP}% 0)` }}
+          style={{ ...photoStyle, ...ovenBackStyle(ovenPhase === 'setup'), clipPath: `inset(0 0 ${100 - PHOTO_ARCH_TOP}% 0)` }}
         />
         {ovenPhase === 'baking' && <OvenHeat mouth={OVEN_MOUTH} />}
       </div>
@@ -800,6 +809,7 @@ export default function PizzaWorkshopPage() {
       onEdit={(section, id) => setDialog({ section, id })}
       onRemove={removeIngredient}
       onRemoveTopping={(toppingId) => setToppings((list) => list.filter((item) => item.toppingId !== toppingId))}
+      compact={ovenScene}
     />
   )
 
@@ -864,7 +874,7 @@ export default function PizzaWorkshopPage() {
               alt="Yukarıdan görünen taş pizza fırını"
               draggable={false}
               className="absolute select-none"
-              style={photoStyle}
+              style={{ ...photoStyle, ...ovenBackStyle(ovenPhase === 'setup') }}
             />
             {stage}
           </div>
@@ -882,16 +892,17 @@ export default function PizzaWorkshopPage() {
   return (
     // Bütün ekranı kaplayan tezgah: malzemeler, sahne ve tarif kağıdı tezgahın üstünde durur.
     <div className="flex-1 overflow-clip bg-cover bg-center" style={{ backgroundImage: `url(${workshopImage('sahne-tezgah')})`, backgroundColor: '#e9d6b9' }}>
-    <div className="mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-6 lg:pb-48">
+    <div className="mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-[3vw] lg:pb-48">
       <h1 className="sr-only">Pizza atölyesi</h1>
 
       {/* Geniş ekranda malzeme tepsisi ekranın en solunda, tarif kağıdı en sağında; sahne kalan alanın tam ortasındadır. */}
-      <div
-        className={`grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:items-start ${
-          step.id === 'malzeme' ? 'lg:grid-cols-[24rem_1fr_18rem]' : 'lg:grid-cols-[16rem_1fr_18rem]'
-        }`}
-      >
-        <div className="hidden min-w-0 lg:order-1 lg:block">{tray}</div>
+      {/* Yan sütunlar eşit genişlikte olduğu için sahne sayfanın tam ortasına düşer. */}
+      <div className="grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:grid-cols-[21.5vw_1fr_21.5vw] lg:items-start">
+        <div
+          className={`hidden min-w-0 lg:order-1 lg:block ${step.id === 'malzeme' ? 'lg:w-[min(17vw,calc((100vh-20rem)*0.45))]' : 'lg:w-[17vw]'}`}
+        >
+          {tray}
+        </div>
 
         <section className="order-1 min-w-0 space-y-4 lg:order-2 lg:self-center" aria-labelledby="step-title">
           {/* Telefonda tepsi, sürükleme mesafesi kısa olsun diye sahnenin hemen üstünde durur. */}
@@ -953,7 +964,7 @@ export default function PizzaWorkshopPage() {
 
         </section>
 
-        <div className="order-3 min-w-0 lg:sticky lg:top-24">
+        <div className="order-3 min-w-0 lg:sticky lg:top-24 lg:w-[18vw]">
           {notePaper}
         </div>
       </div>
