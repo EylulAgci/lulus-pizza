@@ -44,7 +44,7 @@ const SCENE_RATIO = 1.6
  * sahnenin dışında kalır. Fotoğrafta ağzın iç boşluğu yatayda %35-%64, dikeyde %77-%88 arasındadır.
  */
 const PHOTO_RATIO = 1199 / 1312
-const PHOTO = { left: 22, width: 56, top: -44 }
+const PHOTO = { left: 17, width: 66, top: -56 }
 const PHOTO_HEIGHT = (PHOTO.width * SCENE_RATIO) / PHOTO_RATIO
 const photoX = (x: number) => PHOTO.left + (x / 100) * PHOTO.width
 const photoY = (y: number) => PHOTO.top + (y / 100) * PHOTO_HEIGHT
@@ -67,7 +67,7 @@ const photoStyle: CSSProperties = {
  * Zemin: fotoğraftaki taşlarla aynı, kenarları birbirine eklenebilen bir doku. Karolar fotoğraftakilerle aynı boyda
  * görünsün diye bir doku parçası sahne genişliğinin %36'sını kaplar; kenarlara doğru hafifçe kararır.
  */
-const FLOOR_TILE = 36
+const FLOOR_TILE = 42
 const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(20,14,10,0.45) 100%), url(${workshopImage('zemin-tas')}) repeat`
 /** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
 const FORE_WIDTH = 22
@@ -428,7 +428,7 @@ export default function PizzaWorkshopPage() {
 
   if (step.id === 'hamur') {
     stage = (
-      <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-xl">
+      <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <div className={`absolute inset-0 ${mixing ? 'animate-[mixer-run_0.09s_linear_infinite]' : ''}`}>
           <img src={workshopImage('mikser-bos')} alt="Stand mikser" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl" />
           {doughMixed && (
@@ -472,7 +472,7 @@ export default function PizzaWorkshopPage() {
     // Tencerenin içi: malzeme eklendikçe çiğ domates sosu belirir, pişince koyulaşır.
     const fill = sauceCooked || cooking ? 1 : sauce.length ? Math.min(0.9, 0.5 + sauce.length * 0.1) : 0
     stage = (
-      <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-xl">
+      <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <img src={workshopImage('ocak-bos')} alt="Ocakta sos tenceresi" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl" />
         <img
           src={workshopImage('ocak-sos')}
@@ -517,7 +517,7 @@ export default function PizzaWorkshopPage() {
     )
   } else if (step.id === 'malzeme') {
     stage = sauced ? (
-      <div className="relative mx-auto w-full max-w-xl">
+      <div className="relative mx-auto w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <div
           ref={pizzaRef}
           className="relative"
@@ -528,7 +528,7 @@ export default function PizzaWorkshopPage() {
         </div>
       </div>
     ) : (
-      <div className="relative mx-auto aspect-square w-full max-w-xl">
+      <div className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <img
           src={workshopImage('acik-hamur')}
           alt="Açılmış pizza hamuru"
@@ -817,7 +817,7 @@ export default function PizzaWorkshopPage() {
         dark ? 'lg:from-black/60 lg:via-black/30' : 'lg:from-[#e9d6b9] lg:via-[#e9d6b9]/80'
       }`}
     >
-      <div className="relative mx-auto max-w-[1500px] px-3 pb-4 sm:px-6 lg:px-8 lg:pb-5">
+      <div className="relative mx-auto max-w-[1500px] px-3 pb-4 sm:px-6 lg:px-8 lg:pb-10">
         {dark && <div className="mb-3 lg:absolute lg:inset-x-0 lg:bottom-full lg:mb-1">{messageLine}</div>}
         {bottomBar}
       </div>
@@ -881,14 +881,19 @@ export default function PizzaWorkshopPage() {
 
   return (
     // Bütün ekranı kaplayan tezgah: malzemeler, sahne ve tarif kağıdı tezgahın üstünde durur.
-    <div className="flex-1 bg-cover bg-center" style={{ backgroundImage: `url(${workshopImage('sahne-tezgah')})`, backgroundColor: '#e9d6b9' }}>
-    <div className="mx-auto max-w-[1500px] space-y-5 px-3 py-5 sm:px-6 lg:px-8 lg:pb-44">
+    <div className="flex-1 overflow-clip bg-cover bg-center" style={{ backgroundImage: `url(${workshopImage('sahne-tezgah')})`, backgroundColor: '#e9d6b9' }}>
+    <div className="mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-6 lg:pb-48">
       <h1 className="sr-only">Pizza atölyesi</h1>
 
-      <div className="grid gap-6 lg:grid-cols-[16rem_1fr_18rem] lg:items-start">
+      {/* Geniş ekranda malzeme tepsisi ekranın en solunda, tarif kağıdı en sağında; sahne kalan alanın tam ortasındadır. */}
+      <div
+        className={`grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:items-start ${
+          step.id === 'malzeme' ? 'lg:grid-cols-[24rem_1fr_18rem]' : 'lg:grid-cols-[16rem_1fr_18rem]'
+        }`}
+      >
         <div className="hidden min-w-0 lg:order-1 lg:block">{tray}</div>
 
-        <section className="order-1 min-w-0 space-y-4 lg:order-2" aria-labelledby="step-title">
+        <section className="order-1 min-w-0 space-y-4 lg:order-2 lg:self-center" aria-labelledby="step-title">
           {/* Telefonda tepsi, sürükleme mesafesi kısa olsun diye sahnenin hemen üstünde durur. */}
           {tray && <div className="lg:hidden">{tray}</div>}
 

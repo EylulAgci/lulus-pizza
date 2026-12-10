@@ -26,11 +26,12 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
   return (
     <section
       aria-label={title}
-      className={`rounded-3xl p-4 shadow-lg ${metal ? 'bg-gradient-to-br from-zinc-200 via-zinc-100 to-zinc-300' : 'bg-paper/90 backdrop-blur-sm'}`}
+      // Çelik kaplar kartsız, doğrudan tezgahın üstünde durur.
+      className={metal ? '' : 'rounded-3xl bg-paper/90 p-4 shadow-lg backdrop-blur-sm'}
     >
-      <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">{title}</h2>
-      {/* Çelik kaplar, pizzacılardaki malzeme tezgahı gibi iki sütun halinde dizilir. */}
-      <ul className={`-mx-1 flex overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible ${metal ? 'gap-3' : 'gap-2'}`}>
+      <h2 className={`mb-3 text-sm font-bold uppercase tracking-wide ${metal ? 'text-ink/80' : 'text-muted'}`}>{title}</h2>
+      {/* Çelik kaplar, pizzacılardaki malzeme tezgahı gibi üç sütun halinde dizilir. */}
+      <ul className={`-mx-1 flex overflow-x-auto px-1 pb-1 lg:grid lg:overflow-visible ${metal ? 'gap-3 lg:grid-cols-3' : 'gap-2 lg:grid-cols-2'}`}>
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <DraggableItem
@@ -43,12 +44,12 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
             >
               {metal ? (
                 // Tepeden görünen, malzemeyle dolu çelik bir kap; adı kabın altında yazar.
-                <span className="relative flex w-24 cursor-grab flex-col items-center gap-1 transition hover:-translate-y-0.5 active:cursor-grabbing lg:w-full">
+                <span className="relative flex w-28 cursor-grab flex-col items-center gap-1 transition hover:-translate-y-0.5 active:cursor-grabbing lg:w-full">
                   <img
                     src={workshopImage(`hazne-${item.id}`)}
                     alt=""
                     draggable={false}
-                    className={`aspect-square w-full rounded-xl object-contain drop-shadow-md ${selected.includes(item.id) ? 'ring-3 ring-basil' : ''}`}
+                    className={`aspect-square w-full scale-110 rounded-xl object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)] ${selected.includes(item.id) ? 'ring-3 ring-basil' : ''}`}
                   />
                   <span className="truncate text-xs font-bold text-ink">{item.name}</span>
                   {selected.includes(item.id) && (

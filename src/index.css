@@ -15,6 +15,10 @@
 }
 
 @layer base {
+  /* Kaydırma çubuğu belirip kaybolduğunda sayfa yana kaymasın. */
+  html {
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-cream font-sans text-ink antialiased;
   }
