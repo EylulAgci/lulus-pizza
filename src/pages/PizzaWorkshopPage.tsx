@@ -140,7 +140,7 @@ function HandGhost({ image }: { image: string }) {
 function Peel({ className = '', style }: { className?: string; style?: CSSProperties }) {
   return (
     <img
-      src={workshopImage('kurek')}
+      src={workshopImage('kurek-metal')}
       alt=""
       draggable={false}
       className={`pointer-events-none absolute max-w-none select-none drop-shadow-xl ${className}`}
@@ -700,7 +700,7 @@ export default function PizzaWorkshopPage() {
   const textTone = dark ? 'text-cream [text-shadow:0_2px_6px_rgba(0,0,0,0.75)]' : 'text-ink'
   const softTone = dark ? 'text-cream/85' : 'text-ink/70'
   const bottomBar = (
-    <div className={`flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8 ${textTone}`}>
+    <div className={`flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8 ${textTone}`}>
       <div className="lg:w-64 lg:shrink-0">
         <h2 id="step-title" className="text-xl font-bold">
           {ovenPhase === 'done' ? 'Pizzan hazır!' : step.title}
@@ -809,6 +809,21 @@ export default function PizzaWorkshopPage() {
     </p>
   )
 
+  // Geniş ekranda adım çubuğu her adımda ekranın altına sabitlenir; yeri içeriğe göre kaymaz.
+  // Altındaki içerik okunabilsin diye zemin rengine doğru hafif bir geçiş vardır.
+  const barDock = (
+    <div
+      className={`z-30 lg:fixed lg:inset-x-0 lg:bottom-0 lg:m-0 lg:bg-gradient-to-t lg:to-transparent lg:pt-12 ${
+        dark ? 'lg:from-black/60 lg:via-black/30' : 'lg:from-[#e9d6b9] lg:via-[#e9d6b9]/80'
+      }`}
+    >
+      <div className="relative mx-auto max-w-[1500px] px-3 pb-4 sm:px-6 lg:px-8 lg:pb-5">
+        {dark && <div className="mb-3 lg:absolute lg:inset-x-0 lg:bottom-full lg:mb-1">{messageLine}</div>}
+        {bottomBar}
+      </div>
+    </div>
+  )
+
   const amountDialog = (
     <AmountDialog
       ingredient={dialogIngredient}
@@ -823,27 +838,27 @@ export default function PizzaWorkshopPage() {
     return (
       // Fırın adımı tek bir sahnedir: fırın yukarıdan görünür, ayarlar solda, tarif sağda, pizza ortada küreğin üstünde.
       <div
-        className="flex flex-1 flex-col bg-cover bg-center"
+        className="relative flex flex-1 flex-col overflow-hidden bg-cover bg-center"
         // Sahnenin iki yanı da aynı taş zeminle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
         style={{ background: FLOOR, backgroundSize: `100% 100%, calc(min(100vw, (100vh - 4rem) * ${SCENE_RATIO}) * ${FLOOR_TILE / 100}) auto` }}
       >
         <h1 className="sr-only">Pizza atölyesi</h1>
+        {/* Kareli mutfak bezleri ekranın sol üst ve sağ alt köşesine serilidir (görsel sağ üst köşe içindir, aynalanır). */}
+        {['top-0 left-0 -scale-x-100', 'right-0 bottom-0 -scale-y-100'].map((corner) => (
+          <img
+            key={corner}
+            src={workshopImage('bez-kose')}
+            alt=""
+            draggable={false}
+            className={`pointer-events-none absolute z-[1] w-[min(24vw,26rem)] select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] ${corner}`}
+          />
+        ))}
         <div className="relative mx-auto w-full" style={{ maxWidth: `calc((100vh - 4rem) * ${SCENE_RATIO})` }}>
           <div
             ref={ovenRef}
             className="relative w-full overflow-hidden"
             style={{ aspectRatio: String(SCENE_RATIO), background: FLOOR, backgroundSize: `100% 100%, ${FLOOR_TILE}% auto` }}
           >
-            {/* Üst köşelere serilmiş kareli mutfak bezleri sahneyi ısıtır; soldaki, sağdakinin aynadaki görüntüsüdür. */}
-            {['right-0', 'left-0 -scale-x-100'].map((side) => (
-              <img
-                key={side}
-                src={workshopImage('bez-kose')}
-                alt=""
-                draggable={false}
-                className={`pointer-events-none absolute top-0 w-[24%] select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] ${side}`}
-              />
-            ))}
             <img
               src={workshopImage('firin-foto')}
               alt="Yukarıdan görünen taş pizza fırını"
@@ -854,12 +869,9 @@ export default function PizzaWorkshopPage() {
             {stage}
           </div>
           <div className="space-y-4 p-3 lg:contents">
-            <div className="lg:absolute lg:top-[13%] lg:left-[1.5%] lg:w-[19%]">{tray}</div>
-            <div className="lg:absolute lg:top-[15%] lg:right-[1.5%] lg:w-[20%]">{notePaper}</div>
-            <div className="lg:absolute lg:inset-x-[1.5%] lg:bottom-[3%]">
-              <div className="mb-2 lg:absolute lg:-top-10 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2">{messageLine}</div>
-              {bottomBar}
-            </div>
+            <div className="lg:absolute lg:top-[13%] lg:left-[1.5%] lg:z-[2] lg:w-[19%]">{tray}</div>
+            <div className="lg:absolute lg:top-[15%] lg:right-[1.5%] lg:z-[2] lg:w-[20%]">{notePaper}</div>
+            {barDock}
           </div>
         </div>
         {amountDialog}
@@ -870,7 +882,7 @@ export default function PizzaWorkshopPage() {
   return (
     // Bütün ekranı kaplayan tezgah: malzemeler, sahne ve tarif kağıdı tezgahın üstünde durur.
     <div className="flex-1 bg-cover bg-center" style={{ backgroundImage: `url(${workshopImage('sahne-tezgah')})`, backgroundColor: '#e9d6b9' }}>
-    <div className="mx-auto max-w-[1500px] space-y-5 px-3 py-5 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1500px] space-y-5 px-3 py-5 sm:px-6 lg:px-8 lg:pb-44">
       <h1 className="sr-only">Pizza atölyesi</h1>
 
       <div className="grid gap-6 lg:grid-cols-[16rem_1fr_18rem] lg:items-start">
@@ -941,7 +953,7 @@ export default function PizzaWorkshopPage() {
         </div>
       </div>
 
-      {bottomBar}
+      {barDock}
 
       {amountDialog}
     </div>
