@@ -4,7 +4,7 @@ import AmountDialog from '../components/workshop/AmountDialog'
 import IngredientTray from '../components/workshop/IngredientTray'
 import KitchenTimer from '../components/workshop/KitchenTimer'
 import NotePaper, { type NoteSection } from '../components/workshop/NotePaper'
-import { MouthFire, OvenInterior, type OvenMouth } from '../components/workshop/OvenFire'
+import { OvenHeat, OvenInterior, type OvenMouth } from '../components/workshop/OvenFire'
 import OvenThermometer from '../components/workshop/OvenThermometer'
 import PizzaPreview from '../components/workshop/PizzaPreview'
 import PourAnimation, { POUR_MS } from '../components/workshop/PourAnimation'
@@ -37,20 +37,25 @@ const BAKE_MS = 5000
 const LOAD_MS = 1800
 const UNLOAD_MS = 1600
 
-/** Fırın görselinde ağzın yeri (%). */
-const OVEN_MOUTH: OvenMouth = { x: 50, top: 42.5, floor: 68, width: 39.6 }
-/** Sahnede pizzanın önde durduğu kutu: sol %24, üst %44, genişlik %52 (merkezi %50, %70). */
-const FORE_CENTER_Y = 70
-const FORE_WIDTH = 52
-const MOUTH_SCALE = (OVEN_MOUTH.width * 0.72) / FORE_WIDTH
-const MOUTH_SHIFT = ((OVEN_MOUTH.floor - 4 - FORE_CENTER_Y) / FORE_WIDTH) * 100
-/** Kameranın yakın hali: fırının taban çizgisi sahnenin %24'üne gelir, ağzın yalnızca alt kısmı görünür. */
-const ZOOM = 2.3
+/** Üstten görünen fırında ağzın içindeki boşluğun ve bacanın yeri (görsele göre %). */
+const OVEN_MOUTH: OvenMouth = { x: 50, top: 76, bottom: 88, width: 36 }
+const CHIMNEY = { x: 51, y: 42 }
+/** Sahnede pizzanın önde durduğu kutu: sol %27, üst %69, genişlik %46 (merkezi %50, %92); alt kısmı sahnenin dışına taşar. */
+const FORE_CENTER_Y = 92
+const FORE_WIDTH = 46
+/** Fırının içindeki pizza: kubbenin altına girer, ön kenarı ağızdan görünür. */
+const INSIDE_WIDTH = OVEN_MOUTH.width * 0.85
+const INSIDE_CENTER_Y = OVEN_MOUTH.bottom - INSIDE_WIDTH / 2 - 1.5
+const INSIDE_SCALE = INSIDE_WIDTH / FORE_WIDTH
+const INSIDE_SHIFT = ((INSIDE_CENTER_Y - FORE_CENTER_Y) / FORE_WIDTH) * 100
+/** Kameranın yakın hali: fırının yalnızca ağız kısmı görünür; görselin alt kenarı sahnenin altına denk gelir. */
+const ZOOM = 2
+const ZOOM_MOUTH_Y = 100 - (100 - OVEN_MOUTH.bottom) * ZOOM
 const OVEN_POSES = {
-  '--zoom': `translateY(${24 - OVEN_MOUTH.floor}%) scale(${ZOOM})`,
-  '--fore': 'perspective(900px) translateY(0) scale(1) rotateX(32deg)',
-  '--mouth': `perspective(900px) translateY(${MOUTH_SHIFT}%) scale(${MOUTH_SCALE}) rotateX(74deg)`,
-  '--mouth-out': `perspective(900px) translateY(${MOUTH_SHIFT + 60}%) scale(${MOUTH_SCALE * 1.4}) rotateX(74deg)`,
+  '--zoom': `translateY(${ZOOM_MOUTH_Y - OVEN_MOUTH.bottom}%) scale(${ZOOM})`,
+  '--fore': 'translateY(0) scale(1)',
+  '--mouth': `translateY(${INSIDE_SHIFT}%) scale(${INSIDE_SCALE})`,
+  '--mouth-out': `translateY(${INSIDE_SHIFT + 90}%) scale(${INSIDE_SCALE})`,
 } as CSSProperties
 /** Malzemelerin bırakılabileceği daire (pizza çapına oranla yarıçap). */
 const PIZZA_RADIUS = 0.45
@@ -557,50 +562,56 @@ export default function PizzaWorkshopPage() {
       </div>
     )
   } else {
-    // Fırın önden görünür. Ayar yapılırken kamera fırının ağzına yakındır ve pizza kürekte, önde durur;
-    // "Tamam" denince kamera geri çekilir, kürek pizzayı fırının ağzına taşır.
-    const inside = ovenPhase === 'baking'
-    const groupAnimation =
+    // Fırın tepeden görünür. Ayar yapılırken kamera fırının ağzına yakındır ve pizza kürekte, önde durur;
+    // "Tamam" denince kamera geri çekilir ve kürek pizzayı ağızdan kubbenin altına sürer.
+    const pizzaAnimation =
+      ovenPhase === 'loading' ? `to-oven ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `from-oven ${UNLOAD_MS}ms ease-in-out forwards` : undefined
+    const peelAnimation =
       ovenPhase === 'loading'
         ? `to-oven ${LOAD_MS}ms ease-in-out forwards`
         : ovenPhase === 'baking'
           ? 'peel-back 700ms ease-in forwards'
           : ovenPhase === 'unloading'
-            ? `from-oven ${UNLOAD_MS}ms ease-in-out forwards`
+            ? `peel-fetch ${UNLOAD_MS}ms ease-in-out forwards`
             : undefined
-    const cameraAnimation =
-      ovenPhase === 'loading' ? `oven-camera-out ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `oven-camera-in ${UNLOAD_MS}ms ease-in-out forwards` : undefined
+    const cameraStyle: CSSProperties = {
+      transformOrigin: `${OVEN_MOUTH.x}% ${OVEN_MOUTH.bottom}%`,
+      transform: ovenPhase === 'setup' ? 'var(--zoom)' : undefined,
+      animation:
+        ovenPhase === 'loading' ? `oven-camera-out ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `oven-camera-in ${UNLOAD_MS}ms ease-in-out forwards` : undefined,
+    }
+    const pose = (animation: string | undefined): CSSProperties => ({
+      transform: ovenPhase === 'setup' ? 'var(--fore)' : ovenPhase === 'baking' && !animation ? 'var(--mouth)' : undefined,
+      animation,
+    })
     stage = (
-      <div
-        ref={ovenRef}
-        className="relative mx-auto aspect-square w-full max-w-xl overflow-hidden rounded-[2rem] shadow-2xl"
-        style={{ ...OVEN_POSES, background: 'linear-gradient(to bottom, #e9dcc6 0%, #d8c3a2 70%, #b9946a 100%)' }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            transformOrigin: `${OVEN_MOUTH.x}% ${OVEN_MOUTH.floor}%`,
-            transform: ovenPhase === 'setup' ? 'var(--zoom)' : undefined,
-            animation: cameraAnimation,
-          }}
-        >
-          <OvenInterior mouth={OVEN_MOUTH} />
-          {inside && (
-            <div className="absolute top-[44%] left-[24%] w-[52%]" style={{ transform: 'var(--mouth)' }}>
-              <PizzaPreview build={{ toppings }} />
-              {/* Pişme ilerledikçe pişmiş hali yavaş yavaş belirir. */}
-              <div className="absolute inset-0" style={{ opacity: bakeProgress }}>
-                <PizzaPreview build={{ toppings }} baked doneness={result} />
-              </div>
-            </div>
-          )}
-          <img src={workshopImage('firin-on')} alt="Taş pizza fırını" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-2xl" />
-          {ovenPhase === 'baking' && <MouthFire mouth={OVEN_MOUTH} />}
+      <div ref={ovenRef} className="relative mx-auto aspect-square w-full max-w-xl overflow-hidden rounded-[2rem] bg-stone-500 shadow-2xl" style={OVEN_POSES}>
+        {/* Alt katman: fırının içi ve fırın */}
+        <div className="absolute inset-0" style={cameraStyle}>
+          <OvenInterior mouth={OVEN_MOUTH} strong={ovenPhase === 'baking'} />
+          <img src={workshopImage('firin-ust')} alt="Üstten görünen taş pizza fırını" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
         </div>
-        {/* Kürek ve pizza: önde, fırının ağzına giderken küçülüp eğilir. */}
-        <div className="absolute top-[44%] left-[24%] w-[52%]" style={{ transform: ovenPhase === 'setup' ? 'var(--fore)' : undefined, animation: groupAnimation }}>
+        {/* Kürek ve pizza */}
+        <div className="absolute top-[69%] left-[27%] w-[46%]" style={pose(peelAnimation)}>
           <Peel />
-          {!inside && <PizzaPreview build={{ toppings }} baked={ovenPhase === 'unloading'} doneness={result} className="relative" />}
+        </div>
+        <div className="absolute top-[69%] left-[27%] w-[46%]" style={pose(pizzaAnimation)}>
+          <PizzaPreview build={{ toppings }} />
+          {/* Pişme ilerledikçe pişmiş hali yavaş yavaş belirir. */}
+          <div className="absolute inset-0" style={{ opacity: ovenPhase === 'unloading' ? 1 : bakeProgress }}>
+            <PizzaPreview build={{ toppings }} baked doneness={result} />
+          </div>
+        </div>
+        {/* Üst katman: fırının ağzın üstünde kalan kısmı (kubbe). Pizza ağızdan girince bunun altında kalır. */}
+        <div className="pointer-events-none absolute inset-0" style={cameraStyle}>
+          <img
+            src={workshopImage('firin-ust')}
+            alt=""
+            draggable={false}
+            className="absolute inset-0 h-full w-full select-none object-cover"
+            style={{ clipPath: `inset(0 0 ${100 - OVEN_MOUTH.top}% 0)` }}
+          />
+          {ovenPhase === 'baking' && <OvenHeat mouth={OVEN_MOUTH} chimney={CHIMNEY} />}
         </div>
       </div>
     )

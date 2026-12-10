@@ -24,9 +24,17 @@ interface Props {
 /** Atölyenin sol tarafındaki malzeme tepsisi. Telefonda yatay kayan bir şerit olur. */
 export default function IngredientTray({ title, items, onAdd, disabled, selected = [], ghost, metal = false }: Props) {
   return (
-    <section aria-label={title} className="rounded-3xl bg-paper/90 p-4 shadow-lg backdrop-blur-sm">
-      <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">{title}</h2>
-      <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible">
+    <section
+      aria-label={title}
+      className={`rounded-3xl p-4 shadow-lg ${metal ? 'bg-gradient-to-b from-zinc-700 to-zinc-900 text-cream' : 'bg-paper/90 backdrop-blur-sm'}`}
+    >
+      <h2 className={`mb-3 text-sm font-bold uppercase tracking-wide ${metal ? 'text-cream/80' : 'text-muted'}`}>{title}</h2>
+      {/* Metal hazneler, salata barındaki gibi çelik bir rayın içinde yan yana dizilir. */}
+      <ul
+        className={`-mx-1 flex overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible ${
+          metal ? 'gap-1.5 rounded-xl bg-gradient-to-br from-zinc-300 via-zinc-100 to-zinc-400 p-1.5 shadow-inner' : 'gap-2'
+        }`}
+      >
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <DraggableItem
@@ -38,23 +46,23 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
               onRelease={(point) => onAdd(item.id, point)}
             >
               {metal ? (
-                <span className="relative flex w-28 cursor-grab flex-col items-center gap-1 transition hover:-translate-y-0.5 active:cursor-grabbing lg:w-full">
-                  <span
-                    className={`relative grid aspect-square w-full place-items-center rounded-xl bg-contain bg-center bg-no-repeat ${
-                      selected.includes(item.id) ? 'ring-3 ring-basil/70' : ''
-                    }`}
-                    style={{ backgroundImage: `url(${workshopImage('kap-metal')})` }}
-                  >
-                    <img src={workshopImage(item.image)} alt="" draggable={false} className="h-3/5 w-3/5 object-contain drop-shadow-md" />
-                    {selected.includes(item.id) && (
-                      <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-basil text-white shadow">
-                        <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                          <path d="M3 8.5l3 3 7-7" />
-                        </svg>
-                      </span>
-                    )}
+                // Salata barındaki gibi malzemeyle dolu şeffaf bir hazne; adı kabın alt kenarında yazar.
+                <span
+                  className={`relative block w-28 cursor-grab overflow-hidden rounded-lg transition hover:-translate-y-0.5 hover:brightness-105 active:cursor-grabbing lg:w-full ${
+                    selected.includes(item.id) ? 'ring-3 ring-basil' : ''
+                  }`}
+                >
+                  <img src={workshopImage(`hazne-${item.id}`)} alt="" draggable={false} className="aspect-square w-full object-cover" />
+                  <span className="absolute inset-x-1 bottom-1 truncate rounded-md bg-ink/70 px-1.5 py-0.5 text-center text-[11px] font-semibold text-cream">
+                    {item.name}
                   </span>
-                  <span className="rounded-full bg-white/90 px-2 py-0.5 text-center text-xs font-semibold leading-tight shadow-sm">{item.name}</span>
+                  {selected.includes(item.id) && (
+                    <span className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full bg-basil text-white shadow">
+                      <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                        <path d="M3 8.5l3 3 7-7" />
+                      </svg>
+                    </span>
+                  )}
                 </span>
               ) : (
               <span
