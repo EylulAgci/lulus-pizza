@@ -40,27 +40,35 @@ const UNLOAD_MS = 1600
 /** Fırın sahnesinin oranı (genişlik / yükseklik); konumlar bu kutuya göre % olarak verilir. */
 const SCENE_RATIO = 1.6
 /**
- * Yukarıdan çekilmiş fırın fotoğrafı sahnenin üst ortasına yerleşir: genişliği sahnenin %52'si, üst kısmı sahnenin
- * dışında kalır. Fotoğrafta ağzın iç boşluğu yatayda %32-%68, dikeyde %76-%90 arasındadır.
+ * Yukarıdan çekilmiş fırın fotoğrafı (1199x1312) sahnenin üst ortasına yerleşir: genişliği sahnenin %56'sı, üst kısmı
+ * sahnenin dışında kalır. Fotoğrafta ağzın iç boşluğu yatayda %35-%64, dikeyde %77-%88 arasındadır.
  */
-const PHOTO = { left: 24, width: 52, top: -33 }
-const PHOTO_HEIGHT = PHOTO.width * SCENE_RATIO
+const PHOTO_RATIO = 1199 / 1312
+const PHOTO = { left: 22, width: 56, top: -44 }
+const PHOTO_HEIGHT = (PHOTO.width * SCENE_RATIO) / PHOTO_RATIO
 const photoX = (x: number) => PHOTO.left + (x / 100) * PHOTO.width
 const photoY = (y: number) => PHOTO.top + (y / 100) * PHOTO_HEIGHT
 /** Fotoğrafta kemerin iç tepesi; bunun üstü kubbedir ve fırına giren pizzayı örter. */
-const PHOTO_ARCH_TOP = 76
-const OVEN_MOUTH: OvenMouth = { x: photoX(50), top: photoY(PHOTO_ARCH_TOP), bottom: photoY(90), width: photoX(68) - photoX(32) }
-/** Fotoğraf kenarlarından tezgaha yumuşakça kaybolur. */
-const PHOTO_MASK = 'linear-gradient(to right, transparent, black 14%, black 86%, transparent), linear-gradient(to bottom, black 88%, transparent)'
+const PHOTO_ARCH_TOP = 77
+const OVEN_MOUTH: OvenMouth = { x: photoX(49.4), top: photoY(PHOTO_ARCH_TOP), bottom: photoY(87.7), width: photoX(63.8) - photoX(35) }
+/** Fotoğraf kenarlarından taş zemine yumuşakça kaybolur. */
+const PHOTO_MASK = 'linear-gradient(to right, transparent, black 7%, black 93%, transparent), linear-gradient(to bottom, black 93%, transparent)'
 const photoStyle: CSSProperties = {
   left: `${PHOTO.left}%`,
   top: `${PHOTO.top}%`,
   width: `${PHOTO.width}%`,
+  aspectRatio: String(PHOTO_RATIO),
   maskImage: PHOTO_MASK,
   WebkitMaskImage: PHOTO_MASK,
   maskComposite: 'intersect',
   WebkitMaskComposite: 'source-in',
 }
+/**
+ * Zemin: fotoğraftaki taşlarla aynı, kenarları birbirine eklenebilen bir doku. Karolar fotoğraftakilerle aynı boyda
+ * görünsün diye bir doku parçası sahne genişliğinin %36'sını kaplar; kenarlara doğru hafifçe kararır.
+ */
+const FLOOR_TILE = 36
+const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(20,14,10,0.45) 100%), url(${workshopImage('zemin-tas')}) repeat`
 /** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
 const FORE_WIDTH = 22
 const FORE_CENTER_Y = 63
@@ -616,7 +624,7 @@ export default function PizzaWorkshopPage() {
           src={workshopImage('firin-foto')}
           alt=""
           draggable={false}
-          className="absolute aspect-square select-none"
+          className="absolute select-none"
           style={{ ...photoStyle, clipPath: `inset(0 0 ${100 - PHOTO_ARCH_TOP}% 0)` }}
         />
         {ovenPhase === 'baking' && <OvenHeat mouth={OVEN_MOUTH} />}
@@ -764,21 +772,21 @@ export default function PizzaWorkshopPage() {
       // Fırın adımı tek bir sahnedir: fırın yukarıdan görünür, ayarlar solda, tarif sağda, pizza ortada küreğin üstünde.
       <div
         className="flex flex-1 flex-col bg-cover bg-center"
-        // Sahnenin iki yanı, tezgahın koyu taş rengiyle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
-        style={{ background: '#3d3631' }}
+        // Sahnenin iki yanı da aynı taş zeminle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
+        style={{ background: FLOOR, backgroundSize: `100% 100%, calc(min(100vw, (100vh - 4rem) * ${SCENE_RATIO}) * ${FLOOR_TILE / 100}) auto` }}
       >
         <h1 className="sr-only">Pizza atölyesi</h1>
         <div className="relative mx-auto w-full" style={{ maxWidth: `calc((100vh - 4rem) * ${SCENE_RATIO})` }}>
           <div
             ref={ovenRef}
             className="relative w-full overflow-hidden"
-            style={{ aspectRatio: String(SCENE_RATIO), background: 'radial-gradient(ellipse at 50% 30%, #6f665d 0%, #5b534b 50%, #3d3631 100%)' }}
+            style={{ aspectRatio: String(SCENE_RATIO), background: FLOOR, backgroundSize: `100% 100%, ${FLOOR_TILE}% auto` }}
           >
             <img
               src={workshopImage('firin-foto')}
               alt="Yukarıdan görünen taş pizza fırını"
               draggable={false}
-              className="absolute aspect-square select-none"
+              className="absolute select-none"
               style={photoStyle}
             />
             {stage}
