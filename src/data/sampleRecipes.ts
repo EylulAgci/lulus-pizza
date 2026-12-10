@@ -19,7 +19,7 @@ export const SAMPLE_RECIPES: RecipeInput[] = [
     servings: 2,
     totalMinutes: 90,
     difficulty: 'orta',
-    imageUrl: '',
+    imageUrl: '/images/recipes/margarita-pizza.webp',
     ingredients: ing([
       ['Un', 250, 'g', 'Hamur'],
       ['Ilık su', 160, 'ml', 'Hamur'],
@@ -47,7 +47,7 @@ export const SAMPLE_RECIPES: RecipeInput[] = [
     servings: 2,
     totalMinutes: 85,
     difficulty: 'orta',
-    imageUrl: '',
+    imageUrl: '/images/recipes/sucuklu-pizza.webp',
     ingredients: ing([
       ['Un', 250, 'g', 'Hamur'],
       ['Ilık su', 160, 'ml', 'Hamur'],
