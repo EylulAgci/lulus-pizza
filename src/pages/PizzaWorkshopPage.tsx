@@ -39,19 +39,40 @@ const UNLOAD_MS = 1600
 
 /** Fırın sahnesinin oranı (genişlik / yükseklik); konumlar bu kutuya göre % olarak verilir. */
 const SCENE_RATIO = 1.6
-/** Sahne görselinde fırın ağzının yeri (%): yatay orta, kemerin iç tepesi, fırın zemini, genişlik. */
-const OVEN_MOUTH: OvenMouth = { x: 50, top: 14, bottom: 36, width: 36 }
+/**
+ * Yukarıdan çekilmiş fırın fotoğrafı sahnenin üst ortasına yerleşir: genişliği sahnenin %52'si, üst kısmı sahnenin
+ * dışında kalır. Fotoğrafta ağzın iç boşluğu yatayda %32-%68, dikeyde %76-%90 arasındadır.
+ */
+const PHOTO = { left: 24, width: 52, top: -33 }
+const PHOTO_HEIGHT = PHOTO.width * SCENE_RATIO
+const photoX = (x: number) => PHOTO.left + (x / 100) * PHOTO.width
+const photoY = (y: number) => PHOTO.top + (y / 100) * PHOTO_HEIGHT
+/** Fotoğrafta kemerin iç tepesi; bunun üstü kubbedir ve fırına giren pizzayı örter. */
+const PHOTO_ARCH_TOP = 76
+const OVEN_MOUTH: OvenMouth = { x: photoX(50), top: photoY(PHOTO_ARCH_TOP), bottom: photoY(90), width: photoX(68) - photoX(32) }
+/** Fotoğraf kenarlarından tezgaha yumuşakça kaybolur. */
+const PHOTO_MASK = 'linear-gradient(to right, transparent, black 14%, black 86%, transparent), linear-gradient(to bottom, black 88%, transparent)'
+const photoStyle: CSSProperties = {
+  left: `${PHOTO.left}%`,
+  top: `${PHOTO.top}%`,
+  width: `${PHOTO.width}%`,
+  maskImage: PHOTO_MASK,
+  WebkitMaskImage: PHOTO_MASK,
+  maskComposite: 'intersect',
+  WebkitMaskComposite: 'source-in',
+}
 /** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
 const FORE_WIDTH = 22
-const FORE_CENTER_Y = 54
-/** Fırının içinde pizzanın vardığı yer: ağzın ortası, zemine yakın; küçülerek derinleşir. */
-const INSIDE_CENTER_Y = OVEN_MOUTH.bottom - 5
-const INSIDE_SCALE = (OVEN_MOUTH.width * 0.5) / FORE_WIDTH
+const FORE_CENTER_Y = 63
+/** Fırının içinde pizzanın vardığı yer: ağızdan geçip tamamen kubbenin altına girer. */
+const INSIDE_WIDTH = OVEN_MOUTH.width * 0.8
+const INSIDE_CENTER_Y = OVEN_MOUTH.top - (INSIDE_WIDTH * SCENE_RATIO) / 2 - 1
+const INSIDE_SCALE = INSIDE_WIDTH / FORE_WIDTH
 /** Dikey yol, pizza kutusunun genişliğine göre % (translateY kutunun kendi boyutuna göre çalışır). */
 const INSIDE_SHIFT = ((INSIDE_CENTER_Y - FORE_CENTER_Y) / SCENE_RATIO / FORE_WIDTH) * 100
 const OVEN_POSES = {
-  '--fore': 'perspective(900px) translateY(0) scale(1) rotateX(0deg)',
-  '--mouth': `perspective(900px) translateY(${INSIDE_SHIFT}%) scale(${INSIDE_SCALE}) rotateX(35deg)`,
+  '--fore': 'translateY(0) scale(1)',
+  '--mouth': `translateY(${INSIDE_SHIFT}%) scale(${INSIDE_SCALE})`,
 } as CSSProperties
 /** Malzemelerin bırakılabileceği daire (pizza çapına oranla yarıçap). */
 const PIZZA_RADIUS = 0.45
@@ -558,8 +579,8 @@ export default function PizzaWorkshopPage() {
       </div>
     )
   } else {
-    // Fırın, tezgahın arkasında önden görünür. Pizza önde küreğin üstünde durur; "Tamam" denince kürek pizzayı
-    // ağızdan içeri sürer, pizza fırının derinliğinde kaybolur ve kürek geri gelir. Pişince kürek pizzayı geri alır.
+    // Fırın yukarıdan görünür. Pizza önde küreğin üstünde durur; "Tamam" denince kürek pizzayı ağızdan kubbenin
+    // altına sürer ve geri gelir. Pişince kürek pizzayı geri alır.
     const peelAnimation =
       ovenPhase === 'loading'
         ? `to-oven ${LOAD_MS}ms ease-in-out forwards`
@@ -590,6 +611,14 @@ export default function PizzaWorkshopPage() {
             <PizzaPreview build={{ toppings }} baked doneness={result} />
           </div>
         </div>
+        {/* Kubbe: fotoğrafın ağzın üstünde kalan kısmı. Pizza ağızdan girince bunun altında kalır, dışarıdan görünmez. */}
+        <img
+          src={workshopImage('firin-foto')}
+          alt=""
+          draggable={false}
+          className="absolute aspect-square select-none"
+          style={{ ...photoStyle, clipPath: `inset(0 0 ${100 - PHOTO_ARCH_TOP}% 0)` }}
+        />
         {ovenPhase === 'baking' && <OvenHeat mouth={OVEN_MOUTH} />}
       </div>
     )
@@ -732,16 +761,26 @@ export default function PizzaWorkshopPage() {
 
   if (ovenScene) {
     return (
-      // Fırın adımı tek bir tezgah sahnesidir: fırın arkada, ayarlar solda, tarif sağda, pizza ortada küreğin üstünde.
+      // Fırın adımı tek bir sahnedir: fırın yukarıdan görünür, ayarlar solda, tarif sağda, pizza ortada küreğin üstünde.
       <div
         className="flex flex-1 flex-col bg-cover bg-center"
-        // Sahnenin iki yanı, aynı görselin karartılmış haliyle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
-        style={{ backgroundImage: `linear-gradient(rgba(30,18,10,0.55), rgba(30,18,10,0.55)), url(${workshopImage('sahne-firin')})` }}
+        // Sahnenin iki yanı, tezgahın koyu taş rengiyle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
+        style={{ background: '#3d3631' }}
       >
         <h1 className="sr-only">Pizza atölyesi</h1>
         <div className="relative mx-auto w-full" style={{ maxWidth: `calc((100vh - 4rem) * ${SCENE_RATIO})` }}>
-          <div ref={ovenRef} className="relative w-full overflow-hidden" style={{ aspectRatio: String(SCENE_RATIO) }}>
-            <img src={workshopImage('sahne-firin')} alt="Taş pizza fırını ve önündeki unlu tezgah" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
+          <div
+            ref={ovenRef}
+            className="relative w-full overflow-hidden"
+            style={{ aspectRatio: String(SCENE_RATIO), background: 'radial-gradient(ellipse at 50% 30%, #6f665d 0%, #5b534b 50%, #3d3631 100%)' }}
+          >
+            <img
+              src={workshopImage('firin-foto')}
+              alt="Yukarıdan görünen taş pizza fırını"
+              draggable={false}
+              className="absolute aspect-square select-none"
+              style={photoStyle}
+            />
             {stage}
           </div>
           <div className="space-y-4 p-3 lg:contents">

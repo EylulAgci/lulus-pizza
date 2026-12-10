@@ -159,9 +159,8 @@
   to { transform: var(--mouth); }
 }
 @keyframes pizza-in {
-  0% { transform: var(--fore); opacity: 1; filter: brightness(1); }
-  70% { opacity: 1; }
-  100% { transform: var(--mouth); opacity: 0; filter: brightness(0.6); }
+  from { transform: var(--fore); }
+  to { transform: var(--mouth); }
 }
 @keyframes peel-back {
   from { transform: var(--mouth); }
@@ -173,7 +172,6 @@
   100% { transform: var(--fore); }
 }
 @keyframes pizza-out {
-  0%, 40% { transform: var(--mouth); opacity: 0; filter: brightness(0.6); }
-  55% { opacity: 1; }
-  100% { transform: var(--fore); opacity: 1; filter: brightness(1); }
+  0%, 45% { transform: var(--mouth); }
+  100% { transform: var(--fore); }
 }
