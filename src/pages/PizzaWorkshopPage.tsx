@@ -809,7 +809,6 @@ export default function PizzaWorkshopPage() {
       onEdit={(section, id) => setDialog({ section, id })}
       onRemove={removeIngredient}
       onRemoveTopping={(toppingId) => setToppings((list) => list.filter((item) => item.toppingId !== toppingId))}
-      compact={ovenScene}
     />
   )
 
@@ -880,7 +879,7 @@ export default function PizzaWorkshopPage() {
           </div>
           <div className="space-y-4 p-3 lg:contents">
             <div className="lg:absolute lg:top-[13%] lg:left-[1.5%] lg:z-[2] lg:w-[19%]">{tray}</div>
-            <div className="lg:absolute lg:top-[15%] lg:right-[1.5%] lg:z-[2] lg:w-[20%]">{notePaper}</div>
+            <div className="lg:absolute lg:top-[15%] lg:right-[1.5%] lg:z-[2] lg:w-[18vw]">{notePaper}</div>
             {barDock}
           </div>
         </div>

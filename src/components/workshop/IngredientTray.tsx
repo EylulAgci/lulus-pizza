@@ -92,7 +92,7 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
   return (
     <section aria-label={title} className="rounded-3xl bg-paper/90 p-4 shadow-lg backdrop-blur-sm">
       <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted">{title}</h2>
-      <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible">
+      <ul className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 lg:grid lg:grid-cols-2 lg:overflow-visible">
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
             <DraggableItem
@@ -104,15 +104,15 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
               onRelease={(point) => onAdd(item.id, point)}
             >
               <span
-                className={`relative flex w-24 cursor-grab flex-col items-center gap-1 rounded-2xl border bg-white p-2 transition hover:-translate-y-0.5 hover:border-tomato hover:shadow-sm active:cursor-grabbing lg:w-full ${
+                className={`relative flex w-28 cursor-grab flex-col items-center gap-1.5 rounded-2xl border bg-white p-2.5 transition hover:-translate-y-0.5 hover:border-tomato hover:shadow-sm active:cursor-grabbing lg:w-full ${
                   selected.includes(item.id) ? 'border-basil ring-2 ring-basil/30' : 'border-line'
                 }`}
               >
                 {selected.includes(item.id) && (
                   <span className="absolute top-1 right-1 grid h-5 w-5 place-items-center rounded-full bg-basil text-white">{check}</span>
                 )}
-                <img src={workshopImage(item.image)} alt="" draggable={false} className="h-14 w-14 object-contain" />
-                <span className="text-center text-xs font-semibold leading-tight">{item.name}</span>
+                <img src={workshopImage(item.image)} alt="" draggable={false} className="h-20 w-20 object-contain lg:h-24 lg:w-24" />
+                <span className="text-center text-sm font-semibold leading-tight lg:text-base">{item.name}</span>
               </span>
             </DraggableItem>
           </li>

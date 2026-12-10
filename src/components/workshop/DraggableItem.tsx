@@ -69,7 +69,7 @@ export default function DraggableItem({ label, image, onRelease, disabled, press
             onRelease(null)
           }
         }}
-        className="touch-none select-none disabled:cursor-not-allowed disabled:opacity-40"
+        className="block w-full touch-none select-none disabled:cursor-not-allowed disabled:opacity-40"
       >
         {children}
       </button>

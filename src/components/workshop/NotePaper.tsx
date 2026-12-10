@@ -13,8 +13,6 @@ interface Props {
   onEdit?: (section: NoteSection, id: string) => void
   onRemove?: (section: NoteSection, id: string) => void
   onRemoveTopping?: (toppingId: string) => void
-  /** Dar alanlar (fırın sahnesi) için daha küçük yazı ve sık satırlar. */
-  compact?: boolean
 }
 
 const smallButton = 'grid h-6 w-6 shrink-0 place-items-center rounded-full text-base font-bold text-ink/70 hover:bg-ink/10 hover:text-ink'
@@ -22,7 +20,7 @@ const sectionTitle = 'border-b border-[#e6dac3] pb-1 font-sans text-[15px] font-
 const rowLine = 'border-b border-[#eee4d1] py-1 last:border-b-0'
 
 /** Sağdaki not kağıdı: eklenen her malzeme ve yapılan her iş buraya yazılır. */
-export default function NotePaper({ dough, sauce, toppings, done, editable, onEdit, onRemove, onRemoveTopping, compact = false }: Props) {
+export default function NotePaper({ dough, sauce, toppings, done, editable, onEdit, onRemove, onRemoveTopping }: Props) {
   const rows = (section: NoteSection, items: AddedIngredient[], definitions: WorkshopIngredient[]) =>
     items.map((item) => {
       const definition = definitions.find((d) => d.id === item.ingredientId)
@@ -72,15 +70,10 @@ export default function NotePaper({ dough, sauce, toppings, done, editable, onEd
   const empty = dough.length === 0 && sauce.length === 0 && toppingRows.length === 0
 
   return (
-    <aside
-      aria-label="Not kağıdı"
-      className={`relative rounded-2xl bg-[#fdf8ee] text-ink shadow-[0_10px_28px_rgba(43,33,28,0.22)] ${
-        compact ? 'px-4 pt-5 pb-3 text-[13px] leading-tight [&_h3]:text-[12px] [&_li]:py-0.5' : 'px-5 pt-7 pb-5 text-[15px]'
-      }`}
-    >
+    <aside aria-label="Not kağıdı" className="relative rounded-2xl bg-[#fdf8ee] px-5 pt-7 pb-5 text-[15px] text-ink shadow-[0_10px_28px_rgba(43,33,28,0.22)]">
       {/* Kağıdı tutan kraft bant */}
       <span aria-hidden="true" className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 -rotate-1 rounded-sm bg-[#e2c792]/85 shadow-sm" />
-      <h2 className={`mb-2 font-display font-bold text-tomato ${compact ? 'text-2xl' : 'text-3xl'}`}>Tarifim</h2>
+      <h2 className="mb-2 font-display text-3xl font-bold text-tomato">Tarifim</h2>
 
       {empty && <p className="text-muted">Eklediğin malzemeler burada yazılacak.</p>}
 
