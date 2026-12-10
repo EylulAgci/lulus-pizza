@@ -25,11 +25,10 @@ const DONENESS_FILTER: Record<Doneness, string> = {
  * Her malzeme, bütün pizzaya serpilmiş tek bir katman görselidir.
  */
 export default function PizzaPreview({ build, baked = false, doneness = 'ok', spreadFrom = null, className = '' }: Props) {
-  // Peynir hangi sırada eklenirse eklensin en alta çizilir; diğer malzemeler üstünde görünür.
+  // Katmanlar eklenme sırasıyla çizilir: en son serpilen malzeme en üstte görünür.
   const layers = normalizeToppings(build.toppings)
     .map((item) => findTopping(item.toppingId))
     .filter((topping) => topping !== undefined)
-    .sort((a, b) => Number(Boolean(b.melts)) - Number(Boolean(a.melts)))
 
   return (
     <div className={`relative aspect-square ${className}`} style={{ filter: baked ? DONENESS_FILTER[doneness] : undefined }}>

@@ -98,10 +98,8 @@ export default function KitchenTimer({ value, onChange, remaining = null }: Prop
           )
         })}
         <path d="M100 13 l6 8 h-12 z" fill="#c2412d" />
-        <g
-          transform={`rotate(${shown * 6} ${CENTER.x} ${CENTER.y})`}
-          style={{ transition: locked ? 'none' : 'transform 0.15s ease-out' }}
-        >
+        {/* Geçiş animasyonu yok: ibre 60'tan 1'e geçerken geriye doğru tam tur dönmesin. */}
+        <g transform={`rotate(${shown * 6} ${CENTER.x} ${CENTER.y})`}>
           <path d="M100 40 C107 62 118 88 118 106 A18 18 0 0 1 82 106 C82 88 93 62 100 40 Z" fill="#efe2c6" stroke="#d6c29c" strokeWidth="1.5" />
           <circle cx={CENTER.x} cy={CENTER.y} r="24" fill="#efe2c6" stroke="#d6c29c" strokeWidth="1.5" />
           <circle cx={CENTER.x} cy={CENTER.y} r="4" fill="#d6c29c" />

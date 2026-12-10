@@ -3,7 +3,7 @@ import type { BakeSetting, PizzaStep, PlacedTopping, ToppingDefinition, Workshop
 export const workshopImage = (name: string) => `/images/atolye/${name}.webp`
 
 export const PIZZA_STEPS: { id: PizzaStep; label: string; title: string; hint: string }[] = [
-  { id: 'hamur', label: 'Hamur', title: 'Önce hamuru hazırlayalım', hint: 'Malzemeleri miksere sürükle veya üzerlerine dokun, miktarını seç. Un, su ve maya olmadan hamur olmaz.' },
+  { id: 'hamur', label: 'Hamur', title: 'Önce hamuru hazırlayalım', hint: 'Malzemeleri miksere sürükle veya üzerlerine dokun, miktarını seç. Hangilerini kullanacağın sana kalmış.' },
   { id: 'sos', label: 'Sos', title: 'Sırada domates sosu var', hint: 'Sos malzemelerini ocaktaki tencereye at ve miktarlarını seç.' },
   { id: 'malzeme', label: 'Malzemeler', title: 'Pizzanı süsle', hint: 'Bir malzemeyi tutup pizzanın üstüne getir ve bırak; bütün pizzaya serpilir. Kaldırmak için tepside tekrar dokun.' },
   { id: 'firin', label: 'Fırın', title: 'Fırın zamanı', hint: 'Zamanlayıcıdan süreyi, alttaki çubuktan sıcaklığı seç ve pizzayı fırına ver.' },
@@ -15,8 +15,8 @@ export const DOUGH_INGREDIENTS: WorkshopIngredient[] = [
   { id: 'maya', name: 'Kuru maya', image: 'maya', units: ['g', 'çay kaşığı', 'paket'], amount: 7, pour: { kind: 'sprinkle', color: '#c49a5c' } },
   { id: 'tuz', name: 'Tuz', image: 'tuz', units: ['çay kaşığı', 'g', 'tutam'], amount: 1, pour: { kind: 'sprinkle', color: '#ffffff' } },
   { id: 'zeytinyagi', name: 'Zeytinyağı', image: 'zeytinyagi', units: ['yemek kaşığı', 'ml', 'çay kaşığı'], amount: 2, pour: { kind: 'pour', color: '#c9a227' } },
+  { id: 'seker', name: 'Şeker', image: 'seker', units: ['çay kaşığı', 'yemek kaşığı', 'g'], amount: 1, pour: { kind: 'sprinkle', color: '#fbfaf6' } },
 ]
-export const REQUIRED_DOUGH = ['un', 'su', 'maya']
 
 export const SAUCE_INGREDIENTS: WorkshopIngredient[] = [
   { id: 'domates', name: 'Domates', image: 'domates', units: ['adet', 'g'], amount: 3, pour: { kind: 'drop', color: '#c2412d' } },
@@ -25,7 +25,6 @@ export const SAUCE_INGREDIENTS: WorkshopIngredient[] = [
   { id: 'zeytinyagi', name: 'Zeytinyağı', image: 'zeytinyagi', units: ['yemek kaşığı', 'ml', 'çay kaşığı'], amount: 1, pour: { kind: 'pour', color: '#c9a227' } },
   { id: 'tuz', name: 'Tuz', image: 'tuz', units: ['tutam', 'çay kaşığı'], amount: 1, pour: { kind: 'sprinkle', color: '#ffffff' } },
 ]
-export const REQUIRED_SAUCE = ['domates']
 
 export const TOPPINGS: ToppingDefinition[] = [
   { id: 'mozzarella', name: 'Mozzarella', image: 'mozzarella', layer: 'katman-mozzarella', unit: 'parça', count: 10, melts: true },

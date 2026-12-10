@@ -4,6 +4,7 @@ import AmountDialog from '../components/workshop/AmountDialog'
 import IngredientTray from '../components/workshop/IngredientTray'
 import KitchenTimer from '../components/workshop/KitchenTimer'
 import NotePaper, { type NoteSection } from '../components/workshop/NotePaper'
+import OvenFire from '../components/workshop/OvenFire'
 import PizzaPreview from '../components/workshop/PizzaPreview'
 import PourAnimation, { POUR_MS } from '../components/workshop/PourAnimation'
 import { useToast } from '../context/toastContext'
@@ -14,8 +15,6 @@ import {
   doneness,
   findTopping,
   PIZZA_STEPS,
-  REQUIRED_DOUGH,
-  REQUIRED_SAUCE,
   SAUCE_INGREDIENTS,
   TOPPINGS,
   workshopImage,
@@ -43,10 +42,12 @@ const PIZZA_RADIUS = 0.45
  * malzemeler kasenin sol tarafından dökülür; tencerede üstü açık olduğundan sağdan.
  */
 const MIXER_MOUTH = { left: 21, top: 46 }
-const POT_MOUTH = { left: 31, top: 29 }
-/** Mikserin yoğurma kancasının bulunduğu bölge (görsele göre %) ve döndüğü eksen. */
-const HOOK_CLIP = 'inset(35% 54% 46% 30%)'
-const HOOK_AXIS = '38.3% 50%'
+const POT_MOUTH = { left: 36, top: 27 }
+/** Mikser çalışırken sırayla gösterilen kareler ve her karenin ekranda kalma süresi. */
+const HOOK_FRAMES = ['mikser-kanca-1', 'mikser-kanca-2', 'mikser-kanca-3']
+const HOOK_FRAME_MS = 110
+/** Karelerin yalnızca kase ve kanca bölgesi kullanılır (görsele göre %); gövde hep aynı kalır. */
+const HOOK_CLIP = 'inset(33% 36% 40% 12%)'
 
 const isInside = (point: { x: number; y: number }, element: HTMLElement | null) => {
   if (!element) return false
@@ -188,17 +189,8 @@ export default function PizzaWorkshopPage() {
     setListOf(section)((list) => list.filter((item) => item.ingredientId !== id))
   }
 
-  function missing(list: AddedIngredient[], required: string[], definitions: WorkshopIngredient[]) {
-    return required.filter((id) => !list.some((item) => item.ingredientId === id)).map((id) => definitions.find((d) => d.id === id)?.name ?? id)
-  }
-
   /** Mikser çalışır, hamur olur ve sos adımına geçilir. */
   function mixDough() {
-    const lacking = missing(dough, REQUIRED_DOUGH, DOUGH_INGREDIENTS)
-    if (lacking.length) {
-      setMessage(`Hamur için önce şunları ekle: ${lacking.join(', ')}.`)
-      return
-    }
     setMixing(true)
     setMessage('Mikser çalışıyor, hamur yoğruluyor...')
     later(() => {
@@ -211,11 +203,6 @@ export default function PizzaWorkshopPage() {
 
   /** Sos ocakta karıştırılarak pişer ve malzeme adımına geçilir. */
   function cookSauce() {
-    const lacking = missing(sauce, REQUIRED_SAUCE, SAUCE_INGREDIENTS)
-    if (lacking.length) {
-      setMessage(`Sos için önce şunu ekle: ${lacking.join(', ')}.`)
-      return
-    }
     setCooking(true)
     setMessage('Sos kaynıyor, kaşıkla karıştırılıyor...')
     later(() => {
@@ -387,33 +374,28 @@ export default function PizzaWorkshopPage() {
   let actions: ReactNode = null
 
   if (step.id === 'hamur') {
-    // Kasedeki karışım: malzeme eklendikçe kasede yükselir, mikser çalışınca pürüzsüz hamura dönüşür.
-    const fill = doughMixed || mixing ? 1 : dough.length ? Math.min(0.9, 0.45 + dough.length * 0.1) : 0
-    const fillTop = doughMixed || mixing ? 0 : 47 - dough.length * 1.6
     stage = (
       <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-md">
         <div className={`absolute inset-0 ${mixing ? 'animate-[mixer-run_0.09s_linear_infinite]' : ''}`}>
           <img src={workshopImage('mikser-bos')} alt="Stand mikser" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl" />
-          <img
-            src={workshopImage('mikser-hamur')}
-            alt={doughMixed ? 'Kasede yoğrulmuş hamur' : ''}
-            draggable={false}
-            className="absolute inset-0 h-full w-full select-none object-contain"
-            style={{
-              opacity: fill,
-              clipPath: `inset(${fillTop}% 0 0 0)`,
-              filter: doughMixed ? 'none' : 'brightness(1.15) saturate(0.45)',
-              transition: `opacity ${mixing ? MIX_MS : 500}ms ease-in-out, filter ${mixing ? MIX_MS : 500}ms ease-in-out, clip-path ${mixing ? MIX_MS : 500}ms ease-in-out`,
-            }}
-          />
-          {mixing && (
-            // Kancanın olduğu bölge kendi ekseninde yatay olarak çevrilerek dönüyormuş gibi gösterilir.
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 animate-[hook-spin_0.32s_linear_infinite] bg-contain bg-center bg-no-repeat"
-              style={{ backgroundImage: `url(${workshopImage('mikser-hamur')})`, clipPath: HOOK_CLIP, transformOrigin: HOOK_AXIS }}
-            />
+          {doughMixed && (
+            <img src={workshopImage('mikser-hamur')} alt="Kasede yoğrulmuş hamur" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain" />
           )}
+          {mixing &&
+            // Kancanın farklı açılarda olduğu kareler sırayla gösterilir; kanca dönüyormuş gibi görünür.
+            HOOK_FRAMES.map((frame, index) => (
+              <img
+                key={frame}
+                src={workshopImage(frame)}
+                alt=""
+                draggable={false}
+                className="absolute inset-0 h-full w-full select-none object-contain"
+                style={{
+                  clipPath: HOOK_CLIP,
+                  animation: `frame-cycle ${HOOK_FRAME_MS * HOOK_FRAMES.length}ms steps(1, end) ${-HOOK_FRAME_MS * index}ms infinite`,
+                }}
+              />
+            ))}
         </div>
         {mixing && (
           <span className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-ink/75 px-3 py-1 text-sm font-semibold text-cream">
@@ -557,6 +539,7 @@ export default function PizzaWorkshopPage() {
     stage = (
       <div className="relative mx-auto aspect-square w-full max-w-lg overflow-hidden rounded-3xl shadow-2xl">
         <img src={workshopImage('firin-ic')} alt="Odun ateşli taş fırının içi" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
+        <OvenFire strong={ovenPhase === 'baking'} />
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${ovenPhase === 'baking' ? 'animate-[glow_1.1s_ease-in-out_infinite] opacity-100' : 'opacity-0'}`}

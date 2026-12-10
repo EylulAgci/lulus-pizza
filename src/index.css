@@ -124,10 +124,6 @@
   10% { opacity: 1; }
   100% { opacity: 0.8; top: 100%; }
 }
-@keyframes hook-spin {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(-1); }
-}
 @keyframes peel-in {
   from { transform: translateY(110%); }
 }
@@ -136,4 +132,19 @@
 }
 @keyframes slide-up-in {
   from { transform: translateY(140%); }
+}
+@keyframes frame-cycle {
+  0% { opacity: 1; }
+  33.34%, 100% { opacity: 0; }
+}
+@keyframes fire-flicker {
+  0%, 100% { transform: scale(1, 1); filter: brightness(1); }
+  25% { transform: scale(1.03, 1.08); filter: brightness(1.25); }
+  50% { transform: scale(0.98, 0.95); filter: brightness(0.95); }
+  75% { transform: scale(1.02, 1.05); filter: brightness(1.15); }
+}
+@keyframes ember-rise {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 8px), 70px) scale(0.4); }
 }
