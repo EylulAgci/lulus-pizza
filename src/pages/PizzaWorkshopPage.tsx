@@ -71,6 +71,7 @@ const FLOOR_TILE = 36
 const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(20,14,10,0.45) 100%), url(${workshopImage('zemin-tas')}) repeat`
 /** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
 const FORE_WIDTH = 22
+const PEEL_FADE = 'linear-gradient(to bottom, black 62%, transparent 80%)'
 const FORE_CENTER_Y = 63
 /** Fırının içinde pizzanın vardığı yer: ağızdan geçip tamamen kubbenin altına girer. */
 const INSIDE_WIDTH = OVEN_MOUTH.width * 0.8
@@ -607,7 +608,8 @@ export default function PizzaWorkshopPage() {
     stage = (
       <div className="pointer-events-none absolute inset-0" style={OVEN_POSES}>
         <div className="absolute" style={{ ...foreBox, animation: peelAnimation, transform: peelAnimation ? undefined : 'var(--fore)' }}>
-          <Peel />
+          {/* Küreğin sapı aşağıda yavaşça kaybolur; alttaki adımların üstüne binmez. */}
+          <Peel style={{ maskImage: PEEL_FADE, WebkitMaskImage: PEEL_FADE }} />
         </div>
         <div
           className="absolute"
@@ -683,46 +685,95 @@ export default function PizzaWorkshopPage() {
     </button>
   ) : null
 
+  // Daha önce geçilen bir adıma (pizza bittiyse herhangi bir adıma) dönülebilir; fırın yeniden ayara hazırlanır.
+  const canJumpTo = (index: number) => !busy && (index < stepIndex || (ovenPhase === 'done' && index <= stepIndex))
+  function jumpTo(index: number) {
+    if (!canJumpTo(index)) return
+    setOvenPhase('setup')
+    setBakeProgress(0)
+    goTo(index)
+  }
+
+  // Alt kısım beyaz bir kutu değildir: başlık, adımlar ve düğme doğrudan sahnenin üstünde durur.
+  // Koyu taş zeminli fırın sahnesinde yazılar açık renkli, açık renkli tezgahta koyu renklidir.
+  const dark = ovenScene
+  const textTone = dark ? 'text-cream [text-shadow:0_2px_6px_rgba(0,0,0,0.75)]' : 'text-ink'
+  const softTone = dark ? 'text-cream/85' : 'text-ink/70'
   const bottomBar = (
-    <div className="flex flex-col gap-4 rounded-3xl bg-paper/95 p-4 shadow-xl backdrop-blur-sm lg:flex-row lg:items-center lg:gap-6 lg:px-6">
-      <div className="lg:w-64 lg:shrink-0 lg:border-r lg:border-line lg:pr-6">
+    <div className={`flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-8 ${textTone}`}>
+      <div className="lg:w-64 lg:shrink-0">
         <h2 id="step-title" className="text-xl font-bold">
           {ovenPhase === 'done' ? 'Pizzan hazır!' : step.title}
         </h2>
-        <p className="mt-1 text-sm text-muted">{ovenPhase === 'done' ? 'Pizzana bir ad ver ve tariflerine kaydet.' : step.hint}</p>
+        <p className={`mt-1 text-sm ${softTone}`}>{ovenPhase === 'done' ? 'Pizzana bir ad ver ve tariflerine kaydet.' : step.hint}</p>
         <p className="mt-2 flex gap-4 text-xs">
-          <Link to="/atolye" className="font-medium text-muted hover:text-ink">
+          <Link to="/atolye" className={`font-medium hover:underline ${softTone}`}>
             ← Atölye
           </Link>
-          <button type="button" onClick={restart} className="font-semibold text-muted underline-offset-4 hover:text-tomato hover:underline">
+          <button type="button" onClick={restart} className={`font-semibold underline-offset-4 hover:underline ${softTone}`}>
             Baştan başla
           </button>
         </p>
       </div>
-      <ol aria-label="Adımlar" className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Adımlar kesik çizgilerle birbirine bağlıdır; geçilen adımlara tıklayarak geri dönülür. */}
+      <ol aria-label="Adımlar" className="flex flex-1 items-start">
         {PIZZA_STEPS.map((item, index) => {
           const finished = index < stepIndex || (index === stepIndex && ovenPhase === 'done')
+          const current = index === stepIndex && ovenPhase !== 'done'
+          const clickable = canJumpTo(index)
+          const circle = (
+            <>
+              <span
+                className={`grid h-10 w-10 place-items-center rounded-full border-2 text-sm font-bold shadow-md transition ${
+                  finished
+                    ? 'border-basil bg-basil text-white'
+                    : current
+                      ? 'border-tomato bg-tomato text-white ring-4 ring-tomato/30'
+                      : dark
+                        ? 'border-cream/70 bg-black/25 text-cream'
+                        : 'border-ink/30 bg-paper text-ink/60'
+                } ${clickable ? 'group-hover:scale-110' : ''}`}
+              >
+                {finished ? (
+                  <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                    <path d="M3 8.5l3 3 7-7" />
+                  </svg>
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span className="whitespace-nowrap text-xs font-semibold sm:text-sm">{item.label}</span>
+            </>
+          )
           return (
-            <li
-              key={item.id}
-              aria-current={index === stepIndex ? 'step' : undefined}
-              className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold ${
-                finished ? 'bg-basil/15 text-ink' : index === stepIndex ? 'bg-tomato text-white shadow-md' : 'bg-line/50 text-muted'
-              }`}
-            >
-              {finished && (
-                <svg viewBox="0 0 16 16" className="h-4 w-4 text-basil" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path d="M3 8.5l3 3 7-7" />
-                </svg>
+            <li key={item.id} aria-current={index === stepIndex ? 'step' : undefined} className={`flex items-start ${index > 0 ? 'flex-1' : ''}`}>
+              {index > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`mx-1 mt-5 h-0 flex-1 border-t-[3px] border-dashed ${
+                    index <= stepIndex ? (dark ? 'border-[#9fd68f]' : 'border-basil') : dark ? 'border-cream/60' : 'border-ink/25'
+                  }`}
+                />
               )}
-              {index + 1}. {item.label}
+              {clickable ? (
+                <button
+                  type="button"
+                  onClick={() => jumpTo(index)}
+                  title={`${item.label} adımına dön`}
+                  className="group flex w-16 cursor-pointer flex-col items-center gap-1 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-tomato sm:w-20"
+                >
+                  {circle}
+                </button>
+              ) : (
+                <span className="flex w-16 flex-col items-center gap-1 sm:w-20">{circle}</span>
+              )}
             </li>
           )
         })}
       </ol>
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-end gap-2 [text-shadow:none]">
         {stepIndex > 0 && ovenPhase === 'setup' && (
-          <button type="button" className={secondaryButton} onClick={() => goTo(stepIndex - 1)} disabled={busy}>
+          <button type="button" className={`${secondaryButton} text-ink`} onClick={() => jumpTo(stepIndex - 1)} disabled={busy}>
             ← Geri
           </button>
         )}
@@ -783,6 +834,16 @@ export default function PizzaWorkshopPage() {
             className="relative w-full overflow-hidden"
             style={{ aspectRatio: String(SCENE_RATIO), background: FLOOR, backgroundSize: `100% 100%, ${FLOOR_TILE}% auto` }}
           >
+            {/* Üst köşelere serilmiş kareli mutfak bezleri sahneyi ısıtır; soldaki, sağdakinin aynadaki görüntüsüdür. */}
+            {['right-0', 'left-0 -scale-x-100'].map((side) => (
+              <img
+                key={side}
+                src={workshopImage('bez-kose')}
+                alt=""
+                draggable={false}
+                className={`pointer-events-none absolute top-0 w-[24%] select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] ${side}`}
+              />
+            ))}
             <img
               src={workshopImage('firin-foto')}
               alt="Yukarıdan görünen taş pizza fırını"

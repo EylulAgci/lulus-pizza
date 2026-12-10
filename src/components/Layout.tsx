@@ -37,9 +37,6 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-line py-6 text-center text-sm text-muted">
-        Tarifler yalnızca bu tarayıcıda saklanır.
-      </footer>
     </div>
   )
 }
