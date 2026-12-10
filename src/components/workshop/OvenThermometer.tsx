@@ -80,7 +80,7 @@ export default function OvenThermometer({ value, onChange, disabled = false }: P
         }}
         onPointerMove={(event) => dragging.current && pick(event)}
         onPointerUp={() => (dragging.current = false)}
-        className={`w-40 touch-none select-none drop-shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-tomato/40 sm:w-44 ${disabled ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`w-32 touch-none select-none drop-shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-tomato/40 sm:w-40 lg:h-[19vh] lg:w-auto ${disabled ? '' : 'cursor-grab active:cursor-grabbing'}`}
       >
         <defs>
           <linearGradient id="thermo-steel" x1="0" y1="0" x2="1" y2="1">
@@ -127,7 +127,7 @@ export default function OvenThermometer({ value, onChange, disabled = false }: P
           <circle cx={CENTER.x} cy={CENTER.y} r="6" fill="#c9a24a" stroke="#8c6d22" strokeWidth="1" />
         </g>
       </svg>
-      <p className="font-display text-2xl font-bold" aria-hidden="true">
+      <p className="font-display text-2xl font-bold lg:text-xl" aria-hidden="true">
         {value} °C
       </p>
     </div>

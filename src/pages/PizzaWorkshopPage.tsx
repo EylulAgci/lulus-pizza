@@ -4,7 +4,7 @@ import AmountDialog from '../components/workshop/AmountDialog'
 import IngredientTray from '../components/workshop/IngredientTray'
 import KitchenTimer from '../components/workshop/KitchenTimer'
 import NotePaper, { type NoteSection } from '../components/workshop/NotePaper'
-import { OvenHeat, OvenInterior, type OvenMouth } from '../components/workshop/OvenFire'
+import { OvenHeat, type OvenMouth } from '../components/workshop/OvenFire'
 import OvenThermometer from '../components/workshop/OvenThermometer'
 import PizzaPreview from '../components/workshop/PizzaPreview'
 import PourAnimation, { POUR_MS } from '../components/workshop/PourAnimation'
@@ -37,29 +37,21 @@ const BAKE_MS = 5000
 const LOAD_MS = 1800
 const UNLOAD_MS = 1600
 
-/** Üstten görünen fırında ağzın içindeki boşluğun ve bacanın yeri (görsele göre %). */
-const OVEN_MOUTH: OvenMouth = { x: 50, top: 76, bottom: 88, width: 36 }
-const CHIMNEY = { x: 51, y: 42 }
-/** Sahnede pizzanın önde durduğu kutu: sol %27, üst %69, genişlik %46 (merkezi %50, %92); alt kısmı sahnenin dışına taşar. */
-const FORE_CENTER_Y = 92
-const FORE_WIDTH = 46
-/** Fırının içindeki pizza: ağızdan geçip tamamen kubbenin altına girer, dışarıdan görünmez. */
-const INSIDE_WIDTH = OVEN_MOUTH.width * 0.85
-const INSIDE_CENTER_Y = OVEN_MOUTH.top - INSIDE_WIDTH / 2 - 1
-const INSIDE_SCALE = INSIDE_WIDTH / FORE_WIDTH
-const INSIDE_SHIFT = ((INSIDE_CENTER_Y - FORE_CENTER_Y) / FORE_WIDTH) * 100
-/** Kameranın yakın hali: fırının yalnızca ağız kısmı görünür; görselin alt kenarı sahnenin altına denk gelir. */
-const ZOOM = 2
-const FADE_EDGES: CSSProperties = {
-  maskImage: 'radial-gradient(closest-side, black 72%, transparent 100%)',
-  WebkitMaskImage: 'radial-gradient(closest-side, black 72%, transparent 100%)',
-}
-const ZOOM_MOUTH_Y = 100 - (100 - OVEN_MOUTH.bottom) * ZOOM
+/** Fırın sahnesinin oranı (genişlik / yükseklik); konumlar bu kutuya göre % olarak verilir. */
+const SCENE_RATIO = 1.6
+/** Sahne görselinde fırın ağzının yeri (%): yatay orta, kemerin iç tepesi, fırın zemini, genişlik. */
+const OVEN_MOUTH: OvenMouth = { x: 50, top: 14, bottom: 36, width: 36 }
+/** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
+const FORE_WIDTH = 22
+const FORE_CENTER_Y = 54
+/** Fırının içinde pizzanın vardığı yer: ağzın ortası, zemine yakın; küçülerek derinleşir. */
+const INSIDE_CENTER_Y = OVEN_MOUTH.bottom - 5
+const INSIDE_SCALE = (OVEN_MOUTH.width * 0.5) / FORE_WIDTH
+/** Dikey yol, pizza kutusunun genişliğine göre % (translateY kutunun kendi boyutuna göre çalışır). */
+const INSIDE_SHIFT = ((INSIDE_CENTER_Y - FORE_CENTER_Y) / SCENE_RATIO / FORE_WIDTH) * 100
 const OVEN_POSES = {
-  '--zoom': `translateY(${ZOOM_MOUTH_Y - OVEN_MOUTH.bottom}%) scale(${ZOOM})`,
-  '--fore': 'translateY(0) scale(1)',
-  '--mouth': `translateY(${INSIDE_SHIFT}%) scale(${INSIDE_SCALE})`,
-  '--mouth-out': `translateY(${INSIDE_SHIFT + 90}%) scale(${INSIDE_SCALE})`,
+  '--fore': 'perspective(900px) translateY(0) scale(1) rotateX(0deg)',
+  '--mouth': `perspective(900px) translateY(${INSIDE_SHIFT}%) scale(${INSIDE_SCALE}) rotateX(35deg)`,
 } as CSSProperties
 /** Malzemelerin bırakılabileceği daire (pizza çapına oranla yarıçap). */
 const PIZZA_RADIUS = 0.45
@@ -303,7 +295,7 @@ export default function PizzaWorkshopPage() {
   // ---- Fırın ----
 
   function startBaking() {
-    // Telefonda ayarlar fırının üstünde kalır; pizzanın fırına girişi görünsün diye sahneye kaydırılır.
+    // Telefonda ayarlar sahnenin altında kalır; pizzanın fırına girişi görünsün diye sahneye kaydırılır.
     ovenRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     setOvenPhase('loading')
     setMessage('Pizza küreğe alındı, fırına giriyor...')
@@ -566,67 +558,39 @@ export default function PizzaWorkshopPage() {
       </div>
     )
   } else {
-    // Fırın tepeden görünür. Ayar yapılırken kamera fırının ağzına yakındır ve pizza kürekte, önde durur;
-    // "Tamam" denince kamera geri çekilir ve kürek pizzayı ağızdan kubbenin altına sürer.
-    const pizzaAnimation =
-      ovenPhase === 'loading' ? `to-oven ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `from-oven ${UNLOAD_MS}ms ease-in-out forwards` : undefined
+    // Fırın, tezgahın arkasında önden görünür. Pizza önde küreğin üstünde durur; "Tamam" denince kürek pizzayı
+    // ağızdan içeri sürer, pizza fırının derinliğinde kaybolur ve kürek geri gelir. Pişince kürek pizzayı geri alır.
     const peelAnimation =
       ovenPhase === 'loading'
-        ? `peel-take ${LOAD_MS}ms ease-in-out forwards`
+        ? `to-oven ${LOAD_MS}ms ease-in-out forwards`
         : ovenPhase === 'baking'
-          ? 'peel-back 700ms ease-in forwards'
+          ? 'peel-back 900ms ease-in-out forwards'
           : ovenPhase === 'unloading'
             ? `peel-fetch ${UNLOAD_MS}ms ease-in-out forwards`
             : undefined
-    const cameraStyle: CSSProperties = {
-      transformOrigin: `${OVEN_MOUTH.x}% ${OVEN_MOUTH.bottom}%`,
-      transform: ovenPhase === 'setup' ? 'var(--zoom)' : undefined,
-      animation:
-        ovenPhase === 'loading' ? `oven-camera-out ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `oven-camera-in ${UNLOAD_MS}ms ease-in-out forwards` : undefined,
+    const pizzaAnimation =
+      ovenPhase === 'loading' ? `pizza-in ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `pizza-out ${UNLOAD_MS}ms ease-in-out forwards` : undefined
+    const foreBox: CSSProperties = {
+      left: `${50 - FORE_WIDTH / 2}%`,
+      top: `${FORE_CENTER_Y - (FORE_WIDTH * SCENE_RATIO) / 2}%`,
+      width: `${FORE_WIDTH}%`,
     }
-    const pose = (animation: string | undefined): CSSProperties => ({
-      transform: ovenPhase === 'setup' ? 'var(--fore)' : ovenPhase === 'baking' && !animation ? 'var(--mouth)' : undefined,
-      animation,
-    })
     stage = (
-      <div
-        ref={ovenRef}
-        // Önde duran pizza ve kürek sahnenin altına taşar; kesik bir kenar görünmesin diye aşağıda yer bırakılır.
-        className="relative mx-auto aspect-square w-full max-w-xl overflow-x-clip"
-        style={{ ...OVEN_POSES, marginBottom: 'calc(min(100%, 36rem) * 0.2)' }}
-      >
-        {/* Alt katman: fırının içi ve fırın. Kenarları tezgaha doğru yumuşakça kaybolur, çerçeve görünmez. */}
-        <div className="absolute inset-0" style={FADE_EDGES}>
-        <div className="absolute inset-0" style={cameraStyle}>
-          <OvenInterior mouth={OVEN_MOUTH} strong={ovenPhase === 'baking'} />
-          <img src={workshopImage('firin-ust')} alt="Üstten görünen taş pizza fırını" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
-        </div>
-        </div>
-        {/* Kürek ve pizza */}
-        {/* Kürek ayar sırasında görünmez; "Tamam" denince gelip pizzayı alır. */}
-        <div className="absolute top-[69%] left-[27%] w-[46%]" style={{ ...pose(peelAnimation), opacity: ovenPhase === 'setup' ? 0 : undefined }}>
+      <div className="pointer-events-none absolute inset-0" style={OVEN_POSES}>
+        <div className="absolute" style={{ ...foreBox, animation: peelAnimation, transform: peelAnimation ? undefined : 'var(--fore)' }}>
           <Peel />
         </div>
-        <div className="absolute top-[69%] left-[27%] w-[46%]" style={pose(pizzaAnimation)}>
+        <div
+          className="absolute"
+          style={{ ...foreBox, animation: pizzaAnimation, transform: pizzaAnimation ? undefined : 'var(--fore)', opacity: ovenPhase === 'baking' ? 0 : undefined }}
+        >
           <PizzaPreview build={{ toppings }} />
-          {/* Pişme ilerledikçe pişmiş hali yavaş yavaş belirir. */}
+          {/* Pişme ilerledikçe pişmiş hali yavaş yavaş belirir; fırından çıkarken pişmiş haliyle görünür. */}
           <div className="absolute inset-0" style={{ opacity: ovenPhase === 'unloading' ? 1 : bakeProgress }}>
             <PizzaPreview build={{ toppings }} baked doneness={result} />
           </div>
         </div>
-        {/* Üst katman: fırının ağzın üstünde kalan kısmı (kubbe). Pizza ağızdan girince bunun altında kalır. */}
-        <div className="pointer-events-none absolute inset-0" style={FADE_EDGES}>
-        <div className="absolute inset-0" style={cameraStyle}>
-          <img
-            src={workshopImage('firin-ust')}
-            alt=""
-            draggable={false}
-            className="absolute inset-0 h-full w-full select-none object-cover"
-            style={{ clipPath: `inset(0 0 ${100 - OVEN_MOUTH.top}% 0)` }}
-          />
-          {ovenPhase === 'baking' && <OvenHeat mouth={OVEN_MOUTH} chimney={CHIMNEY} />}
-        </div>
-        </div>
+        {ovenPhase === 'baking' && <OvenHeat mouth={OVEN_MOUTH} />}
       </div>
     )
   }
@@ -634,29 +598,163 @@ export default function PizzaWorkshopPage() {
   const dialogIngredient = dialog ? (definitionsOf(dialog.section).find((d) => d.id === dialog.id) ?? null) : null
   const dialogCurrent = dialog ? (listOf(dialog.section).find((item) => item.ingredientId === dialog.id) ?? null) : null
 
-  // Fırın adımında malzeme tepsisi yoktur; süre ve sıcaklık ayarı onun yerinde, sahnenin yanında durur.
-  if (step.id === 'firin' && ovenPhase !== 'done') {
+  // Fırın adımında malzeme tepsisi yoktur; süre ve sıcaklık ayarı onun yerinde, sahnenin solunda durur.
+  const ovenScene = step.id === 'firin' && ovenPhase !== 'done'
+  if (ovenScene) {
     tray = (
-    <div className="mx-auto max-w-xl space-y-4 rounded-3xl bg-paper/95 p-5 shadow-lg">
-      <div className="flex flex-wrap items-start justify-center gap-6 sm:gap-10">
+      <div className="grid grid-cols-2 gap-3 rounded-3xl bg-paper/95 p-4 shadow-xl lg:block lg:space-y-3">
         <div className="text-center">
-          <p className="mb-1 text-sm font-bold uppercase tracking-wide text-muted">Süre</p>
+          <p className="mb-2 flex items-center justify-center gap-2 text-lg font-bold">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-tomato" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2M9 2h6" />
+            </svg>
+            Süre
+          </p>
           <KitchenTimer
             value={bake.minutes}
             onChange={(minutes) => setBake((current) => ({ ...current, minutes }))}
             remaining={ovenPhase === 'setup' ? null : bake.minutes * (1 - bakeProgress)}
           />
         </div>
-        <div className="text-center">
-          <p className="mb-1 text-sm font-bold uppercase tracking-wide text-muted">Sıcaklık</p>
+        <div className="text-center lg:border-t lg:border-line lg:pt-3">
+          <p className="mb-2 flex items-center justify-center gap-2 text-lg font-bold">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-tomato" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z" />
+            </svg>
+            Sıcaklık
+          </p>
           <OvenThermometer value={bake.temperature} onChange={(temperature) => setBake((current) => ({ ...current, temperature }))} disabled={ovenPhase !== 'setup'} />
         </div>
       </div>
-      <p className="text-center text-sm text-muted">İbreleri çevirerek süreyi ve sıcaklığı seç. Taş fırında pizza genellikle 250 °C'de 10-12 dakikada pişer.</p>
-      <button type="button" className={`${primaryButton} w-full`} onClick={startBaking} disabled={ovenPhase !== 'setup'}>
-        {ovenPhase === 'setup' ? 'Tamam, fırına ver' : 'Pişiyor...'}
-      </button>
+    )
+  }
+
+  // Alt çubuktaki ana düğme: fırında pizzayı fırına verir, diğer adımlarda bir sonraki işe geçer.
+  const primaryAction = ovenScene ? (
+    <button type="button" className={`${primaryButton} gap-2 whitespace-nowrap px-6 py-3 text-base`} onClick={startBaking} disabled={ovenPhase !== 'setup'}>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M3 9h18M7 6.5h.01M11 6.5h.01M8 14h8" />
+      </svg>
+      {ovenPhase === 'setup' ? 'Tamam, fırına ver' : 'Pişiyor...'}
+    </button>
+  ) : stepIndex < PIZZA_STEPS.length - 1 ? (
+    <button type="button" className={`${primaryButton} whitespace-nowrap px-6 py-3 text-base`} onClick={next} disabled={!canContinue || busy} title={canContinue ? undefined : continueHint}>
+      {nextLabel}
+    </button>
+  ) : null
+
+  const bottomBar = (
+    <div className="flex flex-col gap-4 rounded-3xl bg-paper/95 p-4 shadow-xl backdrop-blur-sm lg:flex-row lg:items-center lg:gap-6 lg:px-6">
+      <div className="lg:w-64 lg:shrink-0 lg:border-r lg:border-line lg:pr-6">
+        <h2 id="step-title" className="text-xl font-bold">
+          {ovenPhase === 'done' ? 'Pizzan hazır!' : step.title}
+        </h2>
+        <p className="mt-1 text-sm text-muted">{ovenPhase === 'done' ? 'Pizzana bir ad ver ve tariflerine kaydet.' : step.hint}</p>
+        <p className="mt-2 flex gap-4 text-xs">
+          <Link to="/atolye" className="font-medium text-muted hover:text-ink">
+            ← Atölye
+          </Link>
+          <button type="button" onClick={restart} className="font-semibold text-muted underline-offset-4 hover:text-tomato hover:underline">
+            Baştan başla
+          </button>
+        </p>
+      </div>
+      <ol aria-label="Adımlar" className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
+        {PIZZA_STEPS.map((item, index) => {
+          const finished = index < stepIndex || (index === stepIndex && ovenPhase === 'done')
+          return (
+            <li
+              key={item.id}
+              aria-current={index === stepIndex ? 'step' : undefined}
+              className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold ${
+                finished ? 'bg-basil/15 text-ink' : index === stepIndex ? 'bg-tomato text-white shadow-md' : 'bg-line/50 text-muted'
+              }`}
+            >
+              {finished && (
+                <svg viewBox="0 0 16 16" className="h-4 w-4 text-basil" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path d="M3 8.5l3 3 7-7" />
+                </svg>
+              )}
+              {index + 1}. {item.label}
+            </li>
+          )
+        })}
+      </ol>
+      <div className="flex items-center justify-end gap-2">
+        {stepIndex > 0 && ovenPhase === 'setup' && (
+          <button type="button" className={secondaryButton} onClick={() => goTo(stepIndex - 1)} disabled={busy}>
+            ← Geri
+          </button>
+        )}
+        {primaryAction}
+      </div>
     </div>
+  )
+
+  const notePaper = (
+    <NotePaper
+      dough={dough}
+      sauce={sauce}
+      toppings={toppings}
+      done={done}
+      editable={
+        step.id === 'hamur' && !doughMixed && !mixing
+          ? 'dough'
+          : step.id === 'sos' && !sauceCooked && !cooking
+            ? 'sauce'
+            : step.id === 'malzeme' && sauced && peel === 'none'
+              ? 'toppings'
+              : null
+      }
+      onEdit={(section, id) => setDialog({ section, id })}
+      onRemove={removeIngredient}
+      onRemoveTopping={(toppingId) => setToppings((list) => list.filter((item) => item.toppingId !== toppingId))}
+    />
+  )
+
+  const messageLine = (
+    <p aria-live="polite" className="mx-auto min-h-6 w-fit rounded-full bg-paper/85 px-4 text-center font-medium text-ink/80 shadow-sm empty:invisible">
+      {message}
+    </p>
+  )
+
+  const amountDialog = (
+    <AmountDialog
+      ingredient={dialogIngredient}
+      initial={dialogCurrent ? { amount: dialogCurrent.amount, unit: dialogCurrent.unit } : null}
+      editing={Boolean(dialogCurrent)}
+      onConfirm={confirmAmount}
+      onCancel={() => setDialog(null)}
+    />
+  )
+
+  if (ovenScene) {
+    return (
+      // Fırın adımı tek bir tezgah sahnesidir: fırın arkada, ayarlar solda, tarif sağda, pizza ortada küreğin üstünde.
+      <div
+        className="flex flex-1 flex-col bg-cover bg-center"
+        // Sahnenin iki yanı, aynı görselin karartılmış haliyle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
+        style={{ backgroundImage: `linear-gradient(rgba(30,18,10,0.55), rgba(30,18,10,0.55)), url(${workshopImage('sahne-firin')})` }}
+      >
+        <h1 className="sr-only">Pizza atölyesi</h1>
+        <div className="relative mx-auto w-full" style={{ maxWidth: `calc((100vh - 4rem) * ${SCENE_RATIO})` }}>
+          <div ref={ovenRef} className="relative w-full overflow-hidden" style={{ aspectRatio: String(SCENE_RATIO) }}>
+            <img src={workshopImage('sahne-firin')} alt="Taş pizza fırını ve önündeki unlu tezgah" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
+            {stage}
+          </div>
+          <div className="space-y-4 p-3 lg:contents">
+            <div className="lg:absolute lg:top-[13%] lg:left-[1.5%] lg:w-[19%]">{tray}</div>
+            <div className="lg:absolute lg:top-[15%] lg:right-[1.5%] lg:w-[20%]">{notePaper}</div>
+            <div className="lg:absolute lg:inset-x-[1.5%] lg:bottom-[3%]">
+              <div className="mb-2 lg:absolute lg:-top-10 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2">{messageLine}</div>
+              {bottomBar}
+            </div>
+          </div>
+        </div>
+        {amountDialog}
+      </div>
     )
   }
 
@@ -670,21 +768,12 @@ export default function PizzaWorkshopPage() {
         <div className="hidden min-w-0 lg:order-1 lg:block">{tray}</div>
 
         <section className="order-1 min-w-0 space-y-4 lg:order-2" aria-labelledby="step-title">
-          <div className="rounded-3xl bg-paper/85 px-5 py-3 shadow backdrop-blur-sm">
-            <h2 id="step-title" className="text-2xl font-bold">
-              {ovenPhase === 'done' ? 'Pizzan hazır!' : step.title}
-            </h2>
-            <p className="mt-1 text-muted">{ovenPhase === 'done' ? 'Pizzana bir ad ver ve tariflerine kaydet.' : step.hint}</p>
-          </div>
-
           {/* Telefonda tepsi, sürükleme mesafesi kısa olsun diye sahnenin hemen üstünde durur. */}
           {tray && <div className="lg:hidden">{tray}</div>}
 
           <div className="relative px-2 py-2 sm:px-6">{stage}</div>
 
-          <p aria-live="polite" className="mx-auto min-h-6 w-fit rounded-full bg-paper/85 px-4 text-center font-medium text-ink/80 shadow-sm empty:invisible">
-            {message}
-          </p>
+          {messageLine}
 
           {actions && <div className="flex flex-wrap justify-center gap-3">{actions}</div>}
 
@@ -736,99 +825,16 @@ export default function PizzaWorkshopPage() {
             </form>
           )}
 
-          <div className="flex items-center justify-between gap-3 rounded-full bg-paper/80 p-2 shadow backdrop-blur-sm">
-            <button type="button" className={secondaryButton} onClick={() => goTo(stepIndex - 1)} disabled={stepIndex === 0 || busy || ovenPhase !== 'setup'}>
-              ← Geri
-            </button>
-            {stepIndex < PIZZA_STEPS.length - 1 && (
-              <div className="flex items-center gap-3">
-                {!canContinue && <span className="hidden text-sm text-muted sm:inline">{continueHint}</span>}
-                <button type="button" className={primaryButton} onClick={next} disabled={!canContinue || busy}>
-                  {nextLabel}
-                </button>
-              </div>
-            )}
-          </div>
         </section>
 
         <div className="order-3 min-w-0 lg:sticky lg:top-24">
-          <NotePaper
-            dough={dough}
-            sauce={sauce}
-            toppings={toppings}
-            done={done}
-            editable={
-              step.id === 'hamur' && !doughMixed && !mixing
-                ? 'dough'
-                : step.id === 'sos' && !sauceCooked && !cooking
-                  ? 'sauce'
-                  : step.id === 'malzeme' && sauced && peel === 'none'
-                    ? 'toppings'
-                    : null
-            }
-            onEdit={(section, id) => setDialog({ section, id })}
-            onRemove={removeIngredient}
-            onRemoveTopping={(toppingId) => setToppings((list) => list.filter((item) => item.toppingId !== toppingId))}
-          />
+          {notePaper}
         </div>
       </div>
 
-      {/* İlerleme: adımlar kesik çizgilerle birbirine bağlanır; biten adımda tik, sıradaki adımda numara görünür. */}
-      <nav aria-label="Adımlar" className="rounded-3xl bg-paper/85 px-4 py-4 shadow-lg backdrop-blur-sm sm:px-8">
-        <ol className="flex items-start">
-          {PIZZA_STEPS.map((item, index) => {
-            const state = index < stepIndex ? 'done' : index === stepIndex ? 'current' : 'next'
-            return (
-              <li key={item.id} aria-current={state === 'current' ? 'step' : undefined} className={`flex items-start ${index > 0 ? 'flex-1' : ''}`}>
-                {index > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className={`mt-[1.1rem] h-0 flex-1 border-t-[3px] border-dashed ${index <= stepIndex ? 'border-basil' : 'border-line'}`}
-                  />
-                )}
-                <span className="flex w-16 flex-col items-center gap-1 sm:w-20">
-                  <span
-                    className={`grid h-9 w-9 place-items-center rounded-full border-2 text-sm font-bold transition ${
-                      state === 'done'
-                        ? 'border-basil bg-paper text-basil'
-                        : state === 'current'
-                          ? 'border-tomato bg-tomato text-white shadow-md'
-                          : 'border-line bg-paper text-muted'
-                    }`}
-                  >
-                    {state === 'done' ? (
-                      <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                        <path d="M3 8.5l3 3 7-7" />
-                      </svg>
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
-                  <span className={`text-xs font-semibold sm:text-sm ${state === 'current' ? 'text-tomato' : state === 'done' ? 'text-basil' : 'text-muted'}`}>
-                    {item.label}
-                  </span>
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        <div className="mt-3 flex justify-between text-sm">
-          <Link to="/atolye" className="font-medium text-muted hover:text-ink">
-            ← Atölye
-          </Link>
-          <button type="button" onClick={restart} className="font-semibold text-muted underline-offset-4 hover:text-tomato hover:underline">
-            Baştan başla
-          </button>
-        </div>
-      </nav>
+      {bottomBar}
 
-      <AmountDialog
-        ingredient={dialogIngredient}
-        initial={dialogCurrent ? { amount: dialogCurrent.amount, unit: dialogCurrent.unit } : null}
-        editing={Boolean(dialogCurrent)}
-        onConfirm={confirmAmount}
-        onCancel={() => setDialog(null)}
-      />
+      {amountDialog}
     </div>
     </div>
   )

@@ -60,7 +60,7 @@ export default function KitchenTimer({ value, onChange, remaining = null }: Prop
         }}
         onPointerMove={(event) => dragging.current && pick(event)}
         onPointerUp={() => (dragging.current = false)}
-        className={`w-40 touch-none select-none rounded-[2rem] drop-shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-tomato/40 sm:w-44 ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
+        className={`w-32 touch-none select-none rounded-[2rem] drop-shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-tomato/40 sm:w-40 lg:h-[16vh] lg:w-auto ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
       >
         <rect x="0" y="0" width="200" height="200" rx="40" fill="#c2412d" />
         <rect x="9" y="9" width="182" height="182" rx="32" fill="#f4ead6" />
@@ -105,7 +105,7 @@ export default function KitchenTimer({ value, onChange, remaining = null }: Prop
           <circle cx={CENTER.x} cy={CENTER.y} r="4" fill="#d6c29c" />
         </g>
       </svg>
-      <p className="font-display text-2xl font-bold" aria-hidden="true">
+      <p className="font-display text-2xl font-bold lg:text-xl" aria-hidden="true">
         {Math.ceil(shown)} dk
       </p>
     </div>
