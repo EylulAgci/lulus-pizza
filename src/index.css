@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Georgia", "Times New Roman", serif;
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --color-cream: #fbf6ee;
+  --color-paper: #fffdf8;
+  --color-ink: #2b211c;
+  --color-muted: #7a6a5f;
+  --color-line: #eadfd0;
+  --color-tomato: #c2412d;
+  --color-tomato-dark: #a1311f;
+  --color-basil: #3f6b3a;
+}
+
+@layer base {
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+  }
+}
