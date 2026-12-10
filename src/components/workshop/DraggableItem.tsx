@@ -7,6 +7,10 @@ interface Props {
   /** Bırakılınca çağrılır. Dokunuşta (sürüklemeden) nokta null olur. */
   onRelease: (point: { x: number; y: number } | null) => void
   disabled?: boolean
+  /** İşaretliyse (ör. pizzada bu malzeme var) ekran okuyucuya basılı düğme olarak bildirilir. */
+  pressed?: boolean
+  /** Sürüklerken parmağın altında görünen şekil; verilmezse malzemenin görseli. */
+  ghost?: ReactNode
   children: ReactNode
 }
 
@@ -16,7 +20,7 @@ const DRAG_THRESHOLD = 6
  * Hem sürüklenebilen hem de tıklanabilen malzeme düğmesi.
  * Fare, dokunmatik ekran ve kalem aynı şekilde çalışır; klavyede Enter/Boşluk dokunuş sayılır.
  */
-export default function DraggableItem({ label, image, onRelease, disabled, children }: Props) {
+export default function DraggableItem({ label, image, onRelease, disabled, pressed, ghost: ghostContent, children }: Props) {
   const start = useRef<{ x: number; y: number } | null>(null)
   const dragging = useRef(false)
   const [ghost, setGhost] = useState<{ x: number; y: number } | null>(null)
@@ -49,6 +53,7 @@ export default function DraggableItem({ label, image, onRelease, disabled, child
       <button
         type="button"
         aria-label={label}
+        aria-pressed={pressed}
         disabled={disabled}
         onPointerDown={handleDown}
         onPointerMove={handleMove}
@@ -70,12 +75,9 @@ export default function DraggableItem({ label, image, onRelease, disabled, child
       </button>
       {ghost &&
         createPortal(
-          <img
-            src={image}
-            alt=""
-            className="pointer-events-none fixed z-50 w-20 -translate-x-1/2 -translate-y-1/2 drop-shadow-xl"
-            style={{ left: ghost.x, top: ghost.y }}
-          />,
+          <div aria-hidden="true" className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2" style={{ left: ghost.x, top: ghost.y }}>
+            {ghostContent ?? <img src={image} alt="" className="w-20 drop-shadow-xl" />}
+          </div>,
           document.body,
         )}
     </>

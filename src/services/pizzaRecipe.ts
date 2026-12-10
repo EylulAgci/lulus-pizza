@@ -14,7 +14,7 @@ interface PizzaWork {
 const toIngredients = (items: AddedIngredient[], definitions: WorkshopIngredient[], group: string): Ingredient[] =>
   items.flatMap((item) => {
     const definition = definitions.find((d) => d.id === item.ingredientId)
-    return definition ? [{ id: newItemId(), name: definition.name, amount: item.amount, unit: definition.unit, group }] : []
+    return definition ? [{ id: newItemId(), name: definition.name, amount: item.amount, unit: item.unit, group }] : []
   })
 
 /** "un, su ve maya" gibi Türkçe bir liste yazar. */
@@ -37,7 +37,7 @@ export function pizzaToRecipe(work: PizzaWork): RecipeInput {
   const toppings: Ingredient[] = toppingRows.map((row) => ({ id: newItemId(), name: row.name, amount: row.count, unit: row.unit, group: 'Üzeri' }))
 
   const steps: RecipeStep[] = [
-    step(`${joinNames(dough.map((item) => item.name))} bir kasede karıştırılıp yumuşak bir hamur olana kadar yoğrulur.`, 10),
+    step(`${joinNames(dough.map((item) => item.name))} mikserin kasesine alınır ve yumuşak bir hamur olana kadar yoğrulur.`, 10),
     step('Hamurun üzeri örtülür ve ılık bir yerde ikiye katlanana kadar mayalanmaya bırakılır.', 45),
     step(`${joinNames(sauce.map((item) => item.name))} tencerede kısık ateşte karıştırılarak koyulaşana kadar pişirilir.`, 10),
     step('Hamur merdaneyle yuvarlak açılır ve üzerine sos sürülür.', 5),
@@ -48,7 +48,7 @@ export function pizzaToRecipe(work: PizzaWork): RecipeInput {
   return {
     title: work.title,
     category: 'pizza',
-    description: `Pizza atölyesinde hazırlandı: ${joinNames(toppings.map((item) => item.name))}.`,
+    description: `Pizza atölyesinde hazırlandı. Üzerinde ${joinNames(toppings.map((item) => item.name))} var.`,
     servings: work.servings,
     totalMinutes: steps.reduce((sum, item) => sum + (item.minutes ?? 0), 0),
     difficulty: 'orta',

@@ -1,33 +1,34 @@
-/** Atölyenin adımları, sırasıyla. */
-export type PizzaStep = 'hamur' | 'sos' | 'acma' | 'malzeme' | 'firin'
+/** Atölyenin adımları, sırasıyla. Hamur açma, malzeme adımının başında kendiliğinden yapılır. */
+export type PizzaStep = 'hamur' | 'sos' | 'malzeme' | 'firin'
 
-/** Hamur ve sos adımlarında kaba/tencereye eklenen malzeme tanımı. */
+/** Hamur ve sos adımlarında miksere/tencereye eklenen malzeme tanımı. */
 export interface WorkshopIngredient {
   id: string
   name: string
   /** `public/images/atolye` altındaki görsel adı (uzantısız). */
   image: string
-  unit: string
-  /** İlk eklendiğinde yazılan miktar. */
+  /** Seçilebilen birimler; ilki varsayılandır. */
+  units: string[]
+  /** Pencere ilk açıldığında yazan miktar (varsayılan birimle). */
   amount: number
-  /** Not kağıdındaki artı/eksi düğmelerinin artış miktarı. */
-  step: number
 }
 
-/** Pizzanın üstüne konan malzeme tanımı. */
+/** Pizzanın üstüne serilen malzeme tanımı. */
 export interface ToppingDefinition {
   id: string
   name: string
   image: string
   /** Not kağıdında parça sayısının yanında yazan birim (dilim, adet, tutam...). */
   unit: string
-  /** Parçanın pizza çapına oranı (0-1). */
+  /** Bir parçanın pizza çapına oranı (0-1). */
   size: number
+  /** Bir kez serpildiğinde pizzaya kaç parça düşer. */
+  count: number
   /** Pişince eriyen malzemeler (peynir) biraz büyür ve yumuşar. */
   melts?: boolean
 }
 
-/** Pizzanın üstüne bırakılmış tek bir parça. Konumlar pizzaya göre 0-1 arasıdır. */
+/** Pizzanın üstündeki tek bir parça. Konumlar pizzaya göre 0-1 arasıdır. */
 export interface PlacedTopping {
   id: string
   toppingId: string
@@ -41,8 +42,9 @@ export interface PizzaBuild {
   toppings: PlacedTopping[]
 }
 
-/** Not kağıdındaki bir satır: hangi malzemeden ne kadar eklendiği. */
+/** Not kağıdındaki bir satır: hangi malzemeden hangi birimle ne kadar eklendiği. */
 export interface AddedIngredient {
   ingredientId: string
   amount: number
+  unit: string
 }

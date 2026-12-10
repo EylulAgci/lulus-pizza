@@ -8,43 +8,49 @@ interface Props {
   sauce: AddedIngredient[]
   toppings: PlacedTopping[]
   done: string[]
-  /** Hangi bölümün miktarları değiştirilebilir (yalnızca o adımdayken). */
+  /** Hangi bölüm değiştirilebilir (yalnızca o adımdayken). */
   editable?: NoteSection | 'toppings' | null
-  onChangeAmount?: (section: NoteSection, id: string, direction: 1 | -1) => void
+  onEdit?: (section: NoteSection, id: string) => void
   onRemove?: (section: NoteSection, id: string) => void
   onRemoveTopping?: (toppingId: string) => void
 }
 
-const smallButton = 'grid h-6 w-6 place-items-center rounded-full text-sm font-bold text-muted hover:bg-ink/10 hover:text-ink'
+const smallButton = 'grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm font-bold text-muted hover:bg-ink/10 hover:text-ink'
 
 /** Sağdaki not kağıdı: eklenen her malzeme ve yapılan her iş buraya yazılır. */
-export default function NotePaper({ dough, sauce, toppings, done, editable, onChangeAmount, onRemove, onRemoveTopping }: Props) {
+export default function NotePaper({ dough, sauce, toppings, done, editable, onEdit, onRemove, onRemoveTopping }: Props) {
   const rows = (section: NoteSection, items: AddedIngredient[], definitions: WorkshopIngredient[]) =>
     items.map((item) => {
       const definition = definitions.find((d) => d.id === item.ingredientId)
       if (!definition) return null
-      const canEdit = editable === section
+      const amount = (
+        <span className="whitespace-nowrap font-semibold">
+          {formatAmount(item.amount)} {item.unit}
+        </span>
+      )
       return (
-        <li key={item.ingredientId} className="flex items-center justify-between gap-2 py-0.5">
-          <span>{definition.name}</span>
-          <span className="flex items-center gap-1 whitespace-nowrap font-semibold">
-            {canEdit && (
-              <button type="button" className={smallButton} onClick={() => onChangeAmount?.(section, item.ingredientId, -1)} aria-label={`${definition.name} miktarını azalt`}>
-                −
+        <li key={item.ingredientId} className="flex items-center gap-1 py-0.5">
+          {editable === section ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onEdit?.(section, item.ingredientId)}
+                aria-label={`${definition.name} miktarını değiştir`}
+                className="-mx-1 flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-1 text-left hover:bg-ink/5"
+              >
+                <span className="truncate">{definition.name}</span>
+                {amount}
               </button>
-            )}
-            {formatAmount(item.amount)} {definition.unit}
-            {canEdit && (
-              <>
-                <button type="button" className={smallButton} onClick={() => onChangeAmount?.(section, item.ingredientId, 1)} aria-label={`${definition.name} miktarını artır`}>
-                  +
-                </button>
-                <button type="button" className={smallButton} onClick={() => onRemove?.(section, item.ingredientId)} aria-label={`${definition.name} malzemesini çıkar`}>
-                  ×
-                </button>
-              </>
-            )}
-          </span>
+              <button type="button" className={smallButton} onClick={() => onRemove?.(section, item.ingredientId)} aria-label={`${definition.name} malzemesini çıkar`}>
+                ×
+              </button>
+            </>
+          ) : (
+            <span className="flex flex-1 items-center justify-between gap-2">
+              <span>{definition.name}</span>
+              {amount}
+            </span>
+          )}
         </li>
       )
     })
@@ -85,7 +91,7 @@ export default function NotePaper({ dough, sauce, toppings, done, editable, onCh
                 <span className="flex items-center gap-1 whitespace-nowrap font-semibold">
                   {row.count} {row.unit}
                   {editable === 'toppings' && (
-                    <button type="button" className={smallButton} onClick={() => onRemoveTopping?.(row.id)} aria-label={`Bütün ${row.name} parçalarını kaldır`}>
+                    <button type="button" className={smallButton} onClick={() => onRemoveTopping?.(row.id)} aria-label={`${row.name} katmanını kaldır`}>
                       ×
                     </button>
                   )}

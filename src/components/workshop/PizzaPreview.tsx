@@ -20,7 +20,10 @@ export default function PizzaPreview({ build, baked = false, onRemove, className
         draggable={false}
         className="absolute inset-0 h-full w-full select-none object-contain"
       />
-      {build.toppings.map((piece) => {
+      {/* Peynir hangi sırada eklenirse eklensin en alta çizilir; diğer malzemeler üstünde görünür. */}
+      {[...build.toppings]
+        .sort((a, b) => Number(Boolean(findTopping(b.toppingId)?.melts)) - Number(Boolean(findTopping(a.toppingId)?.melts)))
+        .map((piece, index) => {
         const topping = findTopping(piece.toppingId)
         if (!topping) return null
         const scale = baked && topping.melts ? 1.25 : 1
@@ -31,6 +34,9 @@ export default function PizzaPreview({ build, baked = false, onRemove, className
           transform: `translate(-50%, -50%) rotate(${piece.rotation}deg)`,
           filter: baked ? (topping.melts ? 'brightness(1.02) sepia(0.35) saturate(1.3)' : 'brightness(0.88) saturate(1.15) sepia(0.12)') : undefined,
           opacity: baked && topping.melts ? 0.95 : 1,
+          // Serpilen parçalar art arda düşsün diye küçük bir gecikme.
+          animationDelay: `${(index % 14) * 35}ms`,
+          animationFillMode: 'backwards' as const,
         }
         const image = <img src={workshopImage(topping.image)} alt="" draggable={false} className="w-full select-none" />
         return onRemove ? (
