@@ -148,6 +148,11 @@
   15% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--drift, 8px), -90px) scale(0.4); }
 }
+@keyframes spark-out {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
 /* Fırın sahnesi: kamera fırına yaklaşır/uzaklaşır, pizza kürekle ağza girer/çıkar. Pozlar sayfada değişken olarak verilir. */
 @keyframes oven-camera-out {
   from { transform: var(--zoom); }
@@ -158,8 +163,13 @@
   100% { transform: var(--zoom); }
 }
 @keyframes to-oven {
-  from { transform: var(--fore); }
-  to { transform: var(--mouth); }
+  0%, 30% { transform: var(--fore); }
+  100% { transform: var(--mouth); }
+}
+@keyframes peel-take {
+  0% { transform: var(--fore) translateY(35%); opacity: 0; }
+  30% { transform: var(--fore); opacity: 1; }
+  100% { transform: var(--mouth); opacity: 1; }
 }
 @keyframes from-oven {
   0%, 30% { transform: var(--mouth); }

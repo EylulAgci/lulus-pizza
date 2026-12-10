@@ -8,34 +8,21 @@ export interface OvenMouth {
   width: number
 }
 
-const FLAMES = [
-  { offset: -0.32, size: 0.7 },
-  { offset: -0.14, size: 1 },
-  { offset: 0.04, size: 0.85 },
-  { offset: 0.22, size: 1.1 },
-  { offset: 0.38, size: 0.65 },
-]
-
-const SMOKE = [0, 1, 2, 3]
-
-/** Alevin yeri; ucu aşağı bakar, yani fırının ağzından dışarı taşar. */
-const flamePosition = (left: number, top: number, width: number, height: number): CSSProperties => ({
-  left: `${left}%`,
-  top: `${top}%`,
-  width: `${width}%`,
-  height: `${height}%`,
-  marginLeft: `-${width / 2}%`,
-  transform: 'rotate(180deg)',
+/** Ağızdan dışarı savrulan kıvılcımlar: her biri farklı yöne, farklı uzaklığa ve gecikmeyle uçar. */
+const SPARKS = Array.from({ length: 22 }, (_, index) => {
+  const angle = ((index * 47) % 140) - 70
+  const distance = 60 + ((index * 37) % 90)
+  return {
+    start: ((index * 29) % 80) / 100 - 0.4,
+    dx: Math.sin((angle * Math.PI) / 180) * distance,
+    dy: Math.cos((angle * Math.PI) / 180) * distance,
+    size: 3 + (index % 3) * 1.5,
+    duration: 0.9 + ((index * 13) % 7) / 10,
+    delay: ((index * 17) % 20) / 10,
+  }
 })
 
-/** Damla biçimli alevin kendisi: çekirdeği sarı, kenarlara doğru kırmızı. */
-const flameShape: CSSProperties = {
-  clipPath: 'polygon(50% 0%, 66% 30%, 86% 58%, 92% 80%, 76% 96%, 50% 100%, 24% 96%, 8% 80%, 14% 58%, 34% 30%)',
-  background: 'radial-gradient(ellipse at 50% 85%, #ffe28a 0%, #ff8a1f 18%, #e8361a 42%, rgba(185,20,10,0.85) 66%, rgba(150,10,5,0) 88%)',
-  filter: 'blur(7px)',
-  mixBlendMode: 'screen',
-  transformOrigin: '50% 100%',
-}
+const SMOKE = [0, 1, 2, 3]
 
 /** Ağzın arkasında görünen fırın içi: közlerle aydınlanan sıcak taban. */
 export function OvenInterior({ mouth, strong = false }: { mouth: OvenMouth; strong?: boolean }) {
@@ -56,7 +43,7 @@ export function OvenInterior({ mouth, strong = false }: { mouth: OvenMouth; stro
 }
 
 /**
- * Pizza pişerken: fırının ağzından dışarı taşan kırmızı ışık ve alevler, bacadan yükselen duman.
+ * Pizza pişerken: fırının ağzından taşan kırmızı ışık ve savrulan kıvılcımlar, bacadan yükselen duman.
  * Fırın görselinin üstüne çizilir.
  */
 export function OvenHeat({ mouth, chimney }: { mouth: OvenMouth; chimney: { x: number; y: number } }) {
@@ -75,10 +62,24 @@ export function OvenHeat({ mouth, chimney }: { mouth: OvenMouth; chimney: { x: n
           animation: 'fire-flicker 0.8s ease-in-out infinite',
         }}
       />
-      {FLAMES.map((flame, index) => (
-        <span key={index} className="absolute" style={flamePosition(mouth.x + flame.offset * mouth.width * 0.8, mouth.top + height * 0.35, mouth.width * 0.34, height * 1.4 * flame.size)}>
-          <span className="block h-full w-full" style={{ ...flameShape, animation: `fire-flicker ${0.5 + index * 0.09}s ease-in-out ${-index * 0.17}s infinite` }} />
-        </span>
+      {SPARKS.map((spark, index) => (
+        <span
+          key={index}
+          className="absolute rounded-full"
+          style={
+            {
+              left: `${mouth.x + spark.start * mouth.width}%`,
+              top: `${mouth.bottom - height * 0.4}%`,
+              width: spark.size,
+              height: spark.size,
+              background: '#ffd27a',
+              boxShadow: '0 0 6px 2px rgba(255,120,30,0.9)',
+              '--dx': `${spark.dx}px`,
+              '--dy': `${spark.dy}px`,
+              animation: `spark-out ${spark.duration}s ease-out ${spark.delay}s infinite`,
+            } as CSSProperties
+          }
+        />
       ))}
       {SMOKE.map((index) => (
         <span
