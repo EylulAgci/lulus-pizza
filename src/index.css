@@ -138,13 +138,34 @@
   33.34%, 100% { opacity: 0; }
 }
 @keyframes fire-flicker {
-  0%, 100% { transform: scale(1, 1); filter: brightness(1); }
-  25% { transform: scale(1.03, 1.08); filter: brightness(1.25); }
-  50% { transform: scale(0.98, 0.95); filter: brightness(0.95); }
-  75% { transform: scale(1.02, 1.05); filter: brightness(1.15); }
+  0%, 100% { transform: scale(1, 1) skewX(0deg); opacity: 0.9; }
+  25% { transform: scale(0.92, 1.15) skewX(-4deg); opacity: 1; }
+  50% { transform: scale(1.05, 0.88) skewX(3deg); opacity: 0.8; }
+  75% { transform: scale(0.96, 1.08) skewX(-2deg); opacity: 1; }
 }
-@keyframes ember-rise {
+@keyframes ember-up {
   0% { opacity: 0; transform: translate(0, 0) scale(1); }
   15% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--drift, 8px), 70px) scale(0.4); }
+  100% { opacity: 0; transform: translate(var(--drift, 8px), -90px) scale(0.4); }
+}
+/* Fırın sahnesi: kamera fırına yaklaşır/uzaklaşır, pizza kürekle ağza girer/çıkar. Pozlar sayfada değişken olarak verilir. */
+@keyframes oven-camera-out {
+  from { transform: var(--zoom); }
+  to { transform: none; }
+}
+@keyframes oven-camera-in {
+  from { transform: none; }
+  to { transform: var(--zoom); }
+}
+@keyframes to-oven {
+  from { transform: var(--fore); }
+  to { transform: var(--mouth); }
+}
+@keyframes from-oven {
+  from { transform: var(--mouth); }
+  to { transform: var(--fore); }
+}
+@keyframes peel-back {
+  from { transform: var(--mouth); opacity: 1; }
+  to { transform: var(--mouth-out); opacity: 0; }
 }

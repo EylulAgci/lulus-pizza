@@ -1,69 +1,108 @@
-/**
- * Fırının arkasındaki odun ateşini canlandırır: alevler titrer, közler parlayıp söner, kıvılcımlar yükselir.
- * Konumlar fırın görseline göredir (odunlar yaklaşık %40-%62 arasında, %14-%24 yüksekliğinde).
- * `strong` verilirse (pizza pişerken) ateş daha canlı yanar.
- */
-const FLAMES = [
-  { left: 41, size: 7, duration: 0.7, delay: 0 },
-  { left: 46, size: 9, duration: 0.9, delay: -0.3 },
-  { left: 50, size: 11, duration: 0.8, delay: -0.5 },
-  { left: 54, size: 9, duration: 0.65, delay: -0.2 },
-  { left: 58, size: 7, duration: 0.85, delay: -0.6 },
-]
+import type { CSSProperties } from 'react'
 
-const EMBERS = Array.from({ length: 9 }, (_, index) => ({
-  left: 40 + ((index * 23) % 24),
-  duration: 1.6 + (index % 4) * 0.35,
-  delay: -index * 0.45,
-  drift: ((index % 3) - 1) * 12,
+/** Fırın ağzının görseldeki yeri (%): yatay orta, kemerin tepesi, taban çizgisi ve genişlik. */
+export interface OvenMouth {
+  x: number
+  top: number
+  floor: number
+  width: number
+}
+
+/** Alevlerin yatay konumu (ağız genişliğine göre) ve boyları; farklı boylar daha doğal görünür. */
+const FLAMES = [
+  { offset: -0.3, size: 0.7 },
+  { offset: -0.12, size: 1 },
+  { offset: 0.05, size: 0.85 },
+  { offset: 0.22, size: 1.1 },
+  { offset: 0.36, size: 0.6 },
+]
+const EMBERS = Array.from({ length: 10 }, (_, index) => ({
+  offset: ((index * 37) % 100) / 100 - 0.5,
+  duration: 1.4 + (index % 4) * 0.3,
+  delay: -index * 0.37,
+  drift: ((index % 3) - 1) * 14,
 }))
 
-export default function OvenFire({ strong = false }: { strong?: boolean }) {
+const flameStyle = (left: number, bottom: number, width: number, height: number, duration: number, delay: number): CSSProperties => ({
+  left: `${left}%`,
+  top: `${bottom - height}%`,
+  width: `${width}%`,
+  height: `${height}%`,
+  marginLeft: `-${width / 2}%`,
+  // Damla biçimi: altı yuvarlak, ucu sivri; çekirdeği sarı, kenarlara doğru kırmızı.
+  clipPath: 'polygon(50% 0%, 66% 30%, 86% 58%, 92% 80%, 76% 96%, 50% 100%, 24% 96%, 8% 80%, 14% 58%, 34% 30%)',
+  background: 'radial-gradient(ellipse at 50% 85%, #fff0a8 0%, #ffb02e 22%, #f2541b 48%, rgba(190,25,10,0.85) 70%, rgba(150,10,5,0) 90%)',
+  filter: 'blur(3px)',
+  mixBlendMode: 'screen',
+  animation: `fire-flicker ${duration}s ease-in-out ${delay}s infinite`,
+})
+
+/** Fırının içi: ağzın arkasında duran, közlerle aydınlanan karanlık boşluk ve arkada yanan odun ateşi. */
+export function OvenInterior({ mouth }: { mouth: OvenMouth }) {
+  const height = mouth.floor - mouth.top
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute"
+      style={{
+        left: `${mouth.x - mouth.width / 2 - 1}%`,
+        top: `${mouth.top - 1}%`,
+        width: `${mouth.width + 2}%`,
+        height: `${height + 2}%`,
+        background: 'radial-gradient(ellipse at 50% 70%, #ffb347 0%, #e2541b 22%, #6b1d0b 55%, #1a0805 100%)',
+      }}
+    >
+      {FLAMES.slice(1, 4).map((flame, index) => (
+        <span key={index} className="absolute origin-bottom" style={flameStyle(50 + flame.offset * 70, 64, 26, 34 * flame.size, 0.7 + index * 0.1, -index * 0.25)} />
+      ))}
+    </div>
+  )
+}
+
+/**
+ * Pizza pişerken fırının ağzından taşan kırmızı sıcak ışık, ağzın kemerinden dışarı vuran alevler ve yükselen kıvılcımlar.
+ * Fırın görselinin üstüne çizilir.
+ */
+export function MouthFire({ mouth }: { mouth: OvenMouth }) {
+  const height = mouth.floor - mouth.top
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {/* Közlerin sıcak parıltısı */}
       <div
         className="absolute rounded-full"
         style={{
-          left: '30%',
-          top: '6%',
-          width: '40%',
-          height: '24%',
-          background: 'radial-gradient(ellipse at 50% 60%, rgba(255,170,60,0.75), rgba(255,90,20,0.25) 45%, transparent 70%)',
+          left: `${mouth.x - mouth.width}%`,
+          top: `${mouth.top - height * 0.9}%`,
+          width: `${mouth.width * 2}%`,
+          height: `${height * 2.6}%`,
+          background: 'radial-gradient(ellipse at 50% 55%, rgba(255,60,20,0.7), rgba(200,25,10,0.35) 40%, transparent 70%)',
           mixBlendMode: 'screen',
-          opacity: strong ? 1 : 0.7,
-          animation: `fire-flicker ${strong ? 0.6 : 1.1}s ease-in-out infinite`,
+          animation: 'fire-flicker 0.8s ease-in-out infinite',
         }}
       />
-      {/* Odunların üstünde titreyen alevler */}
+      {/* Kemerin iç kenarından dışarı taşan alevler */}
       {FLAMES.map((flame, index) => (
         <span
           key={index}
           className="absolute origin-bottom"
-          style={{
-            left: `${flame.left}%`,
-            top: `${22 - flame.size * (strong ? 1.25 : 1)}%`,
-            width: `${flame.size * 0.6}%`,
-            height: `${flame.size * (strong ? 1.25 : 1)}%`,
-            marginLeft: `-${flame.size * 0.3}%`,
-            borderRadius: '50% 50% 40% 40% / 70% 70% 30% 30%',
-            background: 'radial-gradient(ellipse at 50% 80%, #fff3b0 0%, #ffb347 35%, rgba(255,90,20,0.8) 60%, transparent 75%)',
-            filter: 'blur(1.5px)',
-            mixBlendMode: 'screen',
-            animation: `fire-flicker ${flame.duration}s ease-in-out ${flame.delay}s infinite`,
-          }}
+          style={flameStyle(
+            mouth.x + flame.offset * mouth.width * 0.85,
+            mouth.top + height * 0.3,
+            mouth.width * 0.22,
+            height * 0.62 * flame.size,
+            0.5 + index * 0.09,
+            -index * 0.17,
+          )}
         />
       ))}
-      {/* Yükselip sönen kıvılcımlar (üstten bakıldığı için fırının içine doğru savrulur) */}
       {EMBERS.map((ember, index) => (
         <span
           key={index}
-          className="absolute h-1 w-1 rounded-full bg-amber-300 shadow-[0_0_6px_2px_rgba(255,160,40,0.8)]"
+          className="absolute h-1 w-1 rounded-full bg-amber-300 shadow-[0_0_6px_2px_rgba(255,140,40,0.85)]"
           style={{
-            left: `${ember.left}%`,
-            top: '20%',
+            left: `${mouth.x + ember.offset * mouth.width}%`,
+            top: `${mouth.top + height * 0.2}%`,
             ['--drift' as string]: `${ember.drift}px`,
-            animation: `ember-rise ${ember.duration}s ease-out ${ember.delay}s infinite`,
+            animation: `ember-up ${ember.duration}s ease-out ${ember.delay}s infinite`,
             opacity: 0,
           }}
         />

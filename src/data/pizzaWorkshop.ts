@@ -6,7 +6,7 @@ export const PIZZA_STEPS: { id: PizzaStep; label: string; title: string; hint: s
   { id: 'hamur', label: 'Hamur', title: 'Önce hamuru hazırlayalım', hint: 'Malzemeleri miksere sürükle veya üzerlerine dokun, miktarını seç. Hangilerini kullanacağın sana kalmış.' },
   { id: 'sos', label: 'Sos', title: 'Sırada domates sosu var', hint: 'Sos malzemelerini ocaktaki tencereye at ve miktarlarını seç.' },
   { id: 'malzeme', label: 'Malzemeler', title: 'Pizzanı süsle', hint: 'Bir malzemeyi tutup pizzanın üstüne getir ve bırak; bütün pizzaya serpilir. Kaldırmak için tepside tekrar dokun.' },
-  { id: 'firin', label: 'Fırın', title: 'Fırın zamanı', hint: 'Zamanlayıcıdan süreyi, alttaki çubuktan sıcaklığı seç ve pizzayı fırına ver.' },
+  { id: 'firin', label: 'Fırın', title: 'Fırın zamanı', hint: 'Süreyi zamanlayıcıdan, sıcaklığı termometreden seç ve pizzayı fırına ver.' },
 ]
 
 export const DOUGH_INGREDIENTS: WorkshopIngredient[] = [
@@ -43,7 +43,7 @@ export const findTopping = (id: string) => TOPPINGS.find((item) => item.id === i
 export const formatAmount = (amount: number) => amount.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
 
 /** Fırın ayarının sınırları ve varsayılanı. */
-export const BAKE_LIMITS = { minTemperature: 150, maxTemperature: 300, minMinutes: 1, maxMinutes: 60 }
+export const BAKE_LIMITS = { minTemperature: 100, maxTemperature: 300, minMinutes: 1, maxMinutes: 60 }
 export const DEFAULT_BAKE: BakeSetting = { temperature: 250, minutes: 12 }
 
 /**

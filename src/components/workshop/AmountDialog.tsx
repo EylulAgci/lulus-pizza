@@ -61,10 +61,10 @@ export default function AmountDialog({ ingredient, initial, editing, onConfirm, 
       {ingredient && (
         <form
           className="p-6"
-          onSubmit={(event) => {
-            event.preventDefault()
-            submit()
-          }}
+          // Tarayıcının Enter ile kendiliğinden gönderme davranışı kapatılır: malzemeye klavyeyle
+          // Enter basıp pencereyi açan tuş, pencereyi hemen göndermesin. Gönderme yalnızca kutuda
+          // Enter'a basınca veya düğmeye tıklayınca olur.
+          onSubmit={(event) => event.preventDefault()}
         >
           <div className="flex items-center gap-3">
             <img src={workshopImage(ingredient.image)} alt="" className="h-14 w-14 object-contain" />
@@ -84,6 +84,12 @@ export default function AmountDialog({ ingredient, initial, editing, onConfirm, 
             id="amount-value"
             inputMode="decimal"
             value={amount}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                submit()
+              }
+            }}
             onChange={(event) => {
               setAmount(event.target.value)
               setError('')
@@ -122,7 +128,7 @@ export default function AmountDialog({ ingredient, initial, editing, onConfirm, 
             <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 font-medium hover:bg-line">
               Vazgeç
             </button>
-            <button type="submit" className="rounded-full bg-tomato px-5 py-2 font-semibold text-white hover:bg-tomato-dark">
+            <button type="button" onClick={submit} className="rounded-full bg-tomato px-5 py-2 font-semibold text-white hover:bg-tomato-dark">
               {editing ? 'Güncelle' : 'Ekle'}
             </button>
           </div>

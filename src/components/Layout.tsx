@@ -1,9 +1,11 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useMatch } from 'react-router'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition sm:px-4 ${isActive ? 'bg-ink text-cream' : 'text-ink hover:bg-line'}`
 
 export default function Layout() {
+  // Pizza atölyesi bütün ekranı kaplayan bir tezgah sahnesidir; dar sayfa düzeni kullanılmaz.
+  const fullScreen = useMatch('/atolye/pizza')
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur">
@@ -31,7 +33,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className={fullScreen ? 'flex flex-1 flex-col' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6'}>
         <Outlet />
       </main>
 
