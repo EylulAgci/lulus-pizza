@@ -639,10 +639,11 @@ export default function PizzaWorkshopPage() {
   const ovenScene = step.id === 'firin' && ovenPhase !== 'done'
   if (ovenScene) {
     tray = (
-      <div className="grid grid-cols-2 gap-3 rounded-3xl bg-paper/95 p-4 shadow-xl lg:block lg:space-y-3">
+      // Kart yok: zamanlayıcı ve termometre doğrudan taş zeminin üstünde durur; yazılar zeminde okunsun diye açık renkli ve gölgelidir.
+      <div className="grid grid-cols-2 gap-3 text-cream [text-shadow:0_2px_6px_rgba(0,0,0,0.7)] lg:block lg:space-y-4">
         <div className="text-center">
           <p className="mb-2 flex items-center justify-center gap-2 text-lg font-bold">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 text-tomato" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-cream" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="12" cy="13" r="8" />
               <path d="M12 9v4l2.5 2M9 2h6" />
             </svg>
@@ -654,9 +655,9 @@ export default function PizzaWorkshopPage() {
             remaining={ovenPhase === 'setup' ? null : bake.minutes * (1 - bakeProgress)}
           />
         </div>
-        <div className="text-center lg:border-t lg:border-line lg:pt-3">
+        <div className="text-center">
           <p className="mb-2 flex items-center justify-center gap-2 text-lg font-bold">
-            <svg viewBox="0 0 24 24" className="h-5 w-5 text-tomato" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 text-cream" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z" />
             </svg>
             Sıcaklık
