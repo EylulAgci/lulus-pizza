@@ -12,8 +12,12 @@ interface Props {
 /** Dökme animasyonunun süresi; sayfa bu süreden sonra animasyonu kaldırır. */
 export const POUR_MS = 1700
 
-/** Akışın kalınlığı (sahne genişliğine göre %): un geniş ve tozlu, su ve yağ ince. */
-const STREAM_WIDTH: Record<string, number> = { un: 4.5, su: 2, zeytinyagi: 1.2 }
+/** Akışın her karesinin ekranda kaldığı süre; üç kare sırayla dönünce madde akıyormuş gibi görünür. */
+const FRAME_MS = 110
+/** Akış görsellerinin oranı (genişlik / yükseklik). */
+const FRAME_RATIO = 1024 / 1536
+/** Akış, kabın boyuna göre ince kalmasın diye yatayda iki kat genişletilir. */
+const FRAME_STRETCH = 2
 
 /** Eğilmiş kabın ağzının, dökülen yerin ne kadar yukarısında kaldığı (%). */
 const DROP_HEIGHT = 17
@@ -26,7 +30,7 @@ const TILT_OFFSET = { x: 10, y: 4.6 }
  * bütün malzemeler (domates gibi) yukarıdan düşer.
  */
 export default function PourAnimation({ ingredient, mouth, side }: Props) {
-  const { kind, color } = ingredient.pour
+  const { kind } = ingredient.pour
   const image = workshopImage(ingredient.image)
 
   if (kind === 'drop') {
@@ -56,38 +60,30 @@ export default function PourAnimation({ ingredient, mouth, side }: Props) {
     />
   )
 
-  const fallArea = { left: `${mouth.left}%`, top: `${mouth.top - DROP_HEIGHT}%`, height: `${DROP_HEIGHT}%` }
-
+  // Dökülen madde, kabın ağzından kabın içine uzanan gerçek bir akış fotoğrafıdır; üç karesi sırayla gösterilir.
   return (
     <>
-      {kind === 'pour' ? (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-full"
-          style={{
-            ...fallArea,
-            width: `${STREAM_WIDTH[ingredient.id] ?? 2}%`,
-            background: `linear-gradient(to bottom, ${color}, ${color})`,
-            boxShadow: ingredient.id === 'un' ? `0 0 10px 4px ${color}` : undefined,
-            opacity: ingredient.id === 'un' ? 0.9 : 1,
-            animation: `stream ${POUR_MS}ms ease-in-out forwards`,
-          }}
-        />
-      ) : (
-        <span aria-hidden="true" className="pointer-events-none absolute z-10 w-[5%] -translate-x-1/2" style={fallArea}>
-          {Array.from({ length: 14 }, (_, index) => (
-            <span
-              key={index}
-              className="absolute h-1.5 w-1.5 rounded-full opacity-0 shadow-sm"
-              style={{
-                left: `${(index * 37) % 100}%`,
-                background: color,
-                animation: `grain-fall 0.5s ease-in ${550 + index * 45}ms forwards`,
-              }}
-            />
-          ))}
-        </span>
-      )}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute z-10 -translate-x-1/2"
+        style={{
+          left: `${mouth.left}%`,
+          top: `${mouth.top - DROP_HEIGHT}%`,
+          height: `${DROP_HEIGHT}%`,
+          width: `${DROP_HEIGHT * FRAME_RATIO * FRAME_STRETCH}%`,
+          animation: `stream ${POUR_MS}ms ease-in-out forwards`,
+        }}
+      >
+        {[1, 2, 3].map((frame) => (
+          <img
+            key={frame}
+            src={workshopImage(`dok-${ingredient.id}-${frame}`)}
+            alt=""
+            className="absolute inset-0 h-full w-full object-fill"
+            style={{ animation: `frame-cycle ${FRAME_MS * 3}ms steps(1, end) ${-FRAME_MS * (frame - 1)}ms infinite` }}
+          />
+        ))}
+      </span>
       {container}
     </>
   )

@@ -890,7 +890,20 @@ export default function PizzaWorkshopPage() {
 
   return (
     // Bütün ekranı kaplayan tezgah: malzemeler, sahne ve tarif kağıdı tezgahın üstünde durur.
-    <div className="flex-1 overflow-clip bg-cover bg-center" style={{ backgroundImage: `url(${workshopImage('sahne-tezgah')})`, backgroundColor: '#e9d6b9' }}>
+    // Hamur adımında mikser yandan göründüğü için arka plan karşıdan bakılan bir masadır; masanın arka kenarı mikserin
+    // ayaklarının üstünde kalsın diye görsel aşağıdan hizalanır. Telefonda sayfa uzun olduğundan görsel ekran boyunda
+    // üstte durur, altı masa rengiyle devam eder. Diğer adımlarda tezgah yukarıdan görünür.
+    <div
+      className={`flex-1 overflow-clip bg-no-repeat ${
+        step.id === 'hamur'
+          ? 'bg-[length:auto_56rem] bg-top lg:bg-cover lg:bg-[position:center_80%]'
+          : 'bg-cover bg-center'
+      }`}
+      style={{
+        backgroundImage: `url(${workshopImage(step.id === 'hamur' ? 'sahne-masa' : 'sahne-tezgah')})`,
+        backgroundColor: step.id === 'hamur' ? '#d9a56c' : '#e9d6b9',
+      }}
+    >
     <div className="mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-[3vw] lg:pb-48">
       <h1 className="sr-only">Pizza atölyesi</h1>
 

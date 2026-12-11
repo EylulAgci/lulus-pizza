@@ -123,11 +123,6 @@
   75% { clip-path: inset(0 0 0 0); }
   90%, 100% { clip-path: inset(100% 0 0 0); }
 }
-@keyframes grain-fall {
-  0% { opacity: 0; top: 0; }
-  10% { opacity: 1; }
-  100% { opacity: 0.8; top: 100%; }
-}
 @keyframes peel-in {
   from { transform: translateY(110%); }
 }
