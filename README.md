@@ -1,18 +1,22 @@
-# Recipe Website
+# Lulu's
 
-Tariflerini ekleyip listeleyebileceğin, düzenleyip silebileceğin bir tarif sitesi. React, TypeScript ve Tailwind CSS ile geliştirildi. Veriler tarayıcının LocalStorage alanında saklanır; sunucu veya üyelik gerekmez.
+Müşterinin pizzasını hamurundan malzemesine kadar adım adım, etkileşimli olarak oluşturup sipariş verebildiği bir taş fırın pizzacısı sitesi. React, TypeScript ve Tailwind CSS ile geliştirildi. Siparişler tarayıcının LocalStorage alanında saklanır; sunucu veya üyelik gerekmez.
 
 > Bu proje geliştirme aşamasındadır. Canlı bağlantı ve ekran görüntüleri yayına alındıktan sonra eklenecektir.
 
 ## Özellikler
 
-- **Tarif ekleme:** ad, kategori, açıklama, porsiyon, süre, zorluk, görsel adresi, malzemeler ve adımlar. Malzemeler "Hamur", "Sos" gibi bölümlere ayrılabilir.
-- **Listeleme:** tarif kartları, tarif adı ve malzemeye göre arama, kategoriye göre filtreleme.
-- **Güncelleme:** tarifin bütün alanları aynı form üzerinden düzenlenebilir.
-- **Silme:** silmeden önce onay penceresi gösterilir.
-- **Form doğrulama:** boş tarif adı, geçersiz porsiyon veya süre, malzemesiz ya da adımsız tarif kaydedilmez; hatalar alanın altında gösterilir.
-- **Pizza atölyesi:** pizza, bütün ekranı kaplayan bir mutfak tezgahında dört adımda, etkileşimli olarak hazırlanır. Hamur malzemeleri yandan görünen bir miksere, sos malzemeleri ocaktaki tencereye sürüklenir; her malzeme eklenirken miktarı ve birimi (g, kg, ml, su bardağı gibi) küçük bir pencereden seçilir. Un paketi, su bardağı ve yağ şişesi kabın üstünde eğilerek içindekini döker; tuz, maya ve kekik serpilir. Hangi malzemelerin kullanılacağı kullanıcıya bırakılmıştır. Sos malzemeleri eklendikçe tencerede sos belirir. Mikser çalıştırılınca yoğurma kancası döner, sos kaşıkla karıştırılarak pişer. Ardından hamur kendiliğinden merdaneyle açılır ve soslanır. Pizza malzemeleri, pizzacılardaki gibi tepeden görünen çelik kaplarda durur; eldivenli bir elle tutulup pizzanın üstüne getirilir ve bütün pizzaya serpilir. Fırın adımı tek bir sahnedir: taş döşeli zeminde duran fırın yukarıdan görünür, önünde küreğin üstünde pizza durur. Pişme süresi mutfak zamanlayıcısının, sıcaklık ise fırın termometresinin ibresi çevrilerek seçilir. Onaylanınca kürek pizzayı fırının ağzından kubbenin altına sürer; pişerken fırının ağzından kıvılcımlar saçılır; seçilen ayara göre pizza soluk, kıvamında ya da yanık çıkar ve sonunda kürekle fırından alınır. Adım başlığı, ilerleme ve ana düğme ekranın altındaki çubukta durur. Yan taraftaki not kağıdı eklenen her malzemeyi ve miktarını gösterir, satıra dokunarak miktar değiştirilebilir. Bitince pizza, malzemeleri ve yapılış adımlarıyla birlikte tariflere kaydedilir; kapağında hazırlanan pizzanın kendisi görünür. Malzemeler dokunarak da eklenebildiği için telefonda da kullanılabilir.
-- **Örnek tarifler:** ilk açılışta defter sekiz örnek tarifle başlar. Bütün tarifler silinirse örnekler tek tıkla geri getirilebilir.
+- **Pizzanı oluştur:** sipariş, bütün ekranı kaplayan bir mutfak tezgahında beş adımda hazırlanır.
+  - **Hamur:** sayfa açılınca hamur merdaneyle açılır. Boy (küçük, orta, büyük) ve hamur tipi (ince, klasik, kalın kenar) seçilir; seçilen boya göre hamur tezgahta büyüyüp küçülür.
+  - **Sos:** klasik domates, acılı domates veya sossuz. Seçilen sos tencereden hamura dökülür.
+  - **Malzemeler:** malzemeler, pizzacılardaki gibi tepeden görünen çelik kaplarda fiyatlarıyla durur. Eldivenli bir elle tutulup pizzanın üstüne bırakılır ve bütün pizzaya serpilir. Dokunarak da eklenip kaldırılabildiği için telefonda da kullanılabilir.
+  - **Fırın:** taş döşeli zeminde duran fırın yukarıdan görünür. Pişme süresi mutfak zamanlayıcısının, sıcaklık fırın termometresinin ibresi çevrilerek seçilir. Kürek pizzayı fırına sürer, pişerken fırının ağzından kıvılcımlar saçılır. Seçilen ayara göre pizza az pişmiş, kıvamında ya da iyi pişmiş çıkar.
+  - **Teslimat:** adet, ad soyad, telefon, adres ve not yazılarak sipariş verilir.
+- **Canlı sipariş fişi:** yan taraftaki fiş, seçilen her şeyi fiyatıyla birlikte anında gösterir; adet değişince toplam güncellenir.
+- **Siparişlerim:** verilen siparişler kartlar halinde listelenir ve duruma göre (hazırlanıyor, yolda, teslim edildi) filtrelenir. Durum, siparişin verildiği andan bu yana geçen süreye göre hesaplanır.
+- **Sipariş düzenleme:** teslim edilmemiş bir siparişin adedi ve teslimat bilgileri değiştirilebilir; tutar yeniden hesaplanır.
+- **Sipariş iptali:** iptal etmeden önce onay penceresi gösterilir. Teslim edilmiş siparişler listeden kaldırılabilir.
+- **Form doğrulama:** boş ad, geçersiz telefon numarası veya eksik adresle sipariş verilemez; hatalar alanın altında gösterilir.
 - Telefon, tablet ve bilgisayarda uyumlu görünüm.
 
 ## Kullanılan Teknolojiler
@@ -24,7 +28,7 @@ Tariflerini ekleyip listeleyebileceğin, düzenleyip silebileceğin bir tarif si
 | Vite | Geliştirme sunucusu ve derleme |
 | Tailwind CSS 4 | Stil |
 | React Router | Sayfalar arası geçiş |
-| LocalStorage | Verilerin tarayıcıda saklanması |
+| LocalStorage | Siparişlerin tarayıcıda saklanması |
 
 ## Kurulum
 
@@ -48,15 +52,15 @@ Geliştirme sunucusu açıldıktan sonra terminalde yazan adres (varsayılan `ht
 
 ```
 src/
-├── components/   → tekrar kullanılan arayüz parçaları (kart, form, onay penceresi, sayfa düzeni)
-│   └── workshop/ → atölye parçaları (malzeme tepsisi, sürüklenebilir malzeme, not kağıdı, pizza çizimi, dökme animasyonu, mutfak zamanlayıcısı, fırın termometresi, fırın ateşi)
-├── pages/        → sayfalar (tarif listesi, detay, yeni tarif, düzenleme, atölye, bulunamadı)
-├── interfaces/   → tarif ve atölye veri yapılarının TypeScript tanımları
-├── services/     → LocalStorage işlemleri ve atölyede hazırlanan pizzanın tarife çevrilmesi
-├── data/         → kategoriler, birimler, örnek tarifler ve atölye malzemeleri
+├── components/   → tekrar kullanılan arayüz parçaları (sipariş formu, sipariş kartı, onay penceresi, sayfa düzeni)
+│   └── workshop/ → pizza oluşturma parçaları (seçenek kartı, malzeme tepsisi, sürüklenebilir malzeme, sipariş fişi, pizza çizimi, mutfak zamanlayıcısı, fırın termometresi, fırın ateşi)
+├── pages/        → sayfalar (ana sayfa, pizza oluşturma, siparişlerim, sipariş detayı, sipariş düzenleme, bulunamadı)
+├── interfaces/   → sipariş ve pizza veri yapılarının TypeScript tanımları
+├── services/     → siparişlerin LocalStorage'da saklanması
+├── data/         → menü: boylar, hamur tipleri, soslar, malzemeler ve fiyatlar
 └── context/      → bildirim (toast) altyapısı
 public/
-├── images/       → tarif ve atölye görselleri
+├── images/       → pizza ve mutfak görselleri
 └── _redirects    → Netlify'da sayfa adreslerinin doğrudan açılabilmesi için yönlendirme
 ```
 
@@ -64,16 +68,15 @@ public/
 
 | Adres | Sayfa |
 |---|---|
-| `/` | Tarif listesi, arama ve kategori filtresi |
-| `/atolye` | Atölyede hazırlanacak yemeğin seçimi |
-| `/atolye/pizza` | Pizza atölyesi |
-| `/tarif/yeni` | Yeni tarif ekleme |
-| `/tarif/:id` | Tarif detayı |
-| `/tarif/:id/duzenle` | Tarifi düzenleme |
+| `/` | Ana sayfa: nasıl çalışır, fiyatlar ve malzemeler |
+| `/siparis/olustur` | Pizzanı oluştur (hamur, sos, malzemeler, fırın, teslimat) |
+| `/siparislerim` | Siparişlerim listesi ve durum filtresi |
+| `/siparis/:id` | Sipariş detayı, iptal |
+| `/siparis/:id/duzenle` | Siparişi düzenleme |
 
 ## Veri Saklama
 
-Tarifler tarayıcıda `recipe-website:recipes` anahtarıyla saklanır. Bu nedenle her ziyaretçinin defteri kendine aittir; bir cihazda eklenen tarif başka bir cihazda görünmez. Tarayıcı verileri temizlendiğinde eklenen tarifler de silinir.
+Siparişler tarayıcıda `lulus:orders` anahtarıyla saklanır. Bu nedenle her ziyaretçinin siparişleri kendine aittir; bir cihazda verilen sipariş başka bir cihazda görünmez. Tarayıcı verileri temizlendiğinde siparişler de silinir. Gerçek ödeme veya teslimat yapılmaz.
 
 ## Hazırlayan
 

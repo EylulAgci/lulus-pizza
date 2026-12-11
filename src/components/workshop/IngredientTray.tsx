@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react'
-import { workshopImage } from '../../data/pizzaWorkshop'
+import { formatPrice, workshopImage } from '../../data/pizzaWorkshop'
 import DraggableItem from './DraggableItem'
 
 interface TrayItem {
   id: string
   name: string
   image: string
+  /** Varsa bölmenin köşesinde fiyatı yazar. */
+  price?: number
 }
 
 interface Props {
@@ -21,7 +23,7 @@ interface Props {
   metal?: boolean
 }
 
-/** Atölyenin sol tarafındaki malzeme tepsisi. Telefonda yatay kayan bir şerit olur. */
+/** Sol taraftaki malzeme tepsisi. Telefonda yatay kayan bir şerit olur. */
 const check = (
   <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
     <path d="M3 8.5l3 3 7-7" />
@@ -68,6 +70,11 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
                     <span className="block aspect-[5/4] overflow-hidden rounded-xl">
                       <img src={workshopImage(`hazne-${item.id}`)} alt="" draggable={false} className="h-full w-full scale-[1.35] select-none object-cover" />
                     </span>
+                    {item.price !== undefined && (
+                      <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-bold text-cream shadow">
+                        {formatPrice(item.price)}
+                      </span>
+                    )}
                     <span
                       aria-hidden="true"
                       className={`absolute top-2.5 right-2.5 grid h-6 w-6 place-items-center rounded-full text-base leading-none font-bold shadow ${

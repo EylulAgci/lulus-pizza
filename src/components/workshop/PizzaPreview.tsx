@@ -1,10 +1,13 @@
 import { findTopping, normalizeToppings, workshopImage } from '../../data/pizzaWorkshop'
+import type { SauceType } from '../../interfaces/order'
 import type { PizzaBuild } from '../../interfaces/workshop'
 
 export type Doneness = 'pale' | 'ok' | 'burnt'
 
 interface Props {
   build: PizzaBuild
+  /** Tabandaki sos; sossuz pizzada açılmış çiğ hamur, acılıda daha koyu kırmızı sos görünür. */
+  sauce?: SauceType
   /** Pişmiş hali: taban kızarır, peynirler erir. */
   baked?: boolean
   /** Pişme derecesi; yalnızca pişmiş halde kullanılır. */
@@ -24,7 +27,13 @@ const DONENESS_FILTER: Record<Doneness, string> = {
  * Pizzayı tabanı ve üstündeki malzeme katmanlarıyla çizer. Kare bir alanı doldurur.
  * Her malzeme, bütün pizzaya serpilmiş tek bir katman görselidir.
  */
-export default function PizzaPreview({ build, baked = false, doneness = 'ok', spreadFrom = null, className = '' }: Props) {
+/** Sossuz tabanın pişmiş hali ve acılı sosun rengi, mevcut görsellerin renk ayarıyla elde edilir. */
+const SAUCE_FILTER: Partial<Record<SauceType, string>> = {
+  acili: 'saturate(1.15) hue-rotate(-4deg) brightness(0.86) contrast(1.05)',
+}
+const PLAIN_BAKED = 'sepia(0.45) saturate(1.4) brightness(0.9)'
+
+export default function PizzaPreview({ build, sauce = 'domates', baked = false, doneness = 'ok', spreadFrom = null, className = '' }: Props) {
   // Katmanlar eklenme sırasıyla çizilir: en son serpilen malzeme en üstte görünür.
   const layers = normalizeToppings(build.toppings)
     .map((item) => findTopping(item.toppingId))
@@ -33,10 +42,11 @@ export default function PizzaPreview({ build, baked = false, doneness = 'ok', sp
   return (
     <div className={`relative aspect-square ${className}`} style={{ filter: baked ? DONENESS_FILTER[doneness] : undefined }}>
       <img
-        src={workshopImage(baked ? 'pismis-taban' : 'soslu-hamur')}
+        src={workshopImage(sauce === 'yok' ? 'acik-hamur' : baked ? 'pismis-taban' : 'soslu-hamur')}
         alt=""
         draggable={false}
         className="absolute inset-0 h-full w-full select-none object-contain"
+        style={{ filter: sauce === 'yok' ? (baked ? PLAIN_BAKED : undefined) : SAUCE_FILTER[sauce] }}
       />
       {layers.map((topping) => {
         const origin = spreadFrom?.toppingId === topping.id ? spreadFrom : null

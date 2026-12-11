@@ -1,24 +1,22 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import Layout from './components/Layout'
 import ToastProvider from './context/ToastProvider'
-import EditRecipePage from './pages/EditRecipePage'
-import NewRecipePage from './pages/NewRecipePage'
+import EditOrderPage from './pages/EditOrderPage'
+import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
-import PizzaWorkshopPage from './pages/PizzaWorkshopPage'
-import RecipeDetailPage from './pages/RecipeDetailPage'
-import RecipesPage from './pages/RecipesPage'
-import WorkshopPage from './pages/WorkshopPage'
+import OrderDetailPage from './pages/OrderDetailPage'
+import OrdersPage from './pages/OrdersPage'
+import PizzaBuilderPage from './pages/PizzaBuilderPage'
 
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <RecipesPage /> },
-      { path: '/atolye', element: <WorkshopPage /> },
-      { path: '/atolye/pizza', element: <PizzaWorkshopPage /> },
-      { path: '/tarif/yeni', element: <NewRecipePage /> },
-      { path: '/tarif/:id', element: <RecipeDetailPage /> },
-      { path: '/tarif/:id/duzenle', element: <EditRecipePage /> },
+      { path: '/', element: <HomePage /> },
+      { path: '/siparis/olustur', element: <PizzaBuilderPage /> },
+      { path: '/siparislerim', element: <OrdersPage /> },
+      { path: '/siparis/:id', element: <OrderDetailPage /> },
+      { path: '/siparis/:id/duzenle', element: <EditOrderPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
