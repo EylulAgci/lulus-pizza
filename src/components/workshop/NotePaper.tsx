@@ -7,7 +7,6 @@ interface Props {
   dough: AddedIngredient[]
   sauce: AddedIngredient[]
   toppings: PlacedTopping[]
-  done: string[]
   /** Hangi bölüm değiştirilebilir (yalnızca o adımdayken). */
   editable?: NoteSection | 'toppings' | null
   onEdit?: (section: NoteSection, id: string) => void
@@ -27,7 +26,7 @@ const PAPER_LIGHT =
   'linear-gradient(100deg, rgba(60,45,30,0.08), transparent 18%, rgba(255,255,255,0.55) 48%, transparent 72%, rgba(60,45,30,0.1)), linear-gradient(to bottom, rgba(60,45,30,0.05), transparent 12%, transparent 88%, rgba(60,45,30,0.07))'
 
 /** Sağdaki not kağıdı: eklenen her malzeme ve yapılan her iş buraya yazılır. */
-export default function NotePaper({ dough, sauce, toppings, done, editable, onEdit, onRemove, onRemoveTopping }: Props) {
+export default function NotePaper({ dough, sauce, toppings, editable, onEdit, onRemove, onRemoveTopping }: Props) {
   const rows = (section: NoteSection, items: AddedIngredient[], definitions: WorkshopIngredient[]) =>
     items.map((item) => {
       const definition = definitions.find((d) => d.id === item.ingredientId)
@@ -86,7 +85,8 @@ export default function NotePaper({ dough, sauce, toppings, done, editable, onEd
       {/* Fişi tutan kraft bant */}
       <span aria-hidden="true" className="absolute -top-2.5 left-1/2 z-10 h-7 w-24 -translate-x-1/2 rotate-2 rounded-sm bg-[#e2c792]/85 shadow-sm" />
       <div
-        className="bg-[#fbfaf4] px-5 pt-7 pb-6 font-mono text-[14px]"
+        // Fiş ekrandan uzun olursa alttaki adım çubuğuna taşmaz; malzemeler fişin içinde kaydırılarak görülür.
+        className="overflow-y-auto bg-[#fbfaf4] px-5 pt-7 pb-6 font-mono text-[14px] [scrollbar-width:thin] lg:max-h-[calc(100vh-17rem)]"
         style={{ backgroundImage: PAPER_LIGHT, mask: ZIGZAG, WebkitMask: ZIGZAG }}
       >
         <h2 className="text-center font-display text-3xl font-bold text-tomato">Tarifim</h2>
@@ -139,19 +139,6 @@ export default function NotePaper({ dough, sauce, toppings, done, editable, onEd
                   </li>
                 )
               })}
-            </ul>
-          </div>
-        )}
-        {done.length > 0 && (
-          <div className="mt-2.5">
-            <h3 className={sectionTitle}>Yapılanlar</h3>
-            <ul>
-              {done.map((text) => (
-                <li key={text} className={`flex items-center gap-2 ${rowLine}`}>
-                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-basil" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
-                  {text}
-                </li>
-              ))}
             </ul>
           </div>
         )}

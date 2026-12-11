@@ -418,14 +418,6 @@ export default function PizzaWorkshopPage() {
   const canContinue = [dough.length > 0, sauce.length > 0, toppings.length > 0, false][stepIndex]
   const continueHint = ['Önce miksere malzeme ekle.', 'Önce tencereye malzeme ekle.', 'Devam etmek için en az bir malzeme serp.', ''][stepIndex]
 
-  const done = [
-    doughMixed && 'Hamur mikserde yoğruldu',
-    sauceCooked && 'Sos ocakta pişirildi',
-    rolled && 'Hamur merdaneyle açıldı',
-    sauced && 'Sos hamura sürüldü',
-    ovenPhase === 'done' && `Pizza ${bake.temperature} °C'de ${bake.minutes} dakika pişti`,
-  ].filter((text): text is string => Boolean(text))
-
   // ---- Görünüm ----
 
   const pourAnimations = (mouth: { left: number; top: number }, side: 'left' | 'right') =>
@@ -796,7 +788,6 @@ export default function PizzaWorkshopPage() {
       dough={dough}
       sauce={sauce}
       toppings={toppings}
-      done={done}
       editable={
         step.id === 'hamur' && !doughMixed && !mixing
           ? 'dough'
@@ -879,7 +870,7 @@ export default function PizzaWorkshopPage() {
           </div>
           <div className="space-y-4 p-3 lg:contents">
             <div className="lg:absolute lg:top-[13%] lg:left-[1.5%] lg:z-[2] lg:w-[19%]">{tray}</div>
-            <div className="lg:absolute lg:top-[15%] lg:right-[1.5%] lg:z-[2] lg:w-[18vw]">{notePaper}</div>
+            <div className="lg:absolute lg:top-[3%] lg:right-[1.5%] lg:z-[2] lg:w-[18vw]">{notePaper}</div>
             {barDock}
           </div>
         </div>
