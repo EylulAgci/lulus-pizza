@@ -437,7 +437,7 @@ export default function PizzaWorkshopPage() {
 
   if (step.id === 'hamur') {
     stage = (
-      <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))] lg:translate-y-[12vh]">
+      <div ref={dropZone} className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <div className={`absolute inset-0 ${mixing ? 'animate-[mixer-run_0.09s_linear_infinite]' : ''}`}>
           <img src={workshopImage('mikser-bos')} alt="Stand mikser" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain drop-shadow-xl" />
           {doughMixed && (
@@ -890,23 +890,20 @@ export default function PizzaWorkshopPage() {
 
   return (
     // Bütün ekranı kaplayan tezgah: malzemeler, sahne ve tarif kağıdı tezgahın üstünde durur.
-    // Hamur adımında mikser yandan göründüğü için arka plan karşıdan çekilmiş gerçek bir mutfak tezgahı fotoğrafıdır.
-    // Tezgah fotoğrafın altında dar bir şerit olduğundan görsel alttan hizalanır ve mikser biraz aşağı inerek tezgaha
-    // basar. Telefonda sayfa uzun olduğundan görsel ekran boyunda üstte durur. Diğer adımlarda tezgah yukarıdan görünür.
+    // Hamur adımında mikser yandan göründüğü için arka plan karşıdan bakılan bir masadır; masanın arka kenarı mikserin
+    // ayaklarının üstünde kalsın diye görsel aşağıdan hizalanır. Telefonda sayfa uzun olduğundan görsel ekran boyunda
+    // üstte durur, altı masa rengiyle devam eder. Diğer adımlarda tezgah yukarıdan görünür.
     <div
-      className="relative isolate flex-1 overflow-clip"
-      style={{ backgroundColor: step.id === 'hamur' ? '#dcc4a0' : '#e9d6b9' }}
-    >
-    {/* Arka plan ayrı bir katmandır: hamur adımında fotoğraf, mikser öne çıksın diye hafifçe bulanıklaştırılır (alan derinliği). */}
-    <div
-      aria-hidden="true"
-      className={`absolute inset-0 -z-10 bg-no-repeat ${
+      className={`flex-1 overflow-clip bg-no-repeat ${
         step.id === 'hamur'
-          ? 'scale-[1.02] bg-[length:auto_45rem] bg-top blur-[2.5px] lg:bg-cover lg:bg-bottom'
+          ? 'bg-[length:auto_56rem] bg-top lg:bg-cover lg:bg-[position:center_80%]'
           : 'bg-cover bg-center'
       }`}
-      style={{ backgroundImage: `url(${workshopImage(step.id === 'hamur' ? 'sahne-masa' : 'sahne-tezgah')})` }}
-    />
+      style={{
+        backgroundImage: `url(${workshopImage(step.id === 'hamur' ? 'sahne-masa' : 'sahne-tezgah')})`,
+        backgroundColor: step.id === 'hamur' ? '#d9a56c' : '#e9d6b9',
+      }}
+    >
     <div className="mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-[3vw] lg:pb-48">
       <h1 className="sr-only">Pizza atölyesi</h1>
 
