@@ -9,7 +9,7 @@ import ReviewTickets from '../components/home/ReviewTickets'
 import TablePlanner from '../components/home/TablePlanner'
 import { CAROUSEL, PRESETS } from '../data/pizzaWorkshop'
 
-const MARQUEE = ['Taş fırında pişer', 'Pizzanı sen tasarla', 'Kırk dakikada kapında', 'Her gün taze hamur', 'Ücretsiz teslimat', 'Dokuz malzeme, sonsuz pizza']
+const MARQUEE = ['Taş fırında pişer', 'Pizzanı sen tasarla', 'Kırk dakikada kapında', 'Her gün taze hamur', 'Ücretsiz teslimat', 'On dokuz malzeme, sekiz sos, sekiz baharat: sonsuz pizza']
 
 const STATS = [
   { value: 2, suffix: ' gün', label: 'Hamur mayalama' },
