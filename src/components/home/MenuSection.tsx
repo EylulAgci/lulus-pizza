@@ -70,13 +70,6 @@ export default function MenuSection() {
                 <h3 className="font-hero mt-1 text-3xl leading-[1.05] font-black tracking-tight text-forest sm:text-[2.1rem]">{preset.name}</h3>
                 <p className="mt-2 flex-1 text-base text-forest/70">{preset.description}</p>
                 <div className="mt-5 flex items-center gap-3">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-forest/80">
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 2" />
-                    </svg>
-                    12 dk
-                  </span>
                   <span className="font-hero ml-auto text-xl font-black text-forest">{formatPrice(pizzaPrice({ ...preset, toppings: presetToppings(preset) }))}</span>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2">
