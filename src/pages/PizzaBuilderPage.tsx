@@ -21,6 +21,7 @@ import {
   findTopping,
   PIZZA_STEPS,
   pizzaPrice,
+  pizzaSummary,
   presetToppings,
   SAUCES,
   SIZES,
@@ -770,7 +771,6 @@ export default function PizzaBuilderPage() {
           </svg>
           Taş fırın hazır
         </p>
-        <p className="mt-1 text-sm text-cream/85">Pizzan {bake.minutes} dakikada, taş fırının yüksek ısısında pişer.</p>
       </div>
     )
   }
@@ -901,7 +901,8 @@ export default function PizzaBuilderPage() {
                   <span className="min-w-0 flex-1 text-sm leading-tight font-semibold">
                     {item.quantity > 1 && `${item.quantity} x `}
                     {describePizza(item.pizza)}
-                    <span className="block text-xs font-medium text-ink/55 group-open:hidden">Ayrıntılar için dokun</span>
+                    {/* Kapalıyken de pizzada ne olduğu görünür. */}
+                    <span className="block text-xs font-medium text-ink/65 group-open:hidden">{pizzaSummary(item.pizza)}</span>
                   </span>
                   <span className="text-sm font-bold whitespace-nowrap">{formatPrice(lineTotal(pizzaPrice(item.pizza), item.quantity))}</span>
                   <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink/10 text-ink transition group-open:rotate-180">
@@ -924,24 +925,46 @@ export default function PizzaBuilderPage() {
                     <dd className="inline">{(item.pizza.spices ?? []).map((id) => findSpice(id)?.name).filter(Boolean).join(', ') || 'yok'}</dd>
                   </div>
                 </dl>
-                <div className="ml-14 flex gap-2 pb-1">
-                  <button
-                    type="button"
-                    onClick={() => editBasketItem(index)}
-                    disabled={busy}
-                    className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-cream hover:bg-ink/85 disabled:opacity-40"
-                  >
-                    Pizzayı düzenle
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBasket(basket.filter((_, i) => i !== index))}
-                    className="rounded-full border border-tomato px-3 py-1 text-xs font-bold text-tomato hover:bg-tomato hover:text-white"
-                  >
-                    Sepetten çıkar
-                  </button>
-                </div>
               </details>
+              <div className="ml-14 flex flex-wrap items-center gap-2 pb-1">
+                {/* Aynı pizzadan bir tane daha (ya da bir eksik) */}
+                <span className="flex items-center gap-1 rounded-full bg-ink/10 px-1 py-0.5" role="group" aria-label="Adet">
+                  <button
+                    type="button"
+                    onClick={() => setBasket(basket.map((row, i) => (i === index ? { ...row, quantity: row.quantity - 1 } : row)))}
+                    disabled={item.quantity <= 1}
+                    className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-bold disabled:opacity-40"
+                    aria-label="Bir azalt"
+                  >
+                    −
+                  </button>
+                  <span className="w-5 text-center text-xs font-bold">{item.quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setBasket(basket.map((row, i) => (i === index ? { ...row, quantity: row.quantity + 1 } : row)))}
+                    disabled={item.quantity >= 10}
+                    className="grid h-6 w-6 place-items-center rounded-full bg-white text-sm font-bold disabled:opacity-40"
+                    aria-label="Aynı pizzadan bir tane daha ekle"
+                  >
+                    +
+                  </button>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => editBasketItem(index)}
+                  disabled={busy}
+                  className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-cream hover:bg-ink/85 disabled:opacity-40"
+                >
+                  Pizzayı düzenle
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBasket(basket.filter((_, i) => i !== index))}
+                  className="rounded-full border border-tomato px-3 py-1 text-xs font-bold text-tomato hover:bg-tomato hover:text-white"
+                >
+                  Sepetten çıkar
+                </button>
+              </div>
             </li>
           ))}
         </ul>

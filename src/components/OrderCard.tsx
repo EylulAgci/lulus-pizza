@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { countToppings, describePizza, formatPrice } from '../data/pizzaWorkshop'
+import { describePizza, formatPrice, pizzaSummary } from '../data/pizzaWorkshop'
 import type { Order } from '../interfaces/order'
 import { formatDate, orderStatus, STATUS_LABELS } from '../services/orderStorage'
 import PizzaPreview from './workshop/PizzaPreview'
@@ -43,13 +43,22 @@ export default function OrderCard({ orders }: { orders: Order[] }) {
             `${pizzaCount} pizzalık sipariş`
           )}
         </h2>
-        <p className="truncate text-sm text-muted">
-          {single
-            ? countToppings(first.pizza.toppings)
-                .map((row) => row.name)
-                .join(', ') || 'Malzemesiz'
-            : orders.map((order) => `${order.quantity > 1 ? `${order.quantity} x ` : ''}${describePizza(order.pizza)}`).join(' · ')}
-        </p>
+        {/* Her pizzanın altında seçilenler yazar: sos, malzemeler, baharatlar. */}
+        {single ? (
+          <p className="truncate text-sm text-muted">{pizzaSummary(first.pizza)}</p>
+        ) : (
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {orders.map((order) => (
+              <li key={order.id} className="truncate">
+                <span className="font-semibold">
+                  {order.quantity > 1 && `${order.quantity} x `}
+                  {describePizza(order.pizza)}
+                </span>
+                <span className="text-muted"> · {pizzaSummary(order.pizza)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="mt-2 flex items-end justify-between gap-2">
           <p className="min-w-0 truncate text-sm">
             <span className="font-semibold">{first.customer.name}</span> · {first.customer.address}

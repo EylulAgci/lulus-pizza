@@ -5,7 +5,7 @@ import OrderProgress from '../components/OrderProgress'
 import OrderReceipt from '../components/workshop/OrderReceipt'
 import PizzaPreview from '../components/workshop/PizzaPreview'
 import { useToast } from '../context/toastContext'
-import { describePizza, doneness, findSauce, findSpice, formatPrice, normalizeToppings, findTopping } from '../data/pizzaWorkshop'
+import { describePizza, doneness, formatPrice, pizzaSummary } from '../data/pizzaWorkshop'
 import { deleteOrder, formatDate, getOrderGroup, orderStatus } from '../services/orderStorage'
 import NotFoundPage from './NotFoundPage'
 
@@ -91,14 +91,7 @@ export default function OrderDetailPage() {
                       {order.quantity > 1 && `${order.quantity} x `}
                       {describePizza(order.pizza)}
                     </h2>
-                    <p className="text-sm text-ink/75">
-                      {findSauce(order.pizza.sauce).name} ·{' '}
-                      {normalizeToppings(order.pizza.toppings)
-                        .map((row) => findTopping(row.toppingId)?.name)
-                        .filter(Boolean)
-                        .join(', ')}
-                      {(order.pizza.spices ?? []).length > 0 && ` · ${(order.pizza.spices ?? []).map((spiceId) => findSpice(spiceId)?.name).join(', ')}`}
-                    </p>
+                    <p className="text-sm text-ink/75">{pizzaSummary(order.pizza)}</p>
                   </div>
                   <p className="shrink-0 text-lg font-bold">{formatPrice(order.total)}</p>
                 </div>

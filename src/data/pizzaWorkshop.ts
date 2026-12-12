@@ -151,6 +151,19 @@ export const findSauce = (id: SauceType) => [...SAUCES, ...RETIRED_SAUCES].find(
 export const describePizza = (pizza: Pick<PizzaChoice, 'size' | 'crust'>) =>
   `${findSize(pizza.size).name} boy pizza, ${findCrust(pizza.crust).name.toLocaleLowerCase('tr')}`
 
+/** Pizzada seçilenlerin kısa listesi: sos · malzemeler · baharatlar (ör. "Domates sosu · Mozzarella, Fesleğen · Kekik"). */
+export function pizzaSummary(pizza: Pick<PizzaChoice, 'sauce' | 'toppings' | 'spices'>): string {
+  const toppings = normalizeToppings(pizza.toppings)
+    .map((item) => findTopping(item.toppingId)?.name)
+    .filter(Boolean)
+    .join(', ')
+  const spices = (pizza.spices ?? [])
+    .map((id) => findSpice(id)?.name)
+    .filter(Boolean)
+    .join(', ')
+  return [findSauce(pizza.sauce).name, toppings, spices].filter(Boolean).join(' · ')
+}
+
 /** Tutarı "250 ₺" biçiminde yazar. */
 export const formatPrice = (amount: number) => `${amount.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`
 
