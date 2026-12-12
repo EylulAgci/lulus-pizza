@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { PRESETS, workshopImage } from '../../data/pizzaWorkshop'
 import Plate from './Plate'
 import SectionTitle from './SectionTitle'
@@ -100,6 +101,11 @@ export default function HowItWorks() {
           </li>
         ))}
       </ol>
+      <div className="mt-8 flex justify-center">
+        <Link to="/siparis/olustur" className="rounded-full bg-chili px-10 py-4 text-xl font-bold text-flour shadow-lg transition hover:-translate-y-0.5 hover:brightness-110">
+          Hemen dene
+        </Link>
+      </div>
     </section>
   )
 }

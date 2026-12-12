@@ -1,7 +1,7 @@
 const REVIEWS = [
   { order: 'Sipariş #0412', name: 'Melis A.', item: '1 x Margarita, ince hamur', stars: 5, text: 'Hamuru incecik, fesleğeni taptaze. Fırından yeni çıkmış gibi geldi.' },
   { order: 'Sipariş #0977', name: 'Can T.', item: '2 x Karışık, büyük boy', stars: 5, text: 'Çocuklar malzemeleri kendileri seçti, ikinci pizzayı da hemen istediler.' },
-  { order: 'Sipariş #1304', name: 'Zeynep K.', item: '1 x Ateşli, kalın kenar', stars: 4, text: 'Acılı sos tam kıvamında. Kalın kenar ayrı bir lezzet.' },
+  { order: 'Sipariş #1304', name: 'Zeynep K.', item: '1 x Ateşli, kalın kenar', stars: 5, text: 'Acılı sos tam kıvamında. Kalın kenar ayrı bir lezzet.' },
   { order: 'Sipariş #1688', name: 'Burak Y.', item: '1 x Mantarlı, ince hamur', stars: 5, text: 'Krema sosu ve mantar çok iyi gidiyor. Kavurması da bol.' },
 ]
 
@@ -44,7 +44,7 @@ export default function ReviewTickets() {
                 <p className="mt-1 text-center text-[15px] font-semibold text-zinc-700">{review.order}</p>
                 <p className="mt-3 border-t border-dashed border-zinc-400 pt-3 font-bold">{review.name}</p>
                 <p className="text-zinc-600">{review.item}</p>
-                <p className="mt-1 text-lg text-chili" aria-label={`5 üzerinden ${review.stars} yıldız`}>
+                <p className="mt-2 text-[2rem] leading-none tracking-wider text-chili drop-shadow-[0_1px_0_rgba(0,0,0,0.2)]" aria-label={`5 üzerinden ${review.stars} yıldız`}>
                   {'★'.repeat(review.stars)}
                   <span className="text-zinc-300">{'★'.repeat(5 - review.stars)}</span>
                 </p>

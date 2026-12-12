@@ -1,5 +1,5 @@
 import { discountRate, lineTotal, pizzaPrice } from '../data/pizzaWorkshop'
-import type { Order, OrderInput, OrderStatus, PizzaChoice } from '../interfaces/order'
+import type { Customer, Order, OrderInput, OrderStatus, PizzaChoice } from '../interfaces/order'
 
 const STORAGE_KEY = 'lulus:orders'
 
@@ -25,11 +25,35 @@ export function getOrder(id: string): Order | undefined {
 
 export const orderTotal = (pizza: PizzaChoice, quantity: number) => lineTotal(pizzaPrice(pizza), quantity)
 
-export function createOrder(pizza: PizzaChoice, input: OrderInput): Order {
+export function createOrder(pizza: PizzaChoice, input: OrderInput, groupId?: string): Order {
   const now = new Date().toISOString()
-  const order: Order = { id: crypto.randomUUID(), pizza, ...input, total: orderTotal(pizza, input.quantity), createdAt: now, updatedAt: now }
+  const order: Order = { id: crypto.randomUUID(), pizza, ...input, total: orderTotal(pizza, input.quantity), groupId, createdAt: now, updatedAt: now }
   save([order, ...getOrders()])
   return order
+}
+
+/** Birkaç pizzayı tek bir sipariş olarak kaydeder: hepsi aynı adrese gider ve aynı grup kimliğini taşır. */
+export function createGroupOrder(items: { pizza: PizzaChoice; quantity: number }[], customer: Customer): Order[] {
+  const groupId = crypto.randomUUID()
+  return items.map((item) => createOrder(item.pizza, { quantity: item.quantity, customer }, groupId))
+}
+
+/** Bir siparişle birlikte verilen bütün pizzalar (kendisi dahil), listedeki sırasıyla. */
+export function getOrderGroup(id: string): Order[] {
+  const orders = getOrders()
+  const order = orders.find((item) => item.id === id)
+  if (!order) return []
+  return order.groupId ? orders.filter((item) => item.groupId === order.groupId).reverse() : [order]
+}
+
+/** Siparişleri gruplar: birlikte verilen pizzalar tek bir satırda durur. En yeni sipariş başta. */
+export function groupOrders(orders: Order[]): Order[][] {
+  const groups = new Map<string, Order[]>()
+  for (const order of orders) {
+    const key = order.groupId ?? order.id
+    groups.set(key, [...(groups.get(key) ?? []), order])
+  }
+  return [...groups.values()].map((group) => group.reverse())
 }
 
 /** Adet ve teslimat bilgilerini günceller; adet değişince tutar yeniden hesaplanır. */

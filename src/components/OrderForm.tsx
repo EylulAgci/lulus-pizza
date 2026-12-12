@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { BULK_DISCOUNT, discountRate, formatPrice, lineTotal } from '../data/pizzaWorkshop'
-import type { OrderInput } from '../interfaces/order'
+import type { Customer, OrderInput } from '../interfaces/order'
 
 interface Props {
   initial?: OrderInput
@@ -18,6 +18,10 @@ interface Props {
   disabled?: boolean
   /** Sepetteki diğer pizzaların tutarı; düğmedeki toplama eklenir. */
   extraTotal?: number
+  /** Adet sorulmaz (ör. birkaç pizzalık sepet ödenirken; adetler sepette seçilir). */
+  hideQuantity?: boolean
+  /** Alanlar her değiştiğinde haber verir; yazılanlar başka bir pizza tasarlanırken kaybolmasın diye saklanır. */
+  onCustomerChange?: (customer: Customer) => void
 }
 
 type Field = 'name' | 'phone' | 'address'
@@ -39,7 +43,7 @@ const stepButton = 'grid h-10 w-10 place-items-center rounded-full border border
 const phoneDigits = (value: string) => value.replace(/\D/g, '')
 
 /** Sipariş verirken ve düzenlerken kullanılan teslimat formu. */
-export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, onCancel, cancelLabel = 'Vazgeç', onQuantityChange, look = 'card', disabled = false, extraTotal = 0 }: Props) {
+export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, onCancel, cancelLabel = 'Vazgeç', onQuantityChange, look = 'card', disabled = false, extraTotal = 0, hideQuantity = false, onCustomerChange }: Props) {
   const paper = look === 'note'
   const inputCls = paper ? noteInputClass : inputClass
   const labelCls = paper ? noteLabelClass : labelClass
@@ -54,6 +58,11 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
   const [address, setAddress] = useState(initial?.customer.address ?? '')
   const [note, setNote] = useState(initial?.customer.note ?? '')
   const [errors, setErrors] = useState<Errors>({})
+  useEffect(() => {
+    onCustomerChange?.({ name, phone, address, note })
+    // Yalnızca alanlar değişince haber verilir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, phone, address, note])
 
   function validate(): Errors {
     const next: Errors = {}
@@ -106,6 +115,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
         </>
       )}
       <fieldset disabled={disabled} className="contents">
+      {!hideQuantity && (
       <div className="flex items-center justify-between gap-3">
         <span className={paper ? noteLabelClass : 'text-sm font-semibold'} id="order-quantity-label">
           Kaç adet?
@@ -122,7 +132,8 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           </button>
         </div>
       </div>
-      {!paper && (
+      )}
+      {!paper && !hideQuantity && (
       <p className={`-mt-2 text-sm ${discountRate(quantity) > 0 ? 'font-semibold text-basil' : 'text-ink/60'}`}>
         {discountRate(quantity) > 0
           ? `%${BULK_DISCOUNT.rate * 100} toplu sipariş indirimi uygulandı.`

@@ -34,6 +34,8 @@ export interface Order {
   customer: Customer
   /** Sipariş verildiği andaki toplam tutar (TL). Fiyatlar sonradan değişse de sipariş tutarı korunur. */
   total: number
+  /** Birlikte (aynı anda, aynı adrese) sipariş edilen pizzalar aynı grup kimliğini taşır; listede tek bir sipariş olarak görünür. */
+  groupId?: string
   createdAt: string
   updatedAt: string
 }

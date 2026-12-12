@@ -176,3 +176,26 @@
   15% { transform: translateY(4%) rotate(1deg); }
   100% { transform: translateY(-170vh) rotate(-8deg); }
 }
+
+/* Sipariş durum simgeleri */
+@keyframes pin-roll {
+  0%, 100% { transform: translateX(-9px); }
+  50% { transform: translateX(9px); }
+}
+@keyframes flour-puff {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+@keyframes ride-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(0.6px, -1px); }
+  50% { transform: translate(0, 0.6px); }
+  75% { transform: translate(-0.6px, -0.6px); }
+}
+@keyframes speed-lines {
+  to { stroke-dashoffset: 20; }
+}
+@keyframes door-open {
+  0%, 15%, 100% { transform: scaleX(1); }
+  45%, 75% { transform: scaleX(0.55); }
+}

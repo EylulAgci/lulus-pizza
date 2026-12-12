@@ -13,8 +13,9 @@ Müşterinin pizzasını hamurundan malzemesine kadar adım adım, etkileşimli 
   - **Fırın:** taş döşeli zeminde duran fırın yukarıdan görünür. Pişme süresi mutfak zamanlayıcısının, sıcaklık fırın termometresinin ibresi çevrilerek seçilir. Kürek pizzayı fırına sürer, pişerken fırının ağzından kıvılcımlar saçılır. Seçilen ayara göre pizza az pişmiş, kıvamında ya da iyi pişmiş çıkar.
   - **Teslimat:** adet, ad soyad, telefon, adres ve not yazılarak sipariş verilir.
 - **Canlı sipariş fişi:** yan taraftaki fiş, seçilen her şeyi fiyatıyla birlikte anında gösterir; adet değişince toplam güncellenir.
-- **Siparişlerim:** verilen siparişler kartlar halinde listelenir ve duruma göre (hazırlanıyor, yolda, teslim edildi) filtrelenir. Durum, siparişin verildiği andan bu yana geçen süreye göre hesaplanır.
-- **Sipariş düzenleme:** teslim edilmemiş bir siparişin adedi ve teslimat bilgileri değiştirilebilir; tutar yeniden hesaplanır.
+- **Sepet:** menüdeki hazır pizzalar doğrudan sepete eklenebilir, oluşturucuda tasarlanan pizzalar da sepette toplanır. Sepetteki bir pizza sıfırdan başlamadan düzenlenebilir. Adres bir kez yazılır ve bütün pizzalar tek bir sipariş olarak verilir.
+- **Siparişlerim:** birlikte verilen pizzalar tek bir siparişte, tek satırda listelenir. Sipariş sayfasındaki durum çubuğu (hazırlanıyor, yolda, teslim edildi) çizgisel animasyonlarla gösterilir. Durum, siparişin verildiği andan bu yana geçen süreye göre hesaplanır.
+- **Sipariş düzenleme:** sipariş hazırlanırken adedi ve teslimat bilgileri değiştirilebilir; tutar yeniden hesaplanır. Kurye yola çıktıktan sonra sipariş değiştirilemez.
 - **Sipariş iptali:** iptal etmeden önce onay penceresi gösterilir. Teslim edilmiş siparişler listeden kaldırılabilir.
 - **Form doğrulama:** boş ad, geçersiz telefon numarası veya eksik adresle sipariş verilemez; hatalar alanın altında gösterilir.
 - Telefon, tablet ve bilgisayarda uyumlu görünüm.
@@ -70,7 +71,8 @@ public/
 |---|---|
 | `/` | Ana sayfa: nasıl çalışır, fiyatlar ve malzemeler |
 | `/siparis/olustur` | Pizzanı oluştur (hamur, sos, malzemeler, fırın, teslimat) |
-| `/siparislerim` | Siparişlerim listesi ve durum filtresi |
+| `/sepet` | Sepet ve sipariş verme |
+| `/siparislerim` | Siparişlerim listesi |
 | `/siparis/:id` | Sipariş detayı, iptal |
 | `/siparis/:id/duzenle` | Siparişi düzenleme |
 

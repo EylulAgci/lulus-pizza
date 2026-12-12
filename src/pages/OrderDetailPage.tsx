@@ -1,31 +1,36 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import ConfirmDialog from '../components/ConfirmDialog'
+import OrderProgress from '../components/OrderProgress'
 import OrderReceipt from '../components/workshop/OrderReceipt'
 import PizzaPreview from '../components/workshop/PizzaPreview'
 import { useToast } from '../context/toastContext'
-import { describePizza, doneness } from '../data/pizzaWorkshop'
-import type { OrderStatus } from '../interfaces/order'
-import { deleteOrder, formatDate, getOrder, orderStatus, STATUS_LABELS } from '../services/orderStorage'
+import { describePizza, doneness, findSauce, findSpice, formatPrice, normalizeToppings, findTopping } from '../data/pizzaWorkshop'
+import { deleteOrder, formatDate, getOrderGroup, orderStatus } from '../services/orderStorage'
 import NotFoundPage from './NotFoundPage'
 
-const STEPS: OrderStatus[] = ['hazirlaniyor', 'yolda', 'teslim-edildi']
-
+/** Bir siparişin ayrıntısı; birlikte verilen bütün pizzalar tek sayfada görünür. */
 export default function OrderDetailPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const { showToast } = useToast()
-  const [order] = useState(() => getOrder(id))
+  const [orders] = useState(() => getOrderGroup(id))
   const [confirmOpen, setConfirmOpen] = useState(false)
 
-  if (!order) return <NotFoundPage message="Aradığın sipariş bulunamadı. İptal edilmiş olabilir." />
+  if (orders.length === 0) return <NotFoundPage message="Aradığın sipariş bulunamadı. İptal edilmiş olabilir." />
 
-  const status = orderStatus(order)
+  const [first] = orders
+  const status = orderStatus(first)
   const delivered = status === 'teslim-edildi'
-  const { pizza, customer } = order
+  // Kurye yola çıktıktan sonra sipariş değiştirilemez.
+  const editable = status === 'hazirlaniyor'
+  const single = orders.length === 1
+  const { customer } = first
+  const pizzaCount = orders.reduce((sum, order) => sum + order.quantity, 0)
+  const total = orders.reduce((sum, order) => sum + order.total, 0)
 
   function handleDelete() {
-    deleteOrder(order!.id)
+    orders.forEach((order) => deleteOrder(order.id))
     setConfirmOpen(false)
     showToast(delivered ? 'Sipariş listeden kaldırıldı' : 'Siparişin iptal edildi')
     navigate('/siparislerim')
@@ -37,18 +42,24 @@ export default function OrderDetailPage() {
         ← Siparişlerime dön
       </Link>
 
-      <header className="space-y-4 rounded-[2rem] border border-line bg-paper p-6">
+      <header className="space-y-5 rounded-[2rem] border border-line bg-paper p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm text-muted">{formatDate(order.createdAt)}</p>
+            <p className="text-sm text-muted">{formatDate(first.createdAt)}</p>
             <h1 className="mt-1 text-4xl leading-tight font-bold">
-              {order.quantity > 1 && `${order.quantity} x `}
-              {describePizza(pizza)}
+              {single ? (
+                <>
+                  {first.quantity > 1 && `${first.quantity} x `}
+                  {describePizza(first.pizza)}
+                </>
+              ) : (
+                `${pizzaCount} pizzalık sipariş`
+              )}
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
-            {!delivered && (
-              <Link to={`/siparis/${order.id}/duzenle`} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-cream hover:bg-ink/85">
+            {editable && (
+              <Link to={`/siparis/${first.id}/duzenle`} className="rounded-full bg-ink px-5 py-2.5 font-semibold text-cream hover:bg-ink/85">
                 Düzenle
               </Link>
             )}
@@ -61,27 +72,43 @@ export default function OrderDetailPage() {
             </button>
           </div>
         </div>
-        {/* Siparişin durumu: hazırlanıyor → yolda → teslim edildi */}
-        <ol aria-label="Sipariş durumu" className="flex items-center">
-          {STEPS.map((key, index) => {
-            const reached = STEPS.indexOf(status) >= index
-            return (
-              <li key={key} aria-current={key === status ? 'step' : undefined} className={`flex items-center ${index > 0 ? 'flex-1' : ''}`}>
-                {index > 0 && <span aria-hidden="true" className={`mx-2 h-0 flex-1 border-t-[3px] border-dashed ${reached ? 'border-basil' : 'border-ink/20'}`} />}
-                <span className={`rounded-full px-3 py-1 text-sm font-semibold ${reached ? STATUS_LABELS[key].badge : 'bg-line/60 text-muted'}`}>
-                  {STATUS_LABELS[key].label}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
+        <OrderProgress status={status} />
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <div className="mx-auto w-full max-w-md drop-shadow-[0_16px_24px_rgba(43,33,28,0.25)]">
-            <PizzaPreview build={{ toppings: pizza.toppings, spices: pizza.spices }} sauce={pizza.sauce} baked doneness={doneness(pizza.bake)} />
-          </div>
+          {single ? (
+            <div className="mx-auto w-full max-w-md drop-shadow-[0_16px_24px_rgba(43,33,28,0.25)]">
+              <PizzaPreview build={{ toppings: first.pizza.toppings, spices: first.pizza.spices }} sauce={first.pizza.sauce} baked doneness={doneness(first.pizza.bake)} />
+            </div>
+          ) : (
+            <section aria-label="Siparişteki pizzalar" className="space-y-3">
+              {orders.map((order) => (
+                <div key={order.id} className="flex items-center gap-4 rounded-3xl border border-line bg-paper p-4">
+                  <PizzaPreview build={{ toppings: order.pizza.toppings, spices: order.pizza.spices }} sauce={order.pizza.sauce} baked className="w-24 shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-lg font-bold">
+                      {order.quantity > 1 && `${order.quantity} x `}
+                      {describePizza(order.pizza)}
+                    </h2>
+                    <p className="text-sm text-ink/75">
+                      {findSauce(order.pizza.sauce).name} ·{' '}
+                      {normalizeToppings(order.pizza.toppings)
+                        .map((row) => findTopping(row.toppingId)?.name)
+                        .filter(Boolean)
+                        .join(', ')}
+                      {(order.pizza.spices ?? []).length > 0 && ` · ${(order.pizza.spices ?? []).map((spiceId) => findSpice(spiceId)?.name).join(', ')}`}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-lg font-bold">{formatPrice(order.total)}</p>
+                </div>
+              ))}
+              <p className="flex justify-between rounded-3xl bg-ink px-5 py-3 text-lg font-bold text-cream">
+                <span>Toplam</span>
+                <span>{formatPrice(total)}</span>
+              </p>
+            </section>
+          )}
           <section className="rounded-3xl border border-line bg-paper p-6">
             <h2 className="text-2xl font-bold">Teslimat bilgileri</h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -90,7 +117,6 @@ export default function OrderDetailPage() {
                 ['Telefon', customer.phone],
                 ['Adres', customer.address],
                 ['Not', customer.note || '-'],
-                ['Pişirme', `${pizza.bake.temperature} °C, ${pizza.bake.minutes} dakika`],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-xs font-semibold tracking-wide text-muted uppercase">{label}</dt>
@@ -100,8 +126,18 @@ export default function OrderDetailPage() {
             </dl>
           </section>
         </div>
-        <div className="lg:pt-4">
-          <OrderReceipt size={pizza.size} crust={pizza.crust} sauce={pizza.sauce} toppings={pizza.toppings} spices={pizza.spices} quantity={order.quantity} />
+        <div className="space-y-6 lg:pt-4">
+          {orders.map((order) => (
+            <OrderReceipt
+              key={order.id}
+              size={order.pizza.size}
+              crust={order.pizza.crust}
+              sauce={order.pizza.sauce}
+              toppings={order.pizza.toppings}
+              spices={order.pizza.spices}
+              quantity={order.quantity}
+            />
+          ))}
         </div>
       </div>
 

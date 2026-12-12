@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router'
-import { getOrders } from '../services/orderStorage'
+import { useBasket } from '../services/basketStorage'
 
 /** Ana sayfanın bölümleri ve oluşturucu; bölüm bağlantıları ana sayfada ilgili yere kaydırır. */
 const LINKS = [
@@ -15,9 +15,10 @@ export default function Layout() {
   // Ana sayfa kenardan kenara renkli bölümlerden oluşur; üst menü saydamdır ve ilk bölümün üstünde durur.
   const home = useMatch('/')
   const fullScreen = builder || home
-  const { pathname, hash } = useLocation()
-  // Sayfa değiştikçe yeniden okunur; böylece yeni sipariş verilince sayı güncellenir.
-  const orderCount = pathname ? getOrders().length : 0
+  const { hash } = useLocation()
+  // Sepetteki pizza sayısı; sepet değişince (ör. menüden doğrudan eklenince) hemen güncellenir.
+  const [basket] = useBasket()
+  const basketCount = basket.reduce((sum, item) => sum + item.quantity, 0)
 
   const linkClass = (active: boolean) =>
     `whitespace-nowrap rounded-full px-3.5 py-2 text-base font-semibold transition lg:text-[17px] ${active ? 'bg-forest/10' : 'hover:bg-forest/10'}`
@@ -48,11 +49,17 @@ export default function Layout() {
             >
               Oluştur
             </NavLink>
-            {/* Sepet: verilen siparişler */}
             <NavLink
               to="/siparislerim"
-              aria-label={`Siparişlerim (${orderCount})`}
-              title="Siparişlerim"
+              className={({ isActive }) => `hidden rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition sm:block ${isActive ? 'bg-forest/10' : 'hover:bg-forest/10'}`}
+            >
+              Siparişlerim
+            </NavLink>
+            {/* Sepet: henüz sipariş edilmemiş pizzalar */}
+            <NavLink
+              to="/sepet"
+              aria-label={`Sepetim (${basketCount} pizza)`}
+              title="Sepetim"
               className={({ isActive }) =>
                 `relative grid h-11 w-11 place-items-center rounded-full shadow-sm transition hover:scale-105 ${isActive ? 'bg-forest text-flour' : 'bg-flour/85 text-forest'}`
               }
@@ -62,9 +69,9 @@ export default function Layout() {
                 <circle cx="9.5" cy="20" r="1.3" />
                 <circle cx="17" cy="20" r="1.3" />
               </svg>
-              {orderCount > 0 && (
+              {basketCount > 0 && (
                 <span aria-hidden="true" className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-chili px-1 text-[11px] font-bold text-flour">
-                  {orderCount}
+                  {basketCount}
                 </span>
               )}
             </NavLink>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import OrderForm from '../components/OrderForm'
 import ChoicePanel from '../components/workshop/ChoicePanel'
 import IngredientTray from '../components/workshop/IngredientTray'
@@ -28,26 +28,12 @@ import {
   TOPPINGS,
   workshopImage,
 } from '../data/pizzaWorkshop'
-import type { CrustType, OrderInput, PizzaChoice, PizzaSize, SauceType } from '../interfaces/order'
+import type { CrustType, OrderInput, PizzaSize, SauceType } from '../interfaces/order'
 import type { PlacedTopping } from '../interfaces/workshop'
-import { createOrder } from '../services/orderStorage'
+import { getBasket, getCustomerDraft, saveCustomerDraft, useBasket, type BasketItem } from '../services/basketStorage'
+import { createGroupOrder } from '../services/orderStorage'
 
 type Point = { x: number; y: number } | null
-/** Siparişe eklenmek üzere bekleyen, daha önce tasarlanmış bir pizza. */
-interface BasketItem {
-  pizza: PizzaChoice
-  quantity: number
-}
-/** Sepet sayfa yenilense de kaybolmasın diye oturum boyunca tarayıcıda saklanır. */
-const BASKET_KEY = 'lulus:sepet'
-function loadBasket(): BasketItem[] {
-  try {
-    const raw = sessionStorage.getItem(BASKET_KEY)
-    return raw ? (JSON.parse(raw) as BasketItem[]) : []
-  } catch {
-    return []
-  }
-}
 /** Fırın adımının aşamaları: ayar, küreğe alıp fırına koyma, pişme, küreğe alıp çıkarma, bitti. */
 type OvenPhase = 'setup' | 'loading' | 'baking' | 'unloading' | 'leaving' | 'done'
 
@@ -55,9 +41,9 @@ const ROLL_MS = 1000
 const SAUCE_POUR_MS = 1500
 const PEEL_IN_MS = 800
 const PEEL_OUT_MS = 900
-const BAKE_MS = 3000
-const LOAD_MS = 1100
-const UNLOAD_MS = 1100
+const BAKE_MS = 2000
+const LOAD_MS = 800
+const UNLOAD_MS = 800
 /** Fırından çıkan pizza küreğiyle birlikte aşağı kayıp sahneden çıkar. */
 const OVEN_LEAVE_MS = 900
 /** Teslimat: pizzanın kutuya girişi, küreğin çekilişi, kapağın kapanışı, notun kutuya uçuşu ve kutunun ayrılışı. */
@@ -168,43 +154,46 @@ function Peel({ className = '', style }: { className?: string; style?: CSSProper
 export default function PizzaBuilderPage() {
   const navigate = useNavigate()
 
-  const [stepIndex, setStepIndex] = useState(0)
-  const [message, setMessage] = useState('Hamur merdaneyle açılıyor...')
-
   // Ana sayfadan hazır bir pizzayla (?hazir=margarita) veya bir boyla (?boy=buyuk) gelinirse seçimler onunla başlar.
+  // Sepetteki bir pizza düzenlenirken (?duzenle=0) o pizzanın seçimleriyle, malzeme adımından açılır.
   const [params] = useSearchParams()
   const [preset] = useState(() => findPreset(params.get('hazir')))
-  const [size, setSize] = useState<PizzaSize>(() => preset?.size ?? SIZES.find((item) => item.id === params.get('boy'))?.id ?? 'orta')
-  const [crust, setCrust] = useState<CrustType>(preset?.crust ?? 'klasik')
+  /** Düzenlenen sepet satırı; düzenleme bitince pizza sepetteki yerine geri konur. */
+  const [editIndex, setEditIndex] = useState<number | null>(() => {
+    const index = Number(params.get('duzenle'))
+    return params.has('duzenle') && getBasket()[index] ? index : null
+  })
+  const [editing] = useState(() => (editIndex !== null ? getBasket()[editIndex] : undefined))
+  const [stepIndex, setStepIndex] = useState(editing ? 2 : 0)
+  const [message, setMessage] = useState('Hamur merdaneyle açılıyor...')
+  const [size, setSize] = useState<PizzaSize>(() => editing?.pizza.size ?? preset?.size ?? SIZES.find((item) => item.id === params.get('boy'))?.id ?? 'orta')
+  const [crust, setCrust] = useState<CrustType>(editing?.pizza.crust ?? preset?.crust ?? 'klasik')
   /** Hamur sayfa açılınca merdaneyle açılır. */
-  const [rolled, setRolled] = useState(false)
-  const [rolling, setRolling] = useState(true)
+  const [rolled, setRolled] = useState(Boolean(editing))
+  const [rolling, setRolling] = useState(!editing)
 
   /** Sos, sos adımında seçilene kadar boştur. */
-  const [sauce, setSauce] = useState<SauceType | null>(preset?.sauce ?? null)
+  const [sauce, setSauce] = useState<SauceType | null>(editing?.pizza.sauce ?? preset?.sauce ?? null)
   const [pouringSauce, setPouringSauce] = useState(false)
 
-  const [toppings, setToppings] = useState<PlacedTopping[]>(() => (preset ? presetToppings(preset) : []))
+  const [toppings, setToppings] = useState<PlacedTopping[]>(() => editing?.pizza.toppings ?? (preset ? presetToppings(preset) : []))
   const [spreadFrom, setSpreadFrom] = useState<{ toppingId: string; x: number; y: number } | null>(null)
   /** Malzemeler bitince kürek pizzanın altına girer (`in`) ve pizzayla birlikte aşağı kayar (`out`). */
   const [peel, setPeel] = useState<'none' | 'in' | 'out'>('none')
 
-  const [spices, setSpices] = useState<string[]>([])
+  const [spices, setSpices] = useState<string[]>(editing?.pizza.spices ?? [])
   // Pişirme ayarı sabittir: pizza her zaman taş fırında ideal sürede pişer.
   const bake = DEFAULT_BAKE
   const [ovenPhase, setOvenPhase] = useState<OvenPhase>('setup')
   const [bakeProgress, setBakeProgress] = useState(0)
-  const [quantity, setQuantity] = useState(1)
+  const [quantity, setQuantity] = useState(editing?.quantity ?? 1)
   const [boxPhase, setBoxPhase] = useState<BoxPhase>('boxing')
-  /** Aynı siparişe eklenecek, daha önce tasarlanan farklı pizzalar. */
-  const [basket, setBasket] = useState<BasketItem[]>(loadBasket)
-  useEffect(() => {
-    sessionStorage.setItem(BASKET_KEY, JSON.stringify(basket))
-  }, [basket])
-  const basketTotal = basket.reduce((sum, item) => sum + lineTotal(pizzaPrice(item.pizza), item.quantity), 0)
+  /** Aynı siparişe eklenecek, daha önce tasarlanan farklı pizzalar (ana sayfadan doğrudan eklenenler dahil). */
+  const [basket, setBasket] = useBasket()
+  /** Düzenlenen pizza oluşturucudadır; sepet listesinde ve toplamda ayrıca sayılmaz. */
+  const others = editIndex === null ? basket : basket.filter((_, index) => index !== editIndex)
+  const basketTotal = others.reduce((sum, item) => sum + lineTotal(pizzaPrice(item.pizza), item.quantity), 0)
   const [orderId, setOrderId] = useState<string | null>(null)
-  /** Bu siparişte kaydedilen bütün pizzaların sipariş numaraları (sepetle birlikte). */
-  const [placedIds, setPlacedIds] = useState<string[]>([])
   /** Kutunun kapağına yapışan küçük not: alıcının adı ve adresi. */
   const [label, setLabel] = useState<{ name: string; address: string } | null>(null)
   /** Not kağıdının kutuya uçarken aldığı konum. */
@@ -244,15 +233,16 @@ export default function PizzaBuilderPage() {
     }, ROLL_MS)
   }
 
-  // İlk açılışta hamur kendiliğinden açılır.
+  // İlk açılışta hamur kendiliğinden açılır (düzenlenen pizzanın hamuru zaten açıktır).
   useEffect(() => {
+    if (editing) return
     const id = window.setTimeout(() => {
       setRolling(false)
       setRolled(true)
       setMessage('')
     }, ROLL_MS)
     return () => window.clearTimeout(id)
-  }, [])
+  }, [editing])
 
   // ---- Sos: seçilen sos tencereden hamura dökülür ----
 
@@ -376,18 +366,56 @@ export default function PizzaBuilderPage() {
   }
 
   /** Bu pizza sepette bekler; oluşturucu baştan açılır ve farklı bir pizza tasarlanır. Adres en sonda bir kez yazılır. */
+  const currentItem = (): BasketItem => ({ pizza: { size, crust, sauce: sauceType, toppings, spices, bake }, quantity })
+
+  /** Şu anki pizzayı sepete koyar; düzenlenen bir pizzaysa sepetteki yerine geri konur. */
+  const withCurrent = (list: BasketItem[]) => (editIndex === null ? [...list, currentItem()] : list.map((item, index) => (index === editIndex ? currentItem() : item)))
+
   function addAnotherPizza() {
-    setBasket((list) => [...list, { pizza: { size, crust, sauce: sauceType, toppings, spices, bake }, quantity }])
+    setBasket(withCurrent(basket))
     restart()
   }
 
+  /** Düzenleme bitti: pizza sepetteki yerine konur ve sepete gidilir. */
+  function saveEdit() {
+    setBasket(withCurrent(basket))
+    navigate('/sepet')
+  }
+
+  /** Sepetteki bir pizzayı oluşturucuya alır; sıfırdan başlamaz, seçimleriyle malzeme adımında açılır. */
+  function editBasketItem(index: number) {
+    const item = basket[index]
+    if (!item || busy) return
+    const finished = step.id === 'teslimat' && boxPhase === 'ready'
+    if (editIndex !== null || finished) setBasket(withCurrent(basket))
+    else if (toppings.length > 0 && !window.confirm('Şu an hazırladığın pizza silinecek. Sepetteki pizzayı düzenlemek istiyor musun?')) return
+    timers.current.forEach((id) => window.clearTimeout(id))
+    timers.current = []
+    setSize(item.pizza.size)
+    setCrust(item.pizza.crust)
+    setSauce(item.pizza.sauce)
+    setToppings(item.pizza.toppings)
+    setSpices(item.pizza.spices ?? [])
+    setQuantity(item.quantity)
+    setSpreadFrom(null)
+    setRolling(false)
+    setRolled(true)
+    setPouringSauce(false)
+    setPeel('none')
+    setOvenPhase('setup')
+    setBakeProgress(0)
+    setBoxPhase('boxing')
+    setNoteFly(null)
+    setEditIndex(index)
+    goTo(PIZZA_STEPS.findIndex((stepItem) => stepItem.id === 'malzeme'))
+  }
+
   function placeOrder(input: OrderInput) {
-    // Sepetteki her pizza aynı adresle ayrı bir sipariş olarak kaydedilir; kutuya en son tasarlanan pizza girer.
-    const basketIds = basket.map((item) => createOrder(item.pizza, { ...input, quantity: item.quantity }).id)
+    // Sepetteki pizzalar ve kutudaki pizza tek bir sipariş olarak, aynı adrese kaydedilir.
+    const orders = createGroupOrder([...others, { pizza: currentItem().pizza, quantity: input.quantity }], input.customer)
     setBasket([])
-    const order = createOrder({ size, crust, sauce: sauceType, toppings, spices, bake }, input)
-    setOrderId(order.id)
-    setPlacedIds([...basketIds, order.id])
+    setEditIndex(null)
+    setOrderId(orders[0].id)
     setLabel({ name: input.customer.name, address: input.customer.address })
     setMessage('')
     // Not kağıdı küçülerek kutunun kapağına uçar.
@@ -419,7 +447,7 @@ export default function PizzaBuilderPage() {
     setSpices([])
     setBoxPhase('boxing')
     setOrderId(null)
-    setPlacedIds([])
+    setEditIndex(null)
     setLabel(null)
     setNoteFly(null)
     setPeel('none')
@@ -462,7 +490,7 @@ export default function PizzaBuilderPage() {
     const sauceVisible = sauce !== null && sauce !== 'yok'
     // Domates sosu tencereden, diğer soslar kendi renginde dolu bir kepçeden dökülür.
     stage = (
-      <div className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(48rem,calc(100vh-12rem))]">
+      <div className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(48rem,calc(100vh-19rem))]">
         <div className="absolute inset-0" style={sizedStyle}>
           <img
             src={workshopImage('hamur-foto')}
@@ -522,7 +550,7 @@ export default function PizzaBuilderPage() {
       )
   } else if (step.id === 'malzeme' || step.id === 'baharat') {
     stage = (
-      <div className="relative mx-auto w-full max-w-xl lg:max-w-[min(48rem,calc(100vh-12rem))]">
+      <div className="relative mx-auto w-full max-w-xl lg:max-w-[min(48rem,calc(100vh-19rem))]">
         <div style={sizedStyle}>
           <div
             ref={pizzaRef}
@@ -591,6 +619,12 @@ export default function PizzaBuilderPage() {
           onQuantityChange={setQuantity}
           disabled={!noteReady}
           extraTotal={basketTotal}
+          // Not her açıldığında son yazılan ad ve adresle dolar; yeni bir pizza tasarlanınca kaybolmaz.
+          initial={(() => {
+            const draft = getCustomerDraft()
+            return draft ? { quantity, customer: draft } : undefined
+          })()}
+          onCustomerChange={saveCustomerDraft}
         />
       </div>
       </div>
@@ -615,12 +649,8 @@ export default function PizzaBuilderPage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {/* Birden fazla pizza sipariş edildiyse hepsi birlikte listelenir. */}
             {orderId && (
-              <button
-                type="button"
-                className={primaryButton}
-                onClick={() => navigate(placedIds.length > 1 ? `/siparislerim?son=${placedIds.join(',')}` : `/siparis/${orderId}`)}
-              >
-                {placedIds.length > 1 ? `Siparişlerimi gör (${placedIds.length} pizza)` : 'Siparişimi gör'}
+              <button type="button" className={primaryButton} onClick={() => navigate(`/siparis/${orderId}`)}>
+                Siparişimi gör
               </button>
             )}
             <button type="button" className={secondaryButton} onClick={restart}>
@@ -753,8 +783,9 @@ export default function PizzaBuilderPage() {
   ) : step.id === 'teslimat' ? (
     actions
   ) : null
+  // Adımın ana düğmesi (Sosa geç, Malzemelere geç...) de çubuğun üstünde durur; ek düğme (Hepsini kaldır) onun altında, küçük.
   const primaryAction = ovenScene ? null : stepIndex < PIZZA_STEPS.length - 1 ? (
-    <button type="button" className={`${primaryButton} whitespace-nowrap px-6 py-3 text-base`} onClick={next} disabled={!canContinue || busy} title={canContinue ? undefined : continueHint}>
+    <button type="button" className={`${primaryButton} whitespace-nowrap px-10 py-4 text-xl shadow-lg`} onClick={next} disabled={!canContinue || busy} title={canContinue ? undefined : continueHint}>
       {nextLabel}
     </button>
   ) : null
@@ -774,7 +805,6 @@ export default function PizzaBuilderPage() {
   const dark = ovenScene
   const steelCounter = stepIndex < PIZZA_STEPS.findIndex((item) => item.id === 'firin')
   const textTone = dark ? 'text-cream [text-shadow:0_2px_6px_rgba(0,0,0,0.75)]' : 'text-ink'
-  const softTone = dark ? 'text-cream/85' : 'text-ink/70'
   const bottomBar = (
     <div className={`flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8 ${textTone}`}>
       <div className="lg:w-44 lg:shrink-0">
@@ -782,14 +812,6 @@ export default function PizzaBuilderPage() {
         <h2 id="step-title" className="sr-only">
           {step.title}
         </h2>
-        <p className="flex gap-4 text-sm">
-          <Link to="/" className={`font-medium hover:underline ${softTone}`}>
-            ← Ana sayfa
-          </Link>
-          <button type="button" onClick={restart} className={`font-semibold underline-offset-4 hover:underline ${softTone}`}>
-            Baştan başla
-          </button>
-        </p>
       </div>
       {/* Adımlar kesik çizgilerle birbirine bağlıdır; geçilen adımlara tıklayarak geri dönülür. */}
       <ol aria-label="Adımlar" className="flex flex-1 items-start">
@@ -847,15 +869,12 @@ export default function PizzaBuilderPage() {
           )
         })}
       </ol>
-      <div className="flex items-center justify-end gap-2 [text-shadow:none]">
-        {/* Adıma özel ek düğme (ör. malzemelerin hepsini kaldır) da alt çubukta durur; büyük pizzanın altına binmez. */}
-        {actions && step.id !== 'teslimat' && <div className="text-ink">{actions}</div>}
+      <div className="flex items-center justify-end gap-2 lg:w-44 lg:shrink-0 [text-shadow:none]">
         {stepIndex > 0 && ovenPhase === 'setup' && step.id !== 'teslimat' && (
           <button type="button" className={`${secondaryButton} text-ink`} onClick={() => jumpTo(stepIndex - 1)} disabled={busy}>
             ← Geri
           </button>
         )}
-        {primaryAction}
       </div>
     </div>
   )
@@ -863,11 +882,11 @@ export default function PizzaBuilderPage() {
   const receipt = (
     <div className="space-y-3">
     {/* Sepette bekleyen pizzalar her adımda fişin üstünde listelenir; birine dokununca içindekiler açılır. */}
-    {basket.length > 0 && !(step.id === 'teslimat' && boxPhase === 'done') && (
+    {others.length > 0 && !(step.id === 'teslimat' && boxPhase === 'done') && (
       <div className="-rotate-1 bg-[#fdf7dc] px-4 py-3 shadow-[0_2px_3px_rgba(0,0,0,0.18),0_10px_18px_rgba(0,0,0,0.22)]">
         <p className="font-script text-3xl font-bold text-tomato">Sepetindeki pizzalar</p>
         <ul className="mt-1 divide-y divide-dashed divide-ink/25 max-h-[38vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {basket.map((item, index) => (
+          {basket.map((item, index) => index === editIndex ? null : (
             <li key={index} className="py-1">
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-center gap-2 py-0.5 [&::-webkit-details-marker]:hidden">
@@ -880,7 +899,11 @@ export default function PizzaBuilderPage() {
                     <span className="block text-xs font-medium text-ink/55 group-open:hidden">Ayrıntılar için dokun</span>
                   </span>
                   <span className="text-sm font-bold whitespace-nowrap">{formatPrice(lineTotal(pizzaPrice(item.pizza), item.quantity))}</span>
-                  <span aria-hidden="true" className="text-ink/50 transition group-open:rotate-180">▾</span>
+                  <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink/10 text-ink transition group-open:rotate-180">
+                    <svg viewBox="0 0 16 16" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3.5 6l4.5 4.5L12.5 6" />
+                    </svg>
+                  </span>
                 </summary>
                 <dl className="mt-1 space-y-0.5 pb-1 pl-14 text-[13px] leading-snug">
                   <div>
@@ -896,13 +919,23 @@ export default function PizzaBuilderPage() {
                     <dd className="inline">{(item.pizza.spices ?? []).map((id) => findSpice(id)?.name).filter(Boolean).join(', ') || 'yok'}</dd>
                   </div>
                 </dl>
-                <button
-                  type="button"
-                  onClick={() => setBasket((list) => list.filter((_, i) => i !== index))}
-                  className="ml-14 text-xs font-semibold text-tomato underline-offset-2 hover:underline"
-                >
-                  Sepetten çıkar
-                </button>
+                <div className="ml-14 flex gap-2 pb-1">
+                  <button
+                    type="button"
+                    onClick={() => editBasketItem(index)}
+                    disabled={busy}
+                    className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-cream hover:bg-ink/85 disabled:opacity-40"
+                  >
+                    Pizzayı düzenle
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBasket(basket.filter((_, i) => i !== index))}
+                    className="rounded-full border border-tomato px-3 py-1 text-xs font-bold text-tomato hover:bg-tomato hover:text-white"
+                  >
+                    Sepetten çıkar
+                  </button>
+                </div>
               </details>
             </li>
           ))}
@@ -940,7 +973,29 @@ export default function PizzaBuilderPage() {
     >
       <div className="relative mx-auto max-w-[1500px] px-3 pb-4 sm:px-6 lg:px-8 lg:pb-10">
         {dark && <div className="mb-3 lg:absolute lg:inset-x-0 lg:bottom-full lg:mb-1">{messageLine}</div>}
-        {featured && <div className="mb-5 flex justify-center [text-shadow:none]">{featured}</div>}
+        {(featured || primaryAction) && (
+          <div className="mb-5 flex flex-col items-center gap-2 [text-shadow:none]">
+            {featured ?? (
+              <>
+                <div className="flex flex-wrap justify-center gap-3">
+                  {/* Sepetteki bir pizza düzenleniyorsa değişiklikler her adımda kaydedilip sepete dönülebilir. */}
+                  {editIndex !== null && (
+                    <button
+                      type="button"
+                      onClick={saveEdit}
+                      disabled={busy || sauce === null || toppings.length === 0}
+                      className="rounded-full border-2 border-forest bg-saffron px-8 py-4 text-xl font-bold whitespace-nowrap text-forest shadow-lg transition hover:bg-saffron/85 disabled:opacity-50"
+                    >
+                      Kaydet ve sepete dön
+                    </button>
+                  )}
+                  {primaryAction}
+                </div>
+                {actions && <div className="text-ink [&_button]:px-4 [&_button]:py-1.5 [&_button]:text-sm">{actions}</div>}
+              </>
+            )}
+          </div>
+        )}
         {bottomBar}
       </div>
     </div>
@@ -1012,7 +1067,7 @@ export default function PizzaBuilderPage() {
       {/* Geniş ekranda seçenekler ekranın en solunda, sipariş fişi en sağında; sahne kalan alanın tam ortasındadır. */}
       {/* Yan sütunlar eşit genişlikte olduğu için sahne sayfanın tam ortasına düşer. */}
       <div
-        className={`grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:items-start ${step.id === 'teslimat' ? 'lg:grid-cols-[27vw_1fr_21.5vw]' : 'lg:grid-cols-[21.5vw_1fr_21.5vw]'}`}
+        className={`grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:items-start ${step.id === 'teslimat' ? 'lg:grid-cols-[27vw_1fr_27vw]' : 'lg:grid-cols-[21.5vw_1fr_21.5vw]'}`}
       >
         <div
           className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-md lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' || step.id === 'baharat' ? 'lg:w-[19vw]' : step.id === 'teslimat' ? 'lg:w-full' : 'lg:w-[17vw]'}`}

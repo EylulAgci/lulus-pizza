@@ -4,31 +4,57 @@ import type { Order } from '../interfaces/order'
 import { formatDate, orderStatus, STATUS_LABELS } from '../services/orderStorage'
 import PizzaPreview from './workshop/PizzaPreview'
 
-/** Siparişlerim listesindeki kart. */
-export default function OrderCard({ order }: { order: Order }) {
-  const status = STATUS_LABELS[orderStatus(order)]
-  const toppings = countToppings(order.pizza.toppings)
+/** Siparişlerim listesindeki satır. Birlikte verilen pizzalar tek bir siparişte, tek satırda durur. */
+export default function OrderCard({ orders }: { orders: Order[] }) {
+  const [first] = orders
+  const status = STATUS_LABELS[orderStatus(first)]
+  const pizzaCount = orders.reduce((sum, order) => sum + order.quantity, 0)
+  const total = orders.reduce((sum, order) => sum + order.total, 0)
+  const single = orders.length === 1
   return (
     <Link
-      to={`/siparis/${order.id}`}
+      to={`/siparis/${first.id}`}
       className="group flex gap-4 rounded-3xl border border-line bg-paper p-4 transition hover:-translate-y-0.5 hover:border-ink hover:shadow-md"
     >
-      <PizzaPreview build={{ toppings: order.pizza.toppings, spices: order.pizza.spices }} sauce={order.pizza.sauce} baked className="w-24 shrink-0 sm:w-28" />
+      {/* Birden fazla pizza varsa küçük görselleri üst üste biner. */}
+      <div className="flex shrink-0 items-center">
+        {orders.slice(0, 3).map((order, index) => (
+          <PizzaPreview
+            key={order.id}
+            build={{ toppings: order.pizza.toppings, spices: order.pizza.spices }}
+            sauce={order.pizza.sauce}
+            baked
+            className={`${single ? 'w-24 sm:w-28' : 'w-16 sm:w-20'} ${index > 0 ? '-ml-8' : ''}`}
+          />
+        ))}
+      </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status.badge}`}>{status.label}</span>
-          <span className="text-sm text-muted">{formatDate(order.createdAt)}</span>
+          <span className="text-sm text-muted">{formatDate(first.createdAt)}</span>
         </div>
         <h2 className="mt-2 text-xl font-bold group-hover:text-tomato">
-          {order.quantity > 1 && `${order.quantity} x `}
-          {describePizza(order.pizza)}
+          {single ? (
+            <>
+              {first.quantity > 1 && `${first.quantity} x `}
+              {describePizza(first.pizza)}
+            </>
+          ) : (
+            `${pizzaCount} pizzalık sipariş`
+          )}
         </h2>
-        <p className="truncate text-sm text-muted">{toppings.map((row) => row.name).join(', ') || 'Malzemesiz'}</p>
+        <p className="truncate text-sm text-muted">
+          {single
+            ? countToppings(first.pizza.toppings)
+                .map((row) => row.name)
+                .join(', ') || 'Malzemesiz'
+            : orders.map((order) => `${order.quantity > 1 ? `${order.quantity} x ` : ''}${describePizza(order.pizza)}`).join(' · ')}
+        </p>
         <div className="mt-2 flex items-end justify-between gap-2">
           <p className="min-w-0 truncate text-sm">
-            <span className="font-semibold">{order.customer.name}</span> · {order.customer.address}
+            <span className="font-semibold">{first.customer.name}</span> · {first.customer.address}
           </p>
-          <p className="shrink-0 text-lg font-bold">{formatPrice(order.total)}</p>
+          <p className="shrink-0 text-lg font-bold">{formatPrice(total)}</p>
         </div>
       </div>
     </Link>
