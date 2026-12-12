@@ -1,96 +1,92 @@
 import { Link } from 'react-router'
-import PizzaPreview from '../components/workshop/PizzaPreview'
-import { formatPrice, SIZES, TOPPINGS, workshopImage } from '../data/pizzaWorkshop'
+import BentoGrid from '../components/home/BentoGrid'
+import HeroCarousel from '../components/home/HeroCarousel'
+import HowItWorks from '../components/home/HowItWorks'
+import MenuSection from '../components/home/MenuSection'
+import Plate from '../components/home/Plate'
+import ReviewTickets from '../components/home/ReviewTickets'
+import TablePlanner from '../components/home/TablePlanner'
+import { PRESETS, presetToppings } from '../data/pizzaWorkshop'
 
-/** Ana sayfadaki örnek pizza. */
-const SHOWCASE = [
-  { toppingId: 'mozzarella', count: 10 },
-  { toppingId: 'sucuk', count: 13 },
-  { toppingId: 'mantar', count: 11 },
-  { toppingId: 'biber', count: 16 },
-  { toppingId: 'feslegen', count: 9 },
-]
+const MARQUEE = ['Taş fırında pişer', 'Pizzanı sen tasarla', 'Kırk dakikada kapında', 'Her gün taze hamur', 'Ücretsiz teslimat', 'Dokuz malzeme, sonsuz pizza']
 
-const HOW_IT_WORKS = [
-  { title: 'Hamurunu seç', text: 'Boyu ve hamur tipini sen belirle: ince, klasik ya da kalın kenar.', image: 'acik-hamur' },
-  { title: 'Sosunu seç', text: 'Klasik domates, acılı domates ya da sossuz.', image: 'tencere-sos' },
-  { title: 'Malzemeleri serp', text: 'Malzemeleri tutup pizzanın üstüne bırak; fiyat fişe anında yazılır.', image: 'hazne-sucuk' },
-  { title: 'Fırına ver', text: 'Pişme süresini ve sıcaklığını seç, taş fırında pişsin, kapına gelsin.', image: 'firin-foto' },
+const STATS = [
+  { value: '12 dk', label: 'Taş fırında pişme süresi' },
+  { value: '9', label: 'Malzeme seçeneği' },
+  { value: '40 dk', label: 'İçinde kapında' },
 ]
 
 export default function HomePage() {
   return (
-    <div className="space-y-14">
-      <section className="grid items-center gap-8 overflow-hidden rounded-[2rem] bg-tomato px-6 py-10 text-cream sm:px-10 md:grid-cols-[1.1fr_1fr]">
-        <div className="max-w-xl">
-          <p className="text-sm font-semibold tracking-widest text-cream/80 uppercase">Taş fırın pizza</p>
-          <h1 className="mt-2 text-5xl leading-tight font-bold sm:text-6xl">Pizzanı sen tasarla, biz pişirelim.</h1>
-          <p className="mt-4 text-lg text-cream/90">
-            Hamurunu, sosunu ve malzemelerini adım adım seç; pizzan gözünün önünde hazırlansın. Taş fırında pişip kapına gelsin.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/siparis/olustur" className="rounded-full bg-cream px-6 py-3 font-semibold text-tomato shadow-sm transition hover:bg-white">
-              Pizzanı oluştur
-            </Link>
-            <Link to="/siparislerim" className="rounded-full border border-cream/60 px-6 py-3 font-semibold text-cream transition hover:bg-cream/10">
-              Siparişlerim
-            </Link>
-          </div>
-        </div>
-        <div className="mx-auto w-full max-w-sm animate-[float-in_0.8s_ease-out] drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]">
-          <PizzaPreview build={{ toppings: SHOWCASE }} baked />
-        </div>
-      </section>
+    <div className="overflow-x-clip">
+      <HeroCarousel />
 
-      <section aria-labelledby="how-title" className="space-y-6">
-        <h2 id="how-title" className="text-3xl font-bold">
-          Nasıl çalışır?
-        </h2>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {HOW_IT_WORKS.map((item, index) => (
-            <li key={item.title} className="flex flex-col rounded-3xl border border-line bg-paper p-5">
-              <div className="flex items-center justify-between">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-tomato font-bold text-white">{index + 1}</span>
-                <img src={workshopImage(item.image)} alt="" className="h-16 w-16 rounded-2xl object-cover" />
-              </div>
-              <h3 className="mt-4 text-xl font-bold">{item.title}</h3>
-              <p className="mt-1 text-muted">{item.text}</p>
-            </li>
+      {/* Kayan yazı şeridi */}
+      <div className="overflow-hidden border-y border-flour/10 bg-forest py-4 text-flour" aria-label={MARQUEE.join(', ')}>
+        <div aria-hidden="true" className="flex w-max animate-[marquee_40s_linear_infinite] motion-reduce:animate-none">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0">
+              {MARQUEE.map((text) => (
+                <span key={text} className="font-hero flex items-center gap-8 pr-8 text-xl italic">
+                  {text}
+                  <span className="text-saffron">✱</span>
+                </span>
+              ))}
+            </div>
           ))}
-        </ol>
+        </div>
+      </div>
+
+      {/* Sözümüz */}
+      <section aria-labelledby="promise-title" className="relative overflow-hidden bg-forest px-4 py-16 sm:px-8 lg:px-[6vw]">
+        <Plate toppings={presetToppings(PRESETS[0])} className="absolute -top-12 -right-12 w-32 sm:-top-16 sm:-right-16 sm:w-72" />
+        <div id="promise-title" className="sr-only">
+          Sözümüz
+        </div>
+        <p className="flex items-center gap-2 text-sm font-semibold text-flour/80">
+          <span className="font-hero text-2xl font-black text-saffron">01</span>
+          <span aria-hidden="true" className="h-5 w-px bg-flour/40" />
+          Sözümüz
+        </p>
+        <p className="font-hero mt-6 max-w-4xl text-4xl leading-tight font-light text-flour sm:text-6xl">
+          Uzun bir gün mü? Mutfağa hiç girme. Hamuru biz açarız, fırını biz yakarız
+          <span className="font-script text-[1.1em] font-bold text-saffron"> — sen sadece seç.</span>
+        </p>
+        <dl className="mt-12 grid max-w-4xl gap-6 border-t border-flour/15 pt-8 sm:grid-cols-3">
+          {STATS.map((stat) => (
+            <div key={stat.label}>
+              <dt className="sr-only">{stat.label}</dt>
+              <dd>
+                <span className="font-hero block text-6xl font-black text-saffron">{stat.value}</span>
+                <span className="text-sm text-flour/60">{stat.label}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section aria-labelledby="menu-title" className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
-        <div className="rounded-3xl border border-line bg-paper p-6">
-          <h2 id="menu-title" className="text-3xl font-bold">
-            Fiyatlar
+      <BentoGrid />
+      <MenuSection />
+      <HowItWorks />
+      <TablePlanner />
+      <ReviewTickets />
+
+      {/* Kapanış */}
+      <section aria-labelledby="cta-title" className="relative overflow-hidden bg-chili px-4 py-24 text-center sm:py-32">
+        <span aria-hidden="true" className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-forest" />
+        <span aria-hidden="true" className="absolute -right-20 -bottom-28 h-80 w-80 rounded-full bg-forest" />
+        <Plate toppings={presetToppings(PRESETS[3])} sauce={PRESETS[3].sauce} className="absolute top-10 left-[6%] hidden w-40 md:block lg:w-48" />
+        <Plate toppings={presetToppings(PRESETS[1])} className="absolute right-[8%] bottom-10 hidden w-40 md:block lg:w-52" />
+        <Plate toppings={presetToppings(PRESETS[4])} sauce={PRESETS[4].sauce} className="absolute -top-14 right-[28%] hidden w-36 md:block" />
+        <div className="relative">
+          <p className="font-script text-3xl font-bold text-forest">taş fırından kapına</p>
+          <h2 id="cta-title" className="font-hero mt-2 text-6xl font-black text-flour sm:text-8xl">
+            Acıktın <span className="font-script font-bold text-forest">mı?</span>
           </h2>
-          <p className="mt-1 text-muted">Pizzanın fiyatı boyuna göre başlar; her malzeme ayrıca eklenir.</p>
-          <ul className="mt-4 divide-y divide-line">
-            {SIZES.map((size) => (
-              <li key={size.id} className="flex items-baseline justify-between gap-4 py-3">
-                <span>
-                  <span className="font-semibold">{size.name} boy</span> <span className="text-sm text-muted">{size.detail}</span>
-                </span>
-                <span className="font-bold">{formatPrice(size.price)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-muted">Kalın kenar hamur +25 ₺, acılı sos +10 ₺. Teslimat ücretsiz.</p>
-        </div>
-        <div className="rounded-3xl border border-line bg-paper p-6">
-          <h2 className="text-3xl font-bold">Malzemeler</h2>
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {TOPPINGS.map((topping) => (
-              <li key={topping.id} className="flex items-center gap-3 rounded-2xl bg-cream p-2.5">
-                <img src={workshopImage(topping.image)} alt="" className="h-11 w-11 shrink-0 object-contain" />
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{topping.name}</span>
-                  <span className="text-sm text-muted">{formatPrice(topping.price)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Link to="/siparis/olustur" className="mt-8 inline-block rounded-full bg-forest px-7 py-3.5 font-semibold text-flour shadow-lg transition hover:bg-forest/85">
+            Pizzamı oluştur
+          </Link>
+          <p className="mt-4 text-sm text-flour/85">Teslimat ücretsiz. Siparişini istediğin an düzenle ya da iptal et.</p>
         </div>
       </section>
     </div>

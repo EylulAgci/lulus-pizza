@@ -5,10 +5,13 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function Layout() {
   // Pizza oluşturma bütün ekranı kaplayan bir tezgah sahnesidir; dar sayfa düzeni kullanılmaz.
-  const fullScreen = useMatch('/siparis/olustur')
+  const builder = useMatch('/siparis/olustur')
+  // Ana sayfa kenardan kenara renkli bölümlerden oluşur; üst menü saydamdır ve ilk bölümün üstünde durur.
+  const home = useMatch('/')
+  const fullScreen = builder || home
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur">
+      <header className={home ? 'absolute inset-x-0 top-0 z-40' : 'sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur'}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="Lulu's ana sayfa" className="flex shrink-0 items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-tomato text-cream">

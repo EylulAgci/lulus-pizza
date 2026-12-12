@@ -1,0 +1,90 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { PRESETS, presetToppings, workshopImage } from '../../data/pizzaWorkshop'
+import Plate from './Plate'
+import SectionTitle from './SectionTitle'
+
+const STEP_MS = 2600
+const icon = (path: ReactNode) => (
+  <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {path}
+  </svg>
+)
+
+const STEPS = [
+  { title: 'Sen seç', text: 'Hamuru, sosu ve malzemeleri adım adım seç. Fiyatı anında gör.', icon: icon(<path d="M4 7c5-3 11-3 16 0L12 21z M9 9.5h.01 M14 11h.01" />) },
+  { title: 'Biz hazırlayalım', text: 'Hamuru açar, malzemeleri serperiz. Taş fırın hep sıcak.', icon: icon(<path d="M6 13h12M7 13c0-3 2-6 5-6s5 3 5 6v5H7z M10 4l1 2M14 4l-1 2" />) },
+  { title: 'Sen afiyetle ye', text: 'Kırk dakikada kapında. Tek yapman gereken dilimlemek.', icon: icon(<path d="M5 15h14M6 15a6 6 0 0 1 12 0M12 7V5M3 18h18" />) },
+]
+
+/** Bir tabak çizgi üzerinde adımdan adıma kayar; tabakta önce hiçbir şey yoktur, sonra hamur, sonunda pişmiş pizza. */
+export default function HowItWorks() {
+  const [step, setStep] = useState(0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setStep((current) => (current + 1) % STEPS.length), STEP_MS)
+    return () => window.clearInterval(id)
+  }, [step])
+
+  const pizza = PRESETS[2]
+  return (
+    <section aria-labelledby="how-title" className="bg-wheat px-4 py-16 sm:px-8 lg:px-[6vw]">
+      <div id="how-title">
+        <SectionTitle number="02" label="Nasıl çalışır" accent="Sıfır stres." center>
+          Üç adım.
+        </SectionTitle>
+      </div>
+
+      <div className="relative mx-auto mt-10 h-48 max-w-5xl sm:h-64">
+        <div
+          className="absolute bottom-0 aspect-square w-[34%] transition-[left] duration-700 ease-[cubic-bezier(.6,.05,.25,1)] sm:w-[24%]"
+          style={{ left: `${[16.67, 50, 83.33][step]}%`, transform: 'translateX(-50%)' }}
+        >
+          {step === 2 ? (
+            <Plate toppings={presetToppings(pizza)} className="h-full w-full animate-[float-in_0.5s_ease-out]" />
+          ) : (
+            // Boş tabak; ikinci adımda üstünde açılmış hamur ve malzemeler durur.
+            <div
+              className="relative h-full w-full rounded-full shadow-[0_18px_40px_rgba(28,51,23,0.35)]"
+              style={{ background: 'radial-gradient(circle at 50% 50%, #f2efe8 0 60%, #e4dfd5 66%, #f5f2ec 70%, #d9d3c8 100%)' }}
+            >
+              {step === 1 && (
+                <>
+                  <img src={workshopImage('acik-hamur')} alt="" className="absolute inset-[9%] h-[82%] w-[82%] animate-[float-in_0.5s_ease-out] object-contain" />
+                  {['mozzarella', 'biber', 'domates-dilim', 'misir'].map((name, index) => (
+                    <img
+                      key={name}
+                      src={workshopImage(name)}
+                      alt=""
+                      className="absolute h-[26%] w-[26%] animate-[float-in_0.6s_ease-out] object-contain drop-shadow"
+                      style={{ left: `${[18, 54, 22, 52][index]}%`, top: `${[20, 18, 52, 54][index]}%`, animationDelay: `${index * 90}ms` }}
+                    />
+                  ))}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="mx-auto mt-6 h-0.5 max-w-5xl bg-forest/80" />
+
+      <ol className="mx-auto mt-6 grid max-w-5xl grid-cols-3 gap-3 text-center">
+        {STEPS.map((item, index) => (
+          <li key={item.title}>
+            <button
+              type="button"
+              onClick={() => setStep(index)}
+              aria-current={step === index ? 'step' : undefined}
+              className={`flex w-full flex-col items-center gap-1 rounded-2xl p-2 text-forest transition ${step === index ? 'opacity-100' : 'opacity-45 hover:opacity-75'}`}
+            >
+              {item.icon}
+              <span className="text-xs font-semibold">0{index + 1}</span>
+              <span className="font-hero text-xl font-black sm:text-3xl">{item.title}</span>
+              <span className="hidden max-w-[16rem] text-sm sm:block">{item.text}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

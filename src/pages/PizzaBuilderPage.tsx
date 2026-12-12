@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import OrderForm from '../components/OrderForm'
 import ChoicePanel from '../components/workshop/ChoicePanel'
 import IngredientTray from '../components/workshop/IngredientTray'
@@ -13,10 +13,12 @@ import {
   CRUSTS,
   DEFAULT_BAKE,
   doneness,
+  findPreset,
   findSize,
   findTopping,
   PIZZA_STEPS,
   pizzaPrice,
+  presetToppings,
   SAUCES,
   SIZES,
   TOPPINGS,
@@ -146,17 +148,20 @@ export default function PizzaBuilderPage() {
   const [stepIndex, setStepIndex] = useState(0)
   const [message, setMessage] = useState('Hamur merdaneyle açılıyor...')
 
-  const [size, setSize] = useState<PizzaSize>('orta')
-  const [crust, setCrust] = useState<CrustType>('klasik')
+  // Ana sayfadan hazır bir pizzayla (?hazir=margarita) veya bir boyla (?boy=buyuk) gelinirse seçimler onunla başlar.
+  const [params] = useSearchParams()
+  const [preset] = useState(() => findPreset(params.get('hazir')))
+  const [size, setSize] = useState<PizzaSize>(() => preset?.size ?? SIZES.find((item) => item.id === params.get('boy'))?.id ?? 'orta')
+  const [crust, setCrust] = useState<CrustType>(preset?.crust ?? 'klasik')
   /** Hamur sayfa açılınca merdaneyle açılır. */
   const [rolled, setRolled] = useState(false)
   const [rolling, setRolling] = useState(true)
 
   /** Sos, sos adımında seçilene kadar boştur. */
-  const [sauce, setSauce] = useState<SauceType | null>(null)
+  const [sauce, setSauce] = useState<SauceType | null>(preset?.sauce ?? null)
   const [pouringSauce, setPouringSauce] = useState(false)
 
-  const [toppings, setToppings] = useState<PlacedTopping[]>([])
+  const [toppings, setToppings] = useState<PlacedTopping[]>(() => (preset ? presetToppings(preset) : []))
   const [spreadFrom, setSpreadFrom] = useState<{ toppingId: string; x: number; y: number } | null>(null)
   /** Malzemeler bitince kürek pizzanın altına girer (`in`) ve pizzayla birlikte aşağı kayar (`out`). */
   const [peel, setPeel] = useState<'none' | 'in' | 'out'>('none')

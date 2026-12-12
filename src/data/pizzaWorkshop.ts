@@ -52,6 +52,40 @@ export const TOPPINGS: ToppingDefinition[] = [
 
 export const findTopping = (id: string) => TOPPINGS.find((item) => item.id === id)
 
+/** Menüdeki hazır pizzalar: ana sayfada gösterilir, "Bununla başla" denince oluşturucu bu seçimlerle açılır. */
+export interface PizzaPreset {
+  id: string
+  name: string
+  tag: 'Vejetaryen' | 'Etli' | 'Acılı'
+  description: string
+  size: PizzaSize
+  crust: CrustType
+  sauce: SauceType
+  toppings: string[]
+  /** Ana sayfada pizzanın arkasındaki renk. */
+  color: string
+  /** Bu renk üstünde yazılar açık renkli mi? */
+  light?: boolean
+}
+
+export const PRESETS: PizzaPreset[] = [
+  { id: 'margarita', name: 'Margarita', tag: 'Vejetaryen', description: 'Domates sosu, mozzarella ve taze fesleğen.', size: 'orta', crust: 'ince', sauce: 'domates', toppings: ['mozzarella', 'domates-dilim', 'feslegen'], color: '#c7e3a6' },
+  { id: 'sucuklu', name: 'Sucuklu', tag: 'Etli', description: 'Bol kaşar ve ince dilim sucuk.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['kasar', 'sucuk'], color: '#cdb487' },
+  { id: 'bahce', name: 'Bahçe', tag: 'Vejetaryen', description: 'Biber, domates, zeytin ve mısır.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['mozzarella', 'biber', 'domates-dilim', 'zeytin', 'misir'], color: '#72b065' },
+  { id: 'mantarli', name: 'Mantarlı', tag: 'Vejetaryen', description: 'Mozzarella, mantar ve fesleğen.', size: 'orta', crust: 'ince', sauce: 'yok', toppings: ['mozzarella', 'mantar', 'feslegen'], color: '#f1b797' },
+  { id: 'atesli', name: 'Ateşli', tag: 'Acılı', description: 'Acılı sos, sucuk ve yeşil biber.', size: 'orta', crust: 'kalin', sauce: 'acili', toppings: ['kasar', 'sucuk', 'biber'], color: '#d9482b', light: true },
+  { id: 'karisik', name: 'Karışık', tag: 'Etli', description: 'Hepsinden biraz: sucuk, mantar, biber, zeytin, mısır.', size: 'buyuk', crust: 'klasik', sauce: 'domates', toppings: ['mozzarella', 'sucuk', 'mantar', 'biber', 'zeytin', 'misir'], color: '#eb9b3f' },
+]
+
+export const findPreset = (id: string | null) => PRESETS.find((item) => item.id === id)
+
+/** Hazır pizzanın malzemeleri, pizzaya serpilmiş halleriyle. */
+export const presetToppings = (preset: PizzaPreset): PlacedTopping[] =>
+  preset.toppings.flatMap((id) => {
+    const topping = findTopping(id)
+    return topping ? [{ toppingId: id, count: topping.count }] : []
+  })
+
 export const findSize = (id: PizzaSize) => SIZES.find((item) => item.id === id) ?? SIZES[1]
 export const findCrust = (id: CrustType) => CRUSTS.find((item) => item.id === id) ?? CRUSTS[1]
 export const findSauce = (id: SauceType) => SAUCES.find((item) => item.id === id) ?? SAUCES[0]

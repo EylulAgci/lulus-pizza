@@ -12,6 +12,18 @@
   --color-tomato: #c2412d;
   --color-tomato-dark: #a1311f;
   --color-basil: #3f6b3a;
+
+  /* Ana sayfa: yumuşak hatlı kalın serif başlıklar, el yazısı vurgular ve sıcak, toprak tonlu renkler. */
+  --font-hero: "Fraunces", "Georgia", serif;
+  --font-script: "Caveat", "Segoe Script", cursive;
+  --color-forest: #1c3317;
+  --color-leaf: #72b065;
+  --color-sprout: #c7e3a6;
+  --color-wheat: #cdb487;
+  --color-peach: #f1b797;
+  --color-chili: #d9482b;
+  --color-saffron: #eb9b3f;
+  --color-flour: #f4ecdc;
 }
 
 @layer base {
@@ -133,4 +145,12 @@
 @keyframes pizza-out {
   0%, 45% { transform: var(--mouth); }
   100% { transform: var(--fore); }
+}
+
+/* Ana sayfa */
+.font-hero {
+  font-variation-settings: "SOFT" 100;
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
 }
