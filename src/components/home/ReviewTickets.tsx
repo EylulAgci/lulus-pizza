@@ -20,7 +20,16 @@ export default function ReviewTickets() {
         <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)]" />
         <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {REVIEWS.map((review, index) => (
-            <li key={review.order} className="relative pt-1" style={{ transform: `rotate(${[-2, 1.5, -1, 2][index]}deg)`, transformOrigin: 'top center' }}>
+            <li
+              key={review.order}
+              // Fiş mandaldan asılıdır: üzerine gelince tepesinden dönerek hafifçe yana sallanır (sırayla sağa, sola).
+              className="relative pt-1 transition-[rotate] duration-700 ease-[cubic-bezier(.34,1.8,.5,1)] [rotate:var(--egim)] hover:[rotate:var(--sallanma)]"
+              style={{
+                transformOrigin: '50% 12px',
+                ['--egim' as string]: `${[-2, 1.5, -1, 2][index]}deg`,
+                ['--sallanma' as string]: `${[-2, 1.5, -1, 2][index] + (index % 2 ? -6 : 6)}deg`,
+              }}
+            >
               {/* Telefonda fişler alt alta dizildiği için her fişin kendi rayı vardır. */}
               {index > 0 && <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)] sm:hidden" />}
               <img src="/images/ana-sayfa/mandal.webp" alt="" className="absolute -top-5 left-1/2 z-10 h-24 -translate-x-1/2 drop-shadow-[0_4px_4px_rgba(0,0,0,0.35)] select-none" />

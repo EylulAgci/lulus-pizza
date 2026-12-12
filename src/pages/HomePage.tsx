@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
+import CountUp from '../components/home/CountUp'
 import HeroCarousel from '../components/home/HeroCarousel'
 import HowItWorks from '../components/home/HowItWorks'
 import MenuSection from '../components/home/MenuSection'
@@ -11,9 +12,9 @@ import { PRESETS, presetToppings } from '../data/pizzaWorkshop'
 const MARQUEE = ['Taş fırında pişer', 'Pizzanı sen tasarla', 'Kırk dakikada kapında', 'Her gün taze hamur', 'Ücretsiz teslimat', 'Dokuz malzeme, sonsuz pizza']
 
 const STATS = [
-  { value: '12 dk', label: 'Taş fırında pişme süresi' },
-  { value: '9', label: 'Malzeme seçeneği' },
-  { value: '40 dk', label: 'İçinde kapında' },
+  { value: 2, suffix: ' gün', label: 'Hamur mayalama' },
+  { value: 9, suffix: '', label: 'Malzeme seçeneği' },
+  { value: 40, suffix: ' dk', label: 'İçinde kapında' },
 ]
 
 export default function HomePage() {
@@ -70,7 +71,9 @@ export default function HomePage() {
             <div key={stat.label}>
               <dt className="sr-only">{stat.label}</dt>
               <dd>
-                <span className="font-hero block text-6xl font-black text-saffron">{stat.value}</span>
+                <span className="font-hero block text-6xl font-black text-saffron">
+                  <CountUp to={stat.value} suffix={stat.suffix} />
+                </span>
                 <span className="text-lg text-flour/70">{stat.label}</span>
               </dd>
             </div>
