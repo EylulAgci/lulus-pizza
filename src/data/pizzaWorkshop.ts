@@ -24,8 +24,8 @@ export interface MenuOption<T extends string> {
 
 /** Pizzanın boyu; taban fiyatı boya göre belirlenir. `scale` hamurun sahnedeki büyüklüğüdür. */
 export const SIZES: (MenuOption<PizzaSize> & { scale: number })[] = [
-  { id: 'kucuk', name: 'Küçük', detail: '25 cm, 1 kişilik', price: 480, scale: 0.72 },
-  { id: 'orta', name: 'Orta', detail: '30 cm, 2 kişilik', price: 560, scale: 0.86 },
+  { id: 'kucuk', name: 'Küçük', detail: '25 cm, 1 kişilik', price: 480, scale: 0.8 },
+  { id: 'orta', name: 'Orta', detail: '30 cm, 2 kişilik', price: 560, scale: 0.9 },
   { id: 'buyuk', name: 'Büyük', detail: '35 cm, 3-4 kişilik', price: 680, scale: 1 },
 ]
 

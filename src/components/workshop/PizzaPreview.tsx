@@ -14,6 +14,8 @@ interface Props {
   doneness?: Doneness
   /** Yeni serpilen malzemenin hangi noktadan yayılacağı (pizzaya göre 0-1). */
   spreadFrom?: { toppingId: string; x: number; y: number } | null
+  /** Baharatlar eklenirken belirerek gelir; yalnızca baharat adımında açıktır, başka sahnelerde baharat hazır durur. */
+  animateSpices?: boolean
   className?: string
 }
 
@@ -28,7 +30,7 @@ const DONENESS_FILTER: Record<Doneness, string> = {
  * Her malzeme, bütün pizzaya serpilmiş tek bir katman görselidir.
  */
 
-export default function PizzaPreview({ build, sauce = 'domates', baked = false, doneness = 'ok', spreadFrom = null, className = '' }: Props) {
+export default function PizzaPreview({ build, sauce = 'domates', baked = false, doneness = 'ok', spreadFrom = null, animateSpices = false, className = '' }: Props) {
   // Katmanlar eklenme sırasıyla çizilir: en son serpilen malzeme en üstte görünür.
   const layers = normalizeToppings(build.toppings)
     .map((item) => findTopping(item.toppingId))
@@ -87,7 +89,7 @@ export default function PizzaPreview({ build, sauce = 'domates', baked = false, 
           src={workshopImage(spice.layer)}
           alt=""
           draggable={false}
-          className="absolute inset-0 h-full w-full animate-[float-in_0.6s_ease-out] select-none object-contain"
+          className={`absolute inset-0 h-full w-full select-none object-contain ${animateSpices ? 'animate-[float-in_0.6s_ease-out]' : ''}`}
           style={{ filter: baked ? 'brightness(0.85)' : undefined }}
         />
       ))}

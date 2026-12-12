@@ -16,6 +16,8 @@ interface Props {
   look?: 'card' | 'note'
   /** Gönderildikten sonra alanlar kilitlenir. */
   disabled?: boolean
+  /** Sepetteki diğer pizzaların tutarı; düğmedeki toplama eklenir. */
+  extraTotal?: number
 }
 
 type Field = 'name' | 'phone' | 'address'
@@ -27,8 +29,8 @@ const inputClass =
 const labelClass = 'mb-1 block text-sm font-semibold'
 // Not kağıdında alanlar kutu değil, kağıdın çizgisi üstüne el yazısıyla yazılmış gibidir.
 const noteInputClass =
-  'w-full border-0 border-b-2 border-dashed border-ink/30 bg-transparent px-1 py-0.5 font-script text-2xl leading-tight text-ink outline-none transition placeholder:text-ink/35 focus:border-tomato aria-[invalid=true]:border-tomato'
-const noteLabelClass = 'block text-xs font-bold tracking-wider text-ink/60 uppercase'
+  'w-full border-0 border-b-2 border-dashed border-ink/30 bg-transparent px-1 py-0.5 font-script text-[1.9rem] leading-tight font-bold text-ink outline-none transition placeholder:font-semibold placeholder:text-ink/35 focus:border-tomato aria-[invalid=true]:border-tomato'
+const noteLabelClass = 'block text-sm font-extrabold tracking-wider text-ink/70 uppercase'
 const NOTE_LINES =
   'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(70,110,180,0.18) 31px, rgba(70,110,180,0.18) 32px)'
 const stepButton = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-lg font-bold transition hover:border-ink disabled:opacity-40'
@@ -37,7 +39,7 @@ const stepButton = 'grid h-10 w-10 place-items-center rounded-full border border
 const phoneDigits = (value: string) => value.replace(/\D/g, '')
 
 /** Sipariş verirken ve düzenlerken kullanılan teslimat formu. */
-export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, onCancel, cancelLabel = 'Vazgeç', onQuantityChange, look = 'card', disabled = false }: Props) {
+export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, onCancel, cancelLabel = 'Vazgeç', onQuantityChange, look = 'card', disabled = false, extraTotal = 0 }: Props) {
   const paper = look === 'note'
   const inputCls = paper ? noteInputClass : inputClass
   const labelCls = paper ? noteLabelClass : labelClass
@@ -91,7 +93,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
       onSubmit={handleSubmit}
       className={
         paper
-          ? 'relative -rotate-1 space-y-3 bg-[#fdf7dc] px-5 pt-9 pb-5 shadow-[0_2px_3px_rgba(0,0,0,0.18),0_14px_24px_rgba(0,0,0,0.28)]'
+          ? 'relative -rotate-1 space-y-4 bg-[#fdf7dc] px-7 pt-10 pb-6 shadow-[0_2px_3px_rgba(0,0,0,0.18),0_14px_24px_rgba(0,0,0,0.28)]'
           : 'space-y-4 rounded-3xl border border-line bg-paper p-5 shadow-lg'
       }
       style={paper ? { backgroundImage: NOTE_LINES } : undefined}
@@ -100,12 +102,12 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
         <>
           {/* Kağıdı tezgaha tutturan bant ve el yazısıyla başlık */}
           <span aria-hidden="true" className="absolute -top-3 left-1/2 h-7 w-28 -translate-x-1/2 rotate-2 bg-[#e2c792]/85 shadow-sm" />
-          <p className="-mt-3 text-center font-script text-3xl font-bold text-tomato">Adres notu</p>
+          <p className="-mt-3 text-center font-script text-5xl font-bold text-tomato">Adres notu</p>
         </>
       )}
       <fieldset disabled={disabled} className="contents">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold" id="order-quantity-label">
+        <span className={paper ? noteLabelClass : 'text-sm font-semibold'} id="order-quantity-label">
           Kaç adet?
         </span>
         <div className="flex items-center gap-3" role="group" aria-labelledby="order-quantity-label">
@@ -120,11 +122,13 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           </button>
         </div>
       </div>
+      {!paper && (
       <p className={`-mt-2 text-sm ${discountRate(quantity) > 0 ? 'font-semibold text-basil' : 'text-ink/60'}`}>
         {discountRate(quantity) > 0
           ? `%${BULK_DISCOUNT.rate * 100} toplu sipariş indirimi uygulandı.`
           : `${BULK_DISCOUNT.minQuantity} ve üzeri pizzada %${BULK_DISCOUNT.rate * 100} indirim.`}
       </p>
+      )}
 
       <div className={paper ? 'space-y-3' : 'grid gap-4 sm:grid-cols-2'}>
         <div>
@@ -188,8 +192,11 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
             {cancelLabel}
           </button>
         )}
-        <button type="submit" className="rounded-full bg-tomato px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-tomato-dark">
-          {submitLabel} · {formatPrice(lineTotal(unitPrice, quantity))}
+        <button
+          type="submit"
+          className={`rounded-full bg-tomato font-semibold text-white shadow-sm transition hover:bg-tomato-dark ${paper ? 'w-full px-6 py-3.5 text-lg' : 'px-6 py-3'}`}
+        >
+          {submitLabel} · {formatPrice(lineTotal(unitPrice, quantity) + extraTotal)}
         </button>
       </div>
       </fieldset>
