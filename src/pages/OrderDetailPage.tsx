@@ -127,17 +127,8 @@ export default function OrderDetailPage() {
           </section>
         </div>
         <div className="space-y-6 lg:pt-4">
-          {orders.map((order) => (
-            <OrderReceipt
-              key={order.id}
-              size={order.pizza.size}
-              crust={order.pizza.crust}
-              sauce={order.pizza.sauce}
-              toppings={order.pizza.toppings}
-              spices={order.pizza.spices}
-              quantity={order.quantity}
-            />
-          ))}
+          {/* Siparişteki bütün pizzalar tek bir fişte; tutarlar sipariş anındaki fiyatlardır. */}
+          <OrderReceipt items={orders.map((order) => ({ pizza: order.pizza, quantity: order.quantity, total: order.total }))} />
         </div>
       </div>
 

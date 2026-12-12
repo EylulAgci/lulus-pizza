@@ -12,18 +12,16 @@ function StatusIcon({ status, active }: { status: OrderStatus; active: boolean }
     </svg>
   )
   if (status === 'hazirlaniyor') {
-    // Tezgahta açılan hamur, üstünde ileri geri giden merdane.
+    // Tam üstten bakış: yuvarlak açılmış hamur, üstünde yukarı aşağı gidip gelen merdane (oluşturucudaki hamur adımı gibi).
     return svg(
       <>
-        <path d="M8 56h80" />
-        <path d="M20 54c4-7 52-7 56 0" />
-        <path d="M30 50c6-2 30-2 36 0" strokeDasharray="2 5" />
-        <g className={active ? 'animate-[pin-roll_1.4s_ease-in-out_infinite]' : ''}>
-          <rect x="30" y="32" width="36" height="11" rx="5.5" />
-          <path d="M30 37.5h-9M66 37.5h9" strokeWidth="3.4" />
-          <path d="M40 34.5v6M48 34.5v6M56 34.5v6" strokeWidth="1.4" />
+        <circle cx="48" cy="32" r="26" />
+        <circle cx="48" cy="32" r="20" strokeDasharray="2 5" strokeWidth="1.6" />
+        <g className={active ? 'animate-[pin-roll-y_1.4s_ease-in-out_infinite]' : ''}>
+          <rect x="22" y="27" width="52" height="10" rx="5" fill="var(--color-paper, #fffdf7)" />
+          <path d="M22 32h-12M74 32h12" strokeWidth="4" />
+          <path d="M34 29.5v5M42 29.5v5M50 29.5v5M58 29.5v5M66 29.5v5" strokeWidth="1.2" />
         </g>
-        {active && <path d="M18 24l-4-4M78 24l4-4M48 20v-6" className="animate-[flour-puff_1.4s_ease-in-out_infinite]" />}
       </>,
     )
   }

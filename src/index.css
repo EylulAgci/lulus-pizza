@@ -178,13 +178,9 @@
 }
 
 /* Sipariş durum simgeleri */
-@keyframes pin-roll {
-  0%, 100% { transform: translateX(-9px); }
-  50% { transform: translateX(9px); }
-}
-@keyframes flour-puff {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
+@keyframes pin-roll-y {
+  0%, 100% { transform: translateY(-13px); }
+  50% { transform: translateY(13px); }
 }
 @keyframes ride-shake {
   0%, 100% { transform: translate(0, 0); }

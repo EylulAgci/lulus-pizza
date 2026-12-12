@@ -542,10 +542,15 @@ export default function PizzaBuilderPage() {
           ]}
         />
       ) : (
-        <ChoicePanel
-          title="Sosun"
+        // Soslar da malzemeler gibi çelik kaplarda durur; kaba dokunmak ya da onu pizzaya sürüklemek sosu döker.
+        <IngredientTray
+          title="Soslar"
+          items={SAUCES.map((item) => ({ id: item.id, name: item.name, image: `hazne-sos-${item.id}`, price: item.price || undefined }))}
+          selected={sauce ? [sauce] : []}
           disabled={pouringSauce}
-          groups={[{ title: 'Sos', options: SAUCES, value: sauce, onChange: (id) => chooseSauce(id as SauceType) }]}
+          pans
+          container={(id) => `hazne-sos-${id}`}
+          onAdd={(id) => chooseSauce(id as SauceType)}
         />
       )
   } else if (step.id === 'malzeme' || step.id === 'baharat') {
@@ -1070,7 +1075,7 @@ export default function PizzaBuilderPage() {
         className={`grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:items-start ${step.id === 'teslimat' ? 'lg:grid-cols-[27vw_1fr_27vw]' : 'lg:grid-cols-[21.5vw_1fr_21.5vw]'}`}
       >
         <div
-          className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-md lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' || step.id === 'baharat' ? 'lg:w-[19vw]' : step.id === 'teslimat' ? 'lg:w-full' : 'lg:w-[17vw]'}`}
+          className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-md lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' || step.id === 'baharat' || step.id === 'sos' ? 'lg:w-[19vw]' : step.id === 'teslimat' ? 'lg:w-full' : 'lg:w-[17vw]'}`}
         >
           {tray}
         </div>

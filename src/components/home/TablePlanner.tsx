@@ -23,7 +23,11 @@ export default function TablePlanner() {
             Sofrayı
           </SectionTitle>
         </div>
-        <p className="mt-3 max-w-md text-lg text-flour/80">Kaç kişi olduğunuzu seçin; herkese bir pizza düşecek şekilde tutarı hesaplayalım.</p>
+        <p className="font-script mt-4 text-2xl leading-snug font-bold text-saffron xl:text-[1.9rem]">
+          Kimse pizzasız kalmasın, sofranız neşeyle dolsun;
+          <br />
+          kaç kişiyseniz seçin, herkese bir pizza olsun.
+        </p>
 
         <p className="mt-8 text-lg font-semibold text-flour">Kişi sayısı</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Kişi sayısı">
