@@ -1,4 +1,4 @@
-import { countToppings, findCrust, findSauce, findSize, findTopping, formatPrice, pizzaPrice, workshopImage } from '../../data/pizzaWorkshop'
+import { countToppings, discountRate, findCrust, findSauce, findSize, findSpice, findTopping, formatPrice, lineTotal, pizzaPrice, workshopImage } from '../../data/pizzaWorkshop'
 import type { CrustType, PizzaSize, SauceType } from '../../interfaces/order'
 import type { PlacedTopping } from '../../interfaces/workshop'
 
@@ -8,10 +8,14 @@ interface Props {
   /** Sos henüz seçilmediyse boştur; fişte yazmaz. */
   sauce: SauceType | null
   toppings: PlacedTopping[]
+  /** Serpilen baharatlar. */
+  spices?: string[]
   /** Kaç adet sipariş edildiği; birden fazlaysa toplamın üstünde yazar. */
   quantity?: number
   /** Malzemeler fişten kaldırılabilir (yalnızca malzeme adımındayken). */
   onRemoveTopping?: (toppingId: string) => void
+  /** Baharatlar fişten kaldırılabilir (yalnızca baharat adımındayken). */
+  onRemoveSpice?: (spiceId: string) => void
   /** Fiş ekrandan uzun olursa içinde kaydırılsın (sipariş oluştururken). */
   scroll?: boolean
 }
@@ -30,12 +34,14 @@ const PAPER_LIGHT =
   'linear-gradient(100deg, rgba(60,45,30,0.08), transparent 18%, rgba(255,255,255,0.55) 48%, transparent 72%, rgba(60,45,30,0.1)), linear-gradient(to bottom, rgba(60,45,30,0.05), transparent 12%, transparent 88%, rgba(60,45,30,0.07))'
 
 /** Sipariş fişi: seçilen her şey fiyatıyla birlikte anında buraya yazılır. */
-export default function OrderReceipt({ size, crust, sauce, toppings, quantity = 1, onRemoveTopping, scroll = false }: Props) {
+export default function OrderReceipt({ size, crust, sauce, toppings, spices = [], quantity = 1, onRemoveTopping, onRemoveSpice, scroll = false }: Props) {
   const sizeOption = findSize(size)
   const crustOption = findCrust(crust)
   const sauceOption = sauce ? findSauce(sauce) : null
   const toppingRows = countToppings(toppings)
-  const unitPrice = pizzaPrice({ size, crust, sauce: sauce ?? 'yok', toppings })
+  const unitPrice = pizzaPrice({ size, crust, sauce: sauce ?? 'domates', toppings, spices })
+  const spiceRows = spices.map(findSpice).filter((spice) => spice !== undefined)
+  const rate = discountRate(quantity)
 
   return (
     // Market fişi gibi: ince termal kağıt, kenarları testere dişi, hafif kıvrık ve masanın üstüne gölge düşürüyor.
@@ -104,6 +110,29 @@ export default function OrderReceipt({ size, crust, sauce, toppings, quantity = 
           </div>
         )}
 
+        {spiceRows.length > 0 && (
+          <div className="mt-2.5">
+            <h3 className={sectionTitle}>Baharatlar</h3>
+            <ul>
+              {spiceRows.map((spice) => (
+                <li key={spice.id} className={rowLine}>
+                  <img src={workshopImage(spice.image)} alt="" className="h-7 w-7 shrink-0 object-contain drop-shadow-sm" />
+                  <span className="min-w-0 flex-1">
+                    {spice.name}
+                    <span className="block text-[11px] text-ink/60">1 {spice.unit}</span>
+                  </span>
+                  <span className="whitespace-nowrap font-semibold">{formatPrice(spice.price)}</span>
+                  {onRemoveSpice && (
+                    <button type="button" className={smallButton} onClick={() => onRemoveSpice(spice.id)} aria-label={`${spice.name} baharatını kaldır`}>
+                      ×
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="mt-3 border-t-2 border-ink/70 pt-2">
           {quantity > 1 && (
             <p className="flex justify-between text-ink/70">
@@ -113,9 +142,15 @@ export default function OrderReceipt({ size, crust, sauce, toppings, quantity = 
               </span>
             </p>
           )}
+          {rate > 0 && (
+            <p className="flex justify-between font-semibold text-basil">
+              <span>İndirim %{Math.round(rate * 100)}</span>
+              <span>-{formatPrice(unitPrice * quantity - lineTotal(unitPrice, quantity))}</span>
+            </p>
+          )}
           <p className="flex items-baseline justify-between text-lg font-bold">
             <span>TOPLAM</span>
-            <span>{formatPrice(unitPrice * quantity)}</span>
+            <span>{formatPrice(lineTotal(unitPrice, quantity))}</span>
           </p>
         </div>
 

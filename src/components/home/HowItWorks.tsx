@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { PRESETS, presetToppings, workshopImage } from '../../data/pizzaWorkshop'
+import { PRESETS, workshopImage } from '../../data/pizzaWorkshop'
 import Plate from './Plate'
 import SectionTitle from './SectionTitle'
 
@@ -48,7 +48,7 @@ export default function HowItWorks() {
         {cycle > 0 && (
           <div key={cycle - 1} className={boardClass} style={{ left: '125%', opacity: 0 }} aria-hidden="true">
             <div className={rollClass} style={{ transform: `rotate(${STEPS.length * ROLL_DEG}deg)` }}>
-              <Plate toppings={presetToppings(pizza)} className="h-full w-full" />
+              <Plate photo={pizza.photo} className="h-full w-full" />
             </div>
           </div>
         )}
@@ -57,7 +57,7 @@ export default function HowItWorks() {
           <div className="h-full w-full animate-[board-enter_0.8s_cubic-bezier(.6,.05,.25,1)]">
             <div className={rollClass} style={{ transform: `rotate(${step * ROLL_DEG}deg)` }}>
             {step === 2 ? (
-              <Plate toppings={presetToppings(pizza)} className="h-full w-full animate-[float-in_0.5s_ease-out]" />
+              <Plate photo={pizza.photo} className="h-full w-full animate-[float-in_0.5s_ease-out]" />
             ) : (
               // Boş tahta; ikinci adımda üstünde açılmış hamur ve malzemeler durur.
               <Plate className="h-full w-full">

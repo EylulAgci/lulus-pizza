@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PRESETS, presetToppings } from '../../data/pizzaWorkshop'
+import { CAROUSEL } from '../../data/pizzaWorkshop'
 import Plate from './Plate'
 
 const AUTO_MS = 3800
@@ -29,8 +29,8 @@ export default function HeroCarousel() {
   const [active, setActive] = useState(0)
   const [paused, setPaused] = useState(false)
   const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches)
-  const count = PRESETS.length
-  const current = PRESETS[active]
+  const count = CAROUSEL.length
+  const current = CAROUSEL[active]
 
   // Kendiliğinden döner; fare üstündeyken veya hareket azaltma tercih edildiyse durur.
   useEffect(() => {
@@ -68,7 +68,7 @@ export default function HeroCarousel() {
         Lulu&apos;s.
       </h1>
 
-      {PRESETS.map((preset, index) => {
+      {CAROUSEL.map((preset, index) => {
         // Etkin pizzaya göre bu tabağın yay üzerindeki yeri (-2 ile 2 arası; diğerleri görünmez).
         let offset = index - active
         if (offset > count / 2) offset -= count
@@ -81,7 +81,7 @@ export default function HeroCarousel() {
             className="absolute transition-all duration-700 ease-[cubic-bezier(.6,.05,.25,1)]"
             style={{ left: slot.left, top: slot.top, width: slot.width, zIndex: slot.z, opacity: slot.opacity }}
           >
-            <Plate toppings={presetToppings(preset)} sauce={preset.sauce} />
+            <Plate photo={preset.photo} />
           </div>
         )
       })}

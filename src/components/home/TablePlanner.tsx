@@ -1,42 +1,19 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { findSize, formatPrice, pizzaPrice, PRESETS, presetToppings } from '../../data/pizzaWorkshop'
-import type { PizzaSize } from '../../interfaces/order'
+import { BULK_DISCOUNT, discountRate, formatPrice, lineTotal, pizzaPrice, PRESETS, presetToppings } from '../../data/pizzaWorkshop'
 import Plate from './Plate'
 import SectionTitle from './SectionTitle'
 
 const PEOPLE = [1, 2, 3, 4, 5, 6, 7, 8]
 
-/** Kaç kişiye kaç pizza: büyük pizza 3-4, orta 2, küçük 1 kişiyi doyurur. */
-function recommend(people: number): PizzaSize[] {
-  const sizes: PizzaSize[] = []
-  let left = people
-  while (left > 0) {
-    if (left >= 3) {
-      sizes.push('buyuk')
-      left -= 4
-    } else if (left === 2) {
-      sizes.push('orta')
-      left = 0
-    } else {
-      sizes.push('kucuk')
-      left = 0
-    }
-  }
-  return sizes
-}
-
-/** Kaç kişi olduğu seçilince önerilen pizzalar ve yaklaşık tutar gösterilir. */
+/** Her kişiye bir küçük boy pizza düşer; 5 ve daha fazla pizzada toplu sipariş indirimi uygulanır. */
 export default function TablePlanner() {
   const [people, setPeople] = useState(2)
-  const sizes = recommend(people)
   const margarita = PRESETS[0]
-  const total = sizes.reduce((sum, size) => sum + pizzaPrice({ ...margarita, size, toppings: presetToppings(margarita) }), 0)
-  const summary = Object.entries(
-    sizes.reduce<Record<string, number>>((acc, size) => ({ ...acc, [size]: (acc[size] ?? 0) + 1 }), {}),
-  )
-    .map(([size, count]) => `${count} ${findSize(size as PizzaSize).name.toLocaleLowerCase('tr')}`)
-    .join(' + ')
+  const unit = pizzaPrice({ ...margarita, size: 'kucuk', toppings: presetToppings(margarita) })
+  const fullPrice = unit * people
+  const total = lineTotal(unit, people)
+  const discounted = discountRate(people) > 0
 
   return (
     <section id="sofra" aria-labelledby="plan-title" className="scroll-mt-4 grid items-center gap-10 overflow-hidden bg-forest px-4 py-16 sm:px-8 lg:grid-cols-2 lg:px-[6vw]">
@@ -46,7 +23,7 @@ export default function TablePlanner() {
             Sofrayı
           </SectionTitle>
         </div>
-        <p className="mt-3 max-w-md text-lg text-flour/80">Kaç kişi olduğunuzu seçin, kaç pizza gerektiğini biz söyleyelim.</p>
+        <p className="mt-3 max-w-md text-lg text-flour/80">Kaç kişi olduğunuzu seçin; herkese bir pizza düşecek şekilde tutarı hesaplayalım.</p>
 
         <p className="mt-8 text-lg font-semibold text-flour">Kişi sayısı</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Kişi sayısı">
@@ -65,14 +42,26 @@ export default function TablePlanner() {
           ))}
         </div>
 
-        <p className="font-hero mt-8 text-6xl font-black text-saffron" aria-live="polite">
-          {formatPrice(total)}
-        </p>
+        <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-1" aria-live="polite">
+          {discounted && (
+            <span className="font-hero text-3xl font-bold text-flour/50 line-through decoration-chili decoration-[3px]">
+              <span className="sr-only">İndirimsiz fiyat: </span>
+              {formatPrice(fullPrice)}
+            </span>
+          )}
+          <span className="font-hero text-6xl font-black text-saffron">{formatPrice(total)}</span>
+          {discounted && <span className="mb-2 rounded-full bg-chili px-3 py-1 text-sm font-bold text-flour">%{BULK_DISCOUNT.rate * 100} indirim</span>}
+        </div>
         <p className="mt-1 text-lg text-flour/80">
-          {summary} pizza · kişi başı yaklaşık {formatPrice(Math.round(total / people))} · teslimat ücretsiz
+          {people} küçük boy pizza · kişi başı {formatPrice(Math.round(total / people))} · teslimat ücretsiz
         </p>
+        {!discounted && (
+          <p className="mt-1 text-base text-saffron/90">
+            {BULK_DISCOUNT.minQuantity} ve üzeri pizzada %{BULK_DISCOUNT.rate * 100} indirim.
+          </p>
+        )}
         <Link
-          to={`/siparis/olustur?boy=${sizes[0]}`}
+          to="/siparis/olustur?boy=kucuk"
           className="mt-6 inline-block rounded-full bg-saffron px-8 py-4 text-lg font-semibold text-forest transition hover:bg-saffron/85"
         >
           Siparişe başla →
@@ -107,7 +96,7 @@ export default function TablePlanner() {
                 top: `${50 + Math.sin(angle) * 33 - width / 2}%`,
               }}
             >
-              <Plate toppings={presetToppings(preset)} sauce={preset.sauce} className="animate-[float-in_0.4s_ease-out]" />
+              <Plate photo={preset.photo} className="animate-[float-in_0.4s_ease-out]" />
             </div>
           )
         })}

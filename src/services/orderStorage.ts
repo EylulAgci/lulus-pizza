@@ -1,4 +1,4 @@
-import { pizzaPrice } from '../data/pizzaWorkshop'
+import { discountRate, lineTotal, pizzaPrice } from '../data/pizzaWorkshop'
 import type { Order, OrderInput, OrderStatus, PizzaChoice } from '../interfaces/order'
 
 const STORAGE_KEY = 'lulus:orders'
@@ -23,7 +23,7 @@ export function getOrder(id: string): Order | undefined {
   return getOrders().find((order) => order.id === id)
 }
 
-export const orderTotal = (pizza: PizzaChoice, quantity: number) => pizzaPrice(pizza) * quantity
+export const orderTotal = (pizza: PizzaChoice, quantity: number) => lineTotal(pizzaPrice(pizza), quantity)
 
 export function createOrder(pizza: PizzaChoice, input: OrderInput): Order {
   const now = new Date().toISOString()
@@ -39,8 +39,9 @@ export function updateOrder(id: string, input: OrderInput): Order | undefined {
   if (index === -1) return undefined
   const current = orders[index]
   // Birim fiyat sipariş anındaki tutardan bulunur; menü fiyatları sonradan değişse de sipariş eski fiyatla kalır.
-  const unitPrice = current.total / current.quantity
-  const updated: Order = { ...current, ...input, total: unitPrice * input.quantity, updatedAt: new Date().toISOString() }
+  // Siparişin kendi birim fiyatı korunur (indirim varsa önce geri eklenir); fiyat listesi sonradan değişse de etkilenmez.
+  const unitPrice = current.total / current.quantity / (1 - discountRate(current.quantity))
+  const updated: Order = { ...current, ...input, total: lineTotal(unitPrice, input.quantity), updatedAt: new Date().toISOString() }
   orders[index] = updated
   save(orders)
   return updated

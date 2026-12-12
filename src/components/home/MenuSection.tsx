@@ -49,7 +49,7 @@ export default function MenuSection() {
             >
               {/* Renkli kare zemin üstünde, tahtadaki pizza */}
               <div className="grid aspect-[5/4] place-items-center overflow-hidden rounded-[1.25rem]" style={{ backgroundColor: preset.color }}>
-                <Plate toppings={presetToppings(preset)} sauce={preset.sauce} className="w-[66%] transition duration-700 group-hover:scale-105 group-hover:rotate-[20deg]" />
+                <Plate photo={preset.photo} className="w-[66%] transition duration-700 group-hover:scale-105 group-hover:rotate-[20deg]" />
               </div>
               <div className="flex flex-1 flex-col px-2 pt-4 pb-1">
                 <p className="text-sm font-bold" style={{ color: accent }}>

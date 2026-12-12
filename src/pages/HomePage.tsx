@@ -7,7 +7,7 @@ import MenuSection from '../components/home/MenuSection'
 import Plate from '../components/home/Plate'
 import ReviewTickets from '../components/home/ReviewTickets'
 import TablePlanner from '../components/home/TablePlanner'
-import { PRESETS, presetToppings } from '../data/pizzaWorkshop'
+import { CAROUSEL, PRESETS } from '../data/pizzaWorkshop'
 
 const MARQUEE = ['Taş fırında pişer', 'Pizzanı sen tasarla', 'Kırk dakikada kapında', 'Her gün taze hamur', 'Ücretsiz teslimat', 'Dokuz malzeme, sonsuz pizza']
 
@@ -90,9 +90,9 @@ export default function HomePage() {
       <section aria-labelledby="cta-title" className="relative overflow-hidden bg-chili px-4 py-24 text-center sm:py-32">
         <span aria-hidden="true" className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-forest" />
         <span aria-hidden="true" className="absolute -right-20 -bottom-28 h-80 w-80 rounded-full bg-forest" />
-        <Plate toppings={presetToppings(PRESETS[3])} sauce={PRESETS[3].sauce} className="absolute top-10 left-[6%] hidden w-40 md:block lg:w-48" />
-        <Plate toppings={presetToppings(PRESETS[1])} className="absolute right-[8%] bottom-10 hidden w-40 md:block lg:w-52" />
-        <Plate toppings={presetToppings(PRESETS[4])} sauce={PRESETS[4].sauce} className="absolute -top-14 right-[28%] hidden w-36 md:block" />
+        <Plate photo={CAROUSEL[7].photo} className="absolute top-10 left-[6%] hidden w-40 md:block lg:w-48" />
+        <Plate photo={PRESETS[1].photo} className="absolute right-[8%] bottom-10 hidden w-40 md:block lg:w-52" />
+        <Plate photo={PRESETS[4].photo} className="absolute -top-14 right-[28%] hidden w-36 md:block" />
         <div className="relative">
           <p className="font-script text-3xl font-bold text-forest">taş fırından kapına</p>
           <h2 id="cta-title" className="font-hero mt-2 text-6xl font-black text-flour sm:text-8xl">

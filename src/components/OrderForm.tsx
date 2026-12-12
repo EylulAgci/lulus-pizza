@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { formatPrice } from '../data/pizzaWorkshop'
+import { BULK_DISCOUNT, discountRate, formatPrice, lineTotal } from '../data/pizzaWorkshop'
 import type { OrderInput } from '../interfaces/order'
 
 interface Props {
@@ -90,6 +90,11 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           </button>
         </div>
       </div>
+      <p className={`-mt-2 text-sm ${discountRate(quantity) > 0 ? 'font-semibold text-basil' : 'text-ink/60'}`}>
+        {discountRate(quantity) > 0
+          ? `%${BULK_DISCOUNT.rate * 100} toplu sipariş indirimi uygulandı.`
+          : `${BULK_DISCOUNT.minQuantity} ve üzeri pizzada %${BULK_DISCOUNT.rate * 100} indirim.`}
+      </p>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -154,7 +159,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           </button>
         )}
         <button type="submit" className="rounded-full bg-tomato px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-tomato-dark">
-          {submitLabel} · {formatPrice(unitPrice * quantity)}
+          {submitLabel} · {formatPrice(lineTotal(unitPrice, quantity))}
         </button>
       </div>
     </form>

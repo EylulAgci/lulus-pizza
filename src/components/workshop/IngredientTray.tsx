@@ -21,6 +21,8 @@ interface Props {
   ghost?: (item: TrayItem) => ReactNode
   /** Malzemeler metal haznelerde durur (pizza malzemeleri gibi). */
   metal?: boolean
+  /** Bölmede görünen kabın görseli; verilmezse malzemenin çelik haznesi kullanılır. */
+  container?: (id: string) => string
 }
 
 /** Sol taraftaki malzeme tepsisi. Telefonda yatay kayan bir şerit olur. */
@@ -30,7 +32,7 @@ const check = (
   </svg>
 )
 
-export default function IngredientTray({ title, items, onAdd, disabled, selected = [], ghost, metal = false }: Props) {
+export default function IngredientTray({ title, items, onAdd, disabled, selected = [], ghost, metal = false, container = (id) => `hazne-${id}` }: Props) {
   if (metal) {
     // Pizzacılardaki gibi çelik, bölmeli bir malzeme tepsisi: her bölmede bir malzeme, köşesinde ekleme işareti, altında adı.
     return (
@@ -48,7 +50,12 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
           </svg>
           {title}
         </h2>
-        <ul className="-mx-1 flex gap-x-2.5 gap-y-4 overflow-x-auto px-1 pb-3 lg:grid lg:grid-cols-2 lg:overflow-visible">
+        {/* Çok malzeme varsa geniş ekranda üç sütun olur; yine sığmazsa tepsi kendi içinde kaydırılır. */}
+        <ul
+          className={`-mx-1 flex gap-x-2.5 gap-y-4 overflow-x-auto px-1 pb-3 lg:grid lg:max-h-[calc(100vh-19rem)] lg:overflow-x-visible lg:overflow-y-auto lg:pt-1 lg:[scrollbar-width:thin] ${
+            items.length > 10 ? 'lg:grid-cols-3 lg:gap-x-2 lg:gap-y-3' : 'lg:grid-cols-2'
+          }`}
+        >
           {items.map((item) => {
             const isSelected = selected.includes(item.id)
             return (
@@ -68,10 +75,10 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
                   >
                     {/* Görseldeki kabın çelik kenarı kırpılır; bölmede yalnızca malzeme görünür. */}
                     <span className="block aspect-[5/4] overflow-hidden rounded-xl">
-                      <img src={workshopImage(`hazne-${item.id}`)} alt="" draggable={false} className="h-full w-full scale-[1.35] select-none object-cover" />
+                      <img src={workshopImage(container(item.id))} alt="" draggable={false} className="h-full w-full scale-[1.35] select-none object-cover" />
                     </span>
                     {item.price !== undefined && (
-                      <span className="absolute top-2.5 left-2.5 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-bold text-cream shadow">
+                      <span className={`absolute rounded-full bg-ink/80 py-0.5 font-bold text-cream shadow ${items.length > 10 ? 'top-2 left-2 px-1.5 text-[10px]' : 'top-2.5 left-2.5 px-2 text-[11px]'}`}>
                         {formatPrice(item.price)}
                       </span>
                     )}
@@ -83,7 +90,12 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
                     >
                       {isSelected ? check : '+'}
                     </span>
-                    <span className="absolute -bottom-3 left-1/2 max-w-[92%] -translate-x-1/2 truncate rounded-full bg-white px-3 py-0.5 text-xs font-bold whitespace-nowrap text-ink shadow">
+                    <span
+                      title={item.name}
+                      className={`absolute -bottom-3 left-1/2 max-w-[100%] -translate-x-1/2 truncate rounded-full bg-white py-0.5 font-bold whitespace-nowrap text-ink shadow ${
+                        items.length > 10 ? 'px-1.5 text-[10.5px] tracking-tight' : 'px-3 text-xs'
+                      }`}
+                    >
                       {item.name}
                     </span>
                   </span>

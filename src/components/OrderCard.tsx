@@ -13,7 +13,7 @@ export default function OrderCard({ order }: { order: Order }) {
       to={`/siparis/${order.id}`}
       className="group flex gap-4 rounded-3xl border border-line bg-paper p-4 transition hover:-translate-y-0.5 hover:border-ink hover:shadow-md"
     >
-      <PizzaPreview build={{ toppings: order.pizza.toppings }} sauce={order.pizza.sauce} baked className="w-24 shrink-0 sm:w-28" />
+      <PizzaPreview build={{ toppings: order.pizza.toppings, spices: order.pizza.spices }} sauce={order.pizza.sauce} baked className="w-24 shrink-0 sm:w-28" />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status.badge}`}>{status.label}</span>

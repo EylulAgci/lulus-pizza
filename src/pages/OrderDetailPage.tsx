@@ -80,7 +80,7 @@ export default function OrderDetailPage() {
       <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           <div className="mx-auto w-full max-w-md drop-shadow-[0_16px_24px_rgba(43,33,28,0.25)]">
-            <PizzaPreview build={{ toppings: pizza.toppings }} sauce={pizza.sauce} baked doneness={doneness(pizza.bake)} />
+            <PizzaPreview build={{ toppings: pizza.toppings, spices: pizza.spices }} sauce={pizza.sauce} baked doneness={doneness(pizza.bake)} />
           </div>
           <section className="rounded-3xl border border-line bg-paper p-6">
             <h2 className="text-2xl font-bold">Teslimat bilgileri</h2>
@@ -101,7 +101,7 @@ export default function OrderDetailPage() {
           </section>
         </div>
         <div className="lg:pt-4">
-          <OrderReceipt size={pizza.size} crust={pizza.crust} sauce={pizza.sauce} toppings={pizza.toppings} quantity={order.quantity} />
+          <OrderReceipt size={pizza.size} crust={pizza.crust} sauce={pizza.sauce} toppings={pizza.toppings} spices={pizza.spices} quantity={order.quantity} />
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 /** Sipariş oluşturmanın adımları, sırasıyla. */
-export type PizzaStep = 'hamur' | 'sos' | 'malzeme' | 'firin' | 'teslimat'
+export type PizzaStep = 'hamur' | 'sos' | 'malzeme' | 'baharat' | 'firin' | 'teslimat'
 
 /** Pizzanın üstüne serilen malzeme tanımı. */
 export interface ToppingDefinition {
@@ -28,6 +28,8 @@ export interface PlacedTopping {
 export interface PizzaBuild {
   /** Serpilme sırasıyla malzemeler. */
   toppings: PlacedTopping[]
+  /** Üstüne serpilen baharatlar. */
+  spices?: string[]
 }
 
 /** Fırın ayarı: kaç derecede kaç dakika. */

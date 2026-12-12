@@ -1,4 +1,4 @@
-import { findTopping, normalizeToppings, workshopImage } from '../../data/pizzaWorkshop'
+import { findSpice, findTopping, normalizeToppings, SAUCE_LAYERS, workshopImage } from '../../data/pizzaWorkshop'
 import type { SauceType } from '../../interfaces/order'
 import type { PizzaBuild } from '../../interfaces/workshop'
 
@@ -38,16 +38,29 @@ export default function PizzaPreview({ build, sauce = 'domates', baked = false, 
   const layers = normalizeToppings(build.toppings)
     .map((item) => findTopping(item.toppingId))
     .filter((topping) => topping !== undefined)
+  const spices = (build.spices ?? []).map(findSpice).filter((spice) => spice !== undefined)
+  // Domates dışındaki soslar açılmış hamurun üstüne ayrı bir katman olarak serilir.
+  const sauceLayer = SAUCE_LAYERS[sauce]
+  const plainBase = sauce === 'yok' || sauceLayer !== undefined
 
   return (
     <div className={`relative aspect-square ${className}`} style={{ filter: baked ? DONENESS_FILTER[doneness] : undefined }}>
       <img
-        src={workshopImage(sauce === 'yok' ? 'acik-hamur' : baked ? 'pismis-taban' : 'soslu-hamur')}
+        src={workshopImage(plainBase ? 'acik-hamur' : baked ? 'pismis-taban' : 'soslu-hamur')}
         alt=""
         draggable={false}
         className="absolute inset-0 h-full w-full select-none object-contain"
-        style={{ filter: sauce === 'yok' ? (baked ? PLAIN_BAKED : undefined) : SAUCE_FILTER[sauce] }}
+        style={{ filter: plainBase ? (baked ? PLAIN_BAKED : undefined) : SAUCE_FILTER[sauce] }}
       />
+      {sauceLayer && (
+        <img
+          src={workshopImage(sauceLayer)}
+          alt=""
+          draggable={false}
+          className="absolute inset-[10%] h-[80%] w-[80%] select-none object-contain"
+          style={{ filter: baked ? 'brightness(0.92) saturate(1.12) sepia(0.12)' : undefined }}
+        />
+      )}
       {layers.map((topping) => {
         const origin = spreadFrom?.toppingId === topping.id ? spreadFrom : null
         return (
@@ -73,6 +86,17 @@ export default function PizzaPreview({ build, sauce = 'domates', baked = false, 
           />
         )
       })}
+      {/* Baharatlar en üstte, ince bir serpinti olarak durur. */}
+      {spices.map((spice) => (
+        <img
+          key={spice.id}
+          src={workshopImage(spice.layer)}
+          alt=""
+          draggable={false}
+          className="absolute inset-0 h-full w-full animate-[float-in_0.6s_ease-out] select-none object-contain"
+          style={{ filter: baked ? 'brightness(0.85)' : undefined }}
+        />
+      ))}
     </div>
   )
 }

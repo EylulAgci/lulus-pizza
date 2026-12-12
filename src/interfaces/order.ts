@@ -2,7 +2,8 @@ import type { BakeSetting, PlacedTopping } from './workshop'
 
 export type PizzaSize = 'kucuk' | 'orta' | 'buyuk'
 export type CrustType = 'ince' | 'klasik' | 'kalin'
-export type SauceType = 'domates' | 'acili' | 'yok'
+/** `yok` artık menüde yok; eski siparişler okunabilsin diye tipte duruyor. */
+export type SauceType = 'domates' | 'acili' | 'barbeku' | 'krema' | 'besamel' | 'ranch' | 'pesto' | 'balli-acili' | 'yok'
 
 /** Müşterinin adım adım oluşturduğu pizza. */
 export interface PizzaChoice {
@@ -11,6 +12,8 @@ export interface PizzaChoice {
   sauce: SauceType
   /** Serpilme sırasıyla malzemeler. */
   toppings: PlacedTopping[]
+  /** Serpilen baharatların kimlikleri (eski siparişlerde yoktur). */
+  spices?: string[]
   bake: BakeSetting
 }
 

@@ -7,7 +7,8 @@ export const PIZZA_STEPS: { id: PizzaStep; label: string; title: string; hint: s
   { id: 'hamur', label: 'Hamur', title: 'Hamurunu seç', hint: 'Pizzanın boyunu ve hamur tipini seç; fiyat sağdaki fişe hemen yazılır.' },
   { id: 'sos', label: 'Sos', title: 'Sosunu seç', hint: 'Klasik, acılı ya da sossuz; seçtiğin sos hamura dökülür.' },
   { id: 'malzeme', label: 'Malzemeler', title: 'Pizzanı süsle', hint: 'Bir malzemeyi tutup pizzanın üstüne getir ve bırak; bütün pizzaya serpilir. Kaldırmak için tepside tekrar dokun.' },
-  { id: 'firin', label: 'Fırın', title: 'Fırın zamanı', hint: 'Nasıl pişsin? Süreyi zamanlayıcıdan, sıcaklığı termometreden seç ve pizzayı fırına ver.' },
+  { id: 'baharat', label: 'Baharat', title: 'Baharatını serp', hint: 'İstediğin baharatı pizzanın üstüne getir ve bırak. Baharat isteğe bağlıdır; istemezsen fırına götürebilirsin.' },
+  { id: 'firin', label: 'Fırın', title: 'Fırın zamanı', hint: 'Pizzan taş fırında pişmeye hazır. Fırına ver düğmesine bas.' },
   { id: 'teslimat', label: 'Teslimat', title: 'Nereye getirelim?', hint: 'Teslimat bilgilerini yaz ve siparişini ver.' },
 ]
 
@@ -21,34 +22,76 @@ export interface MenuOption<T extends string> {
 
 /** Pizzanın boyu; taban fiyatı boya göre belirlenir. `scale` hamurun sahnedeki büyüklüğüdür. */
 export const SIZES: (MenuOption<PizzaSize> & { scale: number })[] = [
-  { id: 'kucuk', name: 'Küçük', detail: '25 cm, 1 kişilik', price: 190, scale: 0.72 },
-  { id: 'orta', name: 'Orta', detail: '30 cm, 2 kişilik', price: 250, scale: 0.86 },
-  { id: 'buyuk', name: 'Büyük', detail: '35 cm, 3-4 kişilik', price: 310, scale: 1 },
+  { id: 'kucuk', name: 'Küçük', detail: '25 cm, 1 kişilik', price: 480, scale: 0.72 },
+  { id: 'orta', name: 'Orta', detail: '30 cm, 2 kişilik', price: 560, scale: 0.86 },
+  { id: 'buyuk', name: 'Büyük', detail: '35 cm, 3-4 kişilik', price: 680, scale: 1 },
 ]
 
 export const CRUSTS: MenuOption<CrustType>[] = [
   { id: 'ince', name: 'İnce hamur', detail: 'Çıtır ve hafif', price: 0 },
   { id: 'klasik', name: 'Klasik hamur', detail: 'Yumuşak, İtalyan usulü', price: 0 },
-  { id: 'kalin', name: 'Kalın kenar', detail: 'Kenarları kabarık', price: 25 },
+  { id: 'kalin', name: 'Kalın kenar', detail: 'Kenarları kabarık', price: 40 },
 ]
 
 export const SAUCES: MenuOption<SauceType>[] = [
   { id: 'domates', name: 'Domates sosu', detail: 'Kekikli, sarımsaklı', price: 0 },
-  { id: 'acili', name: 'Acılı domates sosu', detail: 'Pul biberli', price: 10 },
-  { id: 'yok', name: 'Sossuz', detail: 'Zeytinyağı sürülür', price: 0 },
+  { id: 'acili', name: 'Acı sos', detail: 'Pul biberli domates', price: 15 },
+  { id: 'barbeku', name: 'Barbekü sosu', detail: 'Tütsülü, hafif tatlı', price: 25 },
+  { id: 'krema', name: 'Krema sosu', detail: 'Kremalı, yumuşak', price: 30 },
+  { id: 'besamel', name: 'Beşamel sos', detail: 'Sütlü, muskatlı', price: 30 },
+  { id: 'ranch', name: 'Ranch sos', detail: 'Otlu, yoğurtlu', price: 30 },
+  { id: 'pesto', name: 'Pesto sos', detail: 'Fesleğenli, çam fıstıklı', price: 40 },
+  { id: 'balli-acili', name: 'Ballı acılı sos', detail: 'Tatlı ve acı', price: 30 },
 ]
 
+/** Menüden kalkan sossuz seçenek; eski siparişlerin fişinde adı yazsın diye tutulur. */
+const RETIRED_SAUCES: MenuOption<SauceType>[] = [{ id: 'yok', name: 'Sossuz', detail: 'Zeytinyağı sürülür', price: 0 }]
+
+/** Domates dışındaki sosların hamurun üstüne serilen katman görseli. */
+export const SAUCE_LAYERS: Partial<Record<SauceType, string>> = {
+  barbeku: 'sos-barbeku',
+  krema: 'sos-krema',
+  besamel: 'sos-besamel',
+  ranch: 'sos-ranch',
+  pesto: 'sos-pesto',
+  'balli-acili': 'sos-balli-acili',
+}
+
 export const TOPPINGS: ToppingDefinition[] = [
-  { id: 'mozzarella', name: 'Mozzarella', image: 'mozzarella', layer: 'katman-mozzarella', unit: 'parça', price: 45, count: 10, melts: true },
-  { id: 'kasar', name: 'Kaşar', image: 'kasar', layer: 'katman-kasar', unit: 'g', price: 40, count: 120, melts: true },
-  { id: 'sucuk', name: 'Sucuk', image: 'sucuk', layer: 'katman-sucuk', unit: 'dilim', price: 55, count: 13 },
-  { id: 'mantar', name: 'Mantar', image: 'mantar', layer: 'katman-mantar', unit: 'dilim', price: 30, count: 11 },
-  { id: 'biber', name: 'Yeşil biber', image: 'biber', layer: 'katman-biber', unit: 'halka', price: 20, count: 16 },
-  { id: 'zeytin', name: 'Siyah zeytin', image: 'zeytin', layer: 'katman-zeytin', unit: 'halka', price: 25, count: 15 },
-  { id: 'domates-dilim', name: 'Domates', image: 'domates-dilim', layer: 'katman-domates', unit: 'dilim', price: 20, count: 8 },
-  { id: 'misir', name: 'Mısır', image: 'misir', layer: 'katman-misir', unit: 'yemek kaşığı', price: 20, count: 3 },
-  { id: 'feslegen', name: 'Fesleğen', image: 'feslegen', layer: 'katman-feslegen', unit: 'yaprak', price: 15, count: 9 },
+  { id: 'mozzarella', name: 'Mozzarella', image: 'mozzarella', layer: 'katman-mozzarella', unit: 'parça', price: 60, count: 10, melts: true },
+  { id: 'kasar', name: 'Kaşar', image: 'kasar', layer: 'katman-kasar', unit: 'g', price: 55, count: 120, melts: true },
+  { id: 'sucuk', name: 'Sucuk', image: 'sucuk', layer: 'katman-sucuk', unit: 'dilim', price: 70, count: 13 },
+  { id: 'salam', name: 'Salam', image: 'salam', layer: 'katman-salam', unit: 'dilim', price: 60, count: 12 },
+  { id: 'sosis', name: 'Sosis', image: 'sosis', layer: 'katman-sosis', unit: 'dilim', price: 55, count: 20 },
+  { id: 'pepperoni', name: 'Pepperoni', image: 'pepperoni', layer: 'katman-pepperoni', unit: 'dilim', price: 75, count: 16 },
+  { id: 'pastirma', name: 'Pastırma', image: 'pastirma', layer: 'katman-pastirma', unit: 'dilim', price: 95, count: 10 },
+  { id: 'tavuk', name: 'Tavuk parçaları', image: 'tavuk', layer: 'katman-tavuk', unit: 'parça', price: 70, count: 14 },
+  { id: 'karides', name: 'Karides', image: 'karides', layer: 'katman-karides', unit: 'adet', price: 110, count: 12 },
+  { id: 'kavurma', name: 'Kavurma', image: 'kavurma', layer: 'katman-kavurma', unit: 'g', price: 120, count: 100 },
+  { id: 'mantar', name: 'Mantar', image: 'mantar', layer: 'katman-mantar', unit: 'dilim', price: 40, count: 11 },
+  { id: 'zeytin', name: 'Siyah zeytin', image: 'zeytin', layer: 'katman-zeytin', unit: 'halka', price: 35, count: 15 },
+  { id: 'yesil-zeytin', name: 'Yeşil zeytin', image: 'yesil-zeytin', layer: 'katman-yesil-zeytin', unit: 'halka', price: 35, count: 15 },
+  { id: 'biber', name: 'Yeşil biber', image: 'biber', layer: 'katman-biber', unit: 'halka', price: 25, count: 16 },
+  { id: 'kirmizi-biber', name: 'Kırmızı biber', image: 'kirmizi-biber', layer: 'katman-kirmizi-biber', unit: 'dilim', price: 30, count: 14 },
+  { id: 'sogan', name: 'Soğan', image: 'sogan', layer: 'katman-sogan', unit: 'halka', price: 20, count: 14 },
+  { id: 'domates-dilim', name: 'Domates', image: 'domates-dilim', layer: 'katman-domates', unit: 'dilim', price: 25, count: 8 },
+  { id: 'misir', name: 'Mısır', image: 'misir', layer: 'katman-misir', unit: 'yemek kaşığı', price: 25, count: 3 },
+  { id: 'feslegen', name: 'Fesleğen', image: 'feslegen', layer: 'katman-feslegen', unit: 'yaprak', price: 20, count: 9 },
 ]
+
+/** Fırından önce serpilen baharatlar; tepside küçük çelik kaselerde durur. */
+export const SPICES: ToppingDefinition[] = [
+  { id: 'kekik', name: 'Kekik', image: 'baharat-kekik', layer: 'serpme-kekik', unit: 'tutam', price: 10, count: 1 },
+  { id: 'kuru-feslegen', name: 'Kuru fesleğen', image: 'baharat-kuru-feslegen', layer: 'serpme-kuru-feslegen', unit: 'tutam', price: 10, count: 1 },
+  { id: 'sarimsak-tozu', name: 'Sarımsak tozu', image: 'baharat-sarimsak-tozu', layer: 'serpme-sarimsak-tozu', unit: 'tutam', price: 10, count: 1 },
+  { id: 'karabiber', name: 'Karabiber', image: 'baharat-karabiber', layer: 'serpme-karabiber', unit: 'tutam', price: 10, count: 1 },
+  { id: 'biberiye', name: 'Biberiye', image: 'baharat-biberiye', layer: 'serpme-biberiye', unit: 'tutam', price: 10, count: 1 },
+  { id: 'pul-biber', name: 'Pul biber', image: 'baharat-pul-biber', layer: 'serpme-pul-biber', unit: 'tutam', price: 10, count: 1 },
+  { id: 'kajun', name: 'Kajun baharatı', image: 'baharat-kajun', layer: 'serpme-kajun', unit: 'tutam', price: 15, count: 1 },
+  { id: 'pizza-baharati', name: 'Pizza baharatı', image: 'baharat-pizza-baharati', layer: 'serpme-pizza-baharati', unit: 'tutam', price: 15, count: 1 },
+]
+
+export const findSpice = (id: string) => SPICES.find((item) => item.id === id)
 
 export const findTopping = (id: string) => TOPPINGS.find((item) => item.id === id)
 
@@ -66,15 +109,26 @@ export interface PizzaPreset {
   color: string
   /** Bu renk üstünde yazılar açık renkli mi? */
   light?: boolean
+  /** Pizzanın fotoğrafı. */
+  photo: string
 }
 
+const pizzaPhoto = (id: string) => `/images/pizzalar/${id}.webp`
+
 export const PRESETS: PizzaPreset[] = [
-  { id: 'margarita', name: 'Margarita', tag: 'Vejetaryen', description: 'Domates sosu, mozzarella ve taze fesleğen.', size: 'orta', crust: 'ince', sauce: 'domates', toppings: ['mozzarella', 'domates-dilim', 'feslegen'], color: '#c7e3a6' },
-  { id: 'sucuklu', name: 'Sucuklu', tag: 'Etli', description: 'Bol kaşar ve ince dilim sucuk.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['kasar', 'sucuk'], color: '#cdb487' },
-  { id: 'bahce', name: 'Bahçe', tag: 'Vejetaryen', description: 'Biber, domates, zeytin ve mısır.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['mozzarella', 'biber', 'domates-dilim', 'zeytin', 'misir'], color: '#72b065' },
-  { id: 'mantarli', name: 'Mantarlı', tag: 'Vejetaryen', description: 'Mozzarella, mantar ve fesleğen.', size: 'orta', crust: 'ince', sauce: 'yok', toppings: ['mozzarella', 'mantar', 'feslegen'], color: '#f1b797' },
-  { id: 'atesli', name: 'Ateşli', tag: 'Acılı', description: 'Acılı sos, sucuk ve yeşil biber.', size: 'orta', crust: 'kalin', sauce: 'acili', toppings: ['kasar', 'sucuk', 'biber'], color: '#d9482b', light: true },
-  { id: 'karisik', name: 'Karışık', tag: 'Etli', description: 'Hepsinden biraz: sucuk, mantar, biber, zeytin, mısır.', size: 'buyuk', crust: 'klasik', sauce: 'domates', toppings: ['mozzarella', 'sucuk', 'mantar', 'biber', 'zeytin', 'misir'], color: '#eb9b3f' },
+  { id: 'margarita', name: 'Margarita', tag: 'Vejetaryen', description: 'Domates sosu, bol mozzarella ve taze fesleğen.', size: 'orta', crust: 'ince', sauce: 'domates', toppings: ['mozzarella', 'feslegen'], color: '#c7e3a6', photo: pizzaPhoto('margarita') },
+  { id: 'sucuklu', name: 'Sucuklu', tag: 'Etli', description: 'Bol kaşar ve ince dilim sucuk.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['kasar', 'sucuk'], color: '#cdb487', photo: pizzaPhoto('sucuklu') },
+  { id: 'bahce', name: 'Bahçe', tag: 'Vejetaryen', description: 'Domates, yeşil biber, siyah zeytin ve mısır.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['mozzarella', 'domates-dilim', 'biber', 'zeytin', 'misir'], color: '#72b065', photo: pizzaPhoto('bahce') },
+  { id: 'mantarli', name: 'Mantarlı', tag: 'Etli', description: 'Krema sosu, bol mantar ve biraz kavurma.', size: 'orta', crust: 'ince', sauce: 'krema', toppings: ['mozzarella', 'mantar', 'kavurma'], color: '#f1b797', photo: pizzaPhoto('mantarli') },
+  { id: 'atesli', name: 'Ateşli', tag: 'Acılı', description: 'Acı sos, pepperoni ve yeşil biber.', size: 'orta', crust: 'kalin', sauce: 'acili', toppings: ['kasar', 'pepperoni', 'biber'], color: '#d9482b', light: true, photo: pizzaPhoto('atesli') },
+  { id: 'karisik', name: 'Karışık', tag: 'Etli', description: 'Hepsinden biraz: sucuk, kavurma, mantar, zeytin, biber, soğan ve mısır.', size: 'orta', crust: 'klasik', sauce: 'domates', toppings: ['mozzarella', 'sucuk', 'kavurma', 'mantar', 'zeytin', 'biber', 'kirmizi-biber', 'sogan', 'misir'], color: '#eb9b3f', photo: pizzaPhoto('karisik') },
+]
+
+/** Ana sayfanın başında dönen pizzalar: menüdekiler ve iki pizza daha. */
+export const CAROUSEL: { id: string; name: string; photo: string; color: string; light?: boolean }[] = [
+  ...PRESETS,
+  { id: 'barbeku-tavuk', name: 'Barbekü tavuklu', photo: pizzaPhoto('barbeku-tavuk'), color: '#b5652f', light: true },
+  { id: 'kremali-misir', name: 'Kremalı mısır', photo: pizzaPhoto('kremali-misir'), color: '#f2d06b' },
 ]
 
 export const findPreset = (id: string | null) => PRESETS.find((item) => item.id === id)
@@ -88,7 +142,7 @@ export const presetToppings = (preset: PizzaPreset): PlacedTopping[] =>
 
 export const findSize = (id: PizzaSize) => SIZES.find((item) => item.id === id) ?? SIZES[1]
 export const findCrust = (id: CrustType) => CRUSTS.find((item) => item.id === id) ?? CRUSTS[1]
-export const findSauce = (id: SauceType) => SAUCES.find((item) => item.id === id) ?? SAUCES[0]
+export const findSauce = (id: SauceType) => [...SAUCES, ...RETIRED_SAUCES].find((item) => item.id === id) ?? SAUCES[0]
 
 /** Siparişin kısa adı, ör. "Orta boy pizza, ince hamur". */
 export const describePizza = (pizza: Pick<PizzaChoice, 'size' | 'crust'>) =>
@@ -97,11 +151,19 @@ export const describePizza = (pizza: Pick<PizzaChoice, 'size' | 'crust'>) =>
 /** Tutarı "250 ₺" biçiminde yazar. */
 export const formatPrice = (amount: number) => `${amount.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ₺`
 
-/** Bir pizzanın fiyatı: boy + hamur + sos + her malzeme. */
-export function pizzaPrice(pizza: Pick<PizzaChoice, 'size' | 'crust' | 'sauce' | 'toppings'>): number {
+/** Bir pizzanın fiyatı: boy + hamur + sos + her malzeme + her baharat. */
+export function pizzaPrice(pizza: Pick<PizzaChoice, 'size' | 'crust' | 'sauce' | 'toppings'> & { spices?: string[] }): number {
   const toppings = normalizeToppings(pizza.toppings).reduce((sum, item) => sum + (findTopping(item.toppingId)?.price ?? 0), 0)
-  return findSize(pizza.size).price + findCrust(pizza.crust).price + findSauce(pizza.sauce).price + toppings
+  const spices = (pizza.spices ?? []).reduce((sum, id) => sum + (findSpice(id)?.price ?? 0), 0)
+  return findSize(pizza.size).price + findCrust(pizza.crust).price + findSauce(pizza.sauce).price + toppings + spices
 }
+
+/** Toplu sipariş indirimi: 5 ve daha fazla pizzada yüzde 15. */
+export const BULK_DISCOUNT = { minQuantity: 5, rate: 0.15 }
+export const discountRate = (quantity: number) => (quantity >= BULK_DISCOUNT.minQuantity ? BULK_DISCOUNT.rate : 0)
+
+/** Adet ve indirimle birlikte ödenecek tutar (tam liraya yuvarlanır). */
+export const lineTotal = (unitPrice: number, quantity: number) => Math.round(unitPrice * quantity * (1 - discountRate(quantity)))
 
 /** Fırın ayarının sınırları ve varsayılanı. */
 export const BAKE_LIMITS = { minTemperature: 100, maxTemperature: 300, minMinutes: 1, maxMinutes: 60 }
