@@ -27,11 +27,6 @@ const DONENESS_FILTER: Record<Doneness, string> = {
  * Pizzayı tabanı ve üstündeki malzeme katmanlarıyla çizer. Kare bir alanı doldurur.
  * Her malzeme, bütün pizzaya serpilmiş tek bir katman görselidir.
  */
-/** Sossuz tabanın pişmiş hali ve acılı sosun rengi, mevcut görsellerin renk ayarıyla elde edilir. */
-const SAUCE_FILTER: Partial<Record<SauceType, string>> = {
-  acili: 'saturate(1.15) hue-rotate(-4deg) brightness(0.86) contrast(1.05)',
-}
-const PLAIN_BAKED = 'sepia(0.45) saturate(1.4) brightness(0.9)'
 
 export default function PizzaPreview({ build, sauce = 'domates', baked = false, doneness = 'ok', spreadFrom = null, className = '' }: Props) {
   // Katmanlar eklenme sırasıyla çizilir: en son serpilen malzeme en üstte görünür.
@@ -46,11 +41,11 @@ export default function PizzaPreview({ build, sauce = 'domates', baked = false, 
   return (
     <div className={`relative aspect-square ${className}`} style={{ filter: baked ? DONENESS_FILTER[doneness] : undefined }}>
       <img
-        src={workshopImage(plainBase ? 'acik-hamur' : baked ? 'pismis-taban' : 'soslu-hamur')}
+        // Pişince taban, kenarları kızarmış ve benekli gerçek bir pişmiş hamur görseline döner.
+        src={workshopImage(plainBase ? (baked ? 'pismis-hamur' : 'acik-hamur') : baked ? 'pismis-taban' : 'soslu-hamur')}
         alt=""
         draggable={false}
         className="absolute inset-0 h-full w-full select-none object-contain"
-        style={{ filter: plainBase ? (baked ? PLAIN_BAKED : undefined) : SAUCE_FILTER[sauce] }}
       />
       {sauceLayer && (
         <img
@@ -58,7 +53,7 @@ export default function PizzaPreview({ build, sauce = 'domates', baked = false, 
           alt=""
           draggable={false}
           className="absolute inset-[10%] h-[80%] w-[80%] select-none object-contain"
-          style={{ filter: baked ? 'brightness(0.92) saturate(1.12) sepia(0.12)' : undefined }}
+          style={{ filter: baked ? 'brightness(0.9) saturate(1.15) sepia(0.15)' : undefined }}
         />
       )}
       {layers.map((topping) => {
@@ -66,14 +61,13 @@ export default function PizzaPreview({ build, sauce = 'domates', baked = false, 
         return (
           <img
             key={topping.id}
-            src={workshopImage(topping.layer)}
+            // Peynir pişince kendi erimiş ve kızarmış görseline döner; diğer malzemeler hafifçe koyulaşır.
+            src={workshopImage(baked && topping.melts ? `${topping.layer}-pismis` : topping.layer)}
             alt=""
             draggable={false}
             className="absolute inset-0 h-full w-full select-none object-contain"
             style={{
-              // Eriyen peynir pişince biraz yayılır ve kızarır; diğerleri hafifçe koyulaşır.
-              transform: baked && topping.melts ? 'scale(1.06)' : undefined,
-              filter: baked ? (topping.melts ? 'sepia(0.35) saturate(1.3) brightness(1.02)' : 'brightness(0.9) saturate(1.1)') : undefined,
+              filter: baked && !topping.melts ? 'brightness(0.86) saturate(1.15) contrast(1.05)' : undefined,
               // Elle bırakılan malzeme, bırakıldığı noktadan dışa doğru serpilir.
               ...(origin
                 ? {

@@ -79,8 +79,8 @@ const photoStyle: CSSProperties = {
  * Zemin: fotoğraftaki taşlarla aynı, kenarları birbirine eklenebilen bir doku. Karolar fotoğraftakilerle aynı boyda
  * görünsün diye bir doku parçası sahne genişliğinin %36'sını kaplar; kenarlara doğru hafifçe kararır.
  */
-const FLOOR_TILE = 42
-const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(20,14,10,0.45) 100%), url(${workshopImage('zemin-tas')}) repeat`
+/** Fırının çevresi: hafif unlu, fırçalanmış çelik bir şef tezgahı. Kenarlara doğru hafifçe kararır. */
+const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 50%, rgba(20,20,24,0.35) 100%), url(${workshopImage('tezgah-celik')}) center / cover no-repeat`
 /** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
 const FORE_WIDTH = 22
 const PEEL_FADE = 'linear-gradient(to bottom, black 62%, transparent 80%)'
@@ -374,8 +374,7 @@ export default function PizzaBuilderPage() {
 
   if (step.id === 'hamur' || step.id === 'sos') {
     const sauceVisible = sauce !== null && sauce !== 'yok'
-    // Tencere yalnızca domates bazlı soslarda görünür; diğer soslar kepçeyle serilmiş gibi yavaşça belirir.
-    const potSauce = sauce === 'domates' || sauce === 'acili'
+    // Domates sosu tencereden, diğer soslar kendi renginde dolu bir kepçeden dökülür.
     stage = (
       <div className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <div className="absolute inset-0" style={sizedStyle}>
@@ -409,9 +408,9 @@ export default function PizzaBuilderPage() {
             className={`pointer-events-none absolute top-1/2 left-1/2 w-[95%] select-none drop-shadow-xl ${rolling ? 'animate-[roll_0.9s_ease-in-out_2]' : '-translate-x-1/2 -translate-y-[84%]'}`}
           />
         )}
-        {pouringSauce && potSauce && (
+        {pouringSauce && sauce && (
           <img
-            src={workshopImage('tencere-sos')}
+            src={workshopImage(sauce === 'domates' ? 'tencere-sos' : `kepce-${sauce}`)}
             alt=""
             className="pointer-events-none absolute -top-[8%] -right-[6%] w-[45%] origin-bottom-left animate-[pour_1.5s_ease-in-out] drop-shadow-xl"
           />
@@ -720,11 +719,11 @@ export default function PizzaBuilderPage() {
       <div
         className="relative flex flex-1 flex-col overflow-hidden bg-cover bg-center"
         // Sahnenin iki yanı da aynı taş zeminle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
-        style={{ background: FLOOR, backgroundSize: `100% 100%, calc(min(100vw, (100vh - 4rem) * ${SCENE_RATIO}) * ${FLOOR_TILE / 100}) auto` }}
+        style={{ background: FLOOR }}
       >
         <h1 className="sr-only">Pizzanı oluştur</h1>
         {/* Kareli mutfak bezleri ekranın sol üst ve sağ alt köşesine serilidir (görsel sağ üst köşe içindir, aynalanır). */}
-        {['top-0 left-0 -scale-x-100', 'right-0 bottom-0 -scale-y-100'].map((corner) => (
+        {['right-0 bottom-0 -scale-y-100'].map((corner) => (
           <img
             key={corner}
             src={workshopImage('bez-kose')}
@@ -737,7 +736,7 @@ export default function PizzaBuilderPage() {
           <div
             ref={ovenRef}
             className="relative w-full overflow-hidden"
-            style={{ aspectRatio: String(SCENE_RATIO), background: FLOOR, backgroundSize: `100% 100%, ${FLOOR_TILE}% auto` }}
+            style={{ aspectRatio: String(SCENE_RATIO) }}
           >
             <img
               src={workshopImage('firin-foto')}

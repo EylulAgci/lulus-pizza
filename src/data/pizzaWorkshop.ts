@@ -5,7 +5,7 @@ export const workshopImage = (name: string) => `/images/atolye/${name}.webp`
 
 export const PIZZA_STEPS: { id: PizzaStep; label: string; title: string; hint: string }[] = [
   { id: 'hamur', label: 'Hamur', title: 'Hamurunu seç', hint: 'Pizzanın boyunu ve hamur tipini seç; fiyat sağdaki fişe hemen yazılır.' },
-  { id: 'sos', label: 'Sos', title: 'Sosunu seç', hint: 'Klasik, acılı ya da sossuz; seçtiğin sos hamura dökülür.' },
+  { id: 'sos', label: 'Sos', title: 'Sosunu seç', hint: 'Sekiz sostan birini seç; tencereden ya da kepçeden hamura dökülür.' },
   { id: 'malzeme', label: 'Malzemeler', title: 'Pizzanı süsle', hint: 'Bir malzemeyi tutup pizzanın üstüne getir ve bırak; bütün pizzaya serpilir. Kaldırmak için tepside tekrar dokun.' },
   { id: 'baharat', label: 'Baharat', title: 'Baharatını serp', hint: 'İstediğin baharatı pizzanın üstüne getir ve bırak. Baharat isteğe bağlıdır; istemezsen fırına götürebilirsin.' },
   { id: 'firin', label: 'Fırın', title: 'Fırın zamanı', hint: 'Pizzan taş fırında pişmeye hazır. Fırına ver düğmesine bas.' },
@@ -47,8 +47,9 @@ export const SAUCES: MenuOption<SauceType>[] = [
 /** Menüden kalkan sossuz seçenek; eski siparişlerin fişinde adı yazsın diye tutulur. */
 const RETIRED_SAUCES: MenuOption<SauceType>[] = [{ id: 'yok', name: 'Sossuz', detail: 'Zeytinyağı sürülür', price: 0 }]
 
-/** Domates dışındaki sosların hamurun üstüne serilen katman görseli. */
+/** Domates sosu dışındaki sosların hamurun üstüne serilen katman görseli. */
 export const SAUCE_LAYERS: Partial<Record<SauceType, string>> = {
+  acili: 'sos-acili',
   barbeku: 'sos-barbeku',
   krema: 'sos-krema',
   besamel: 'sos-besamel',
