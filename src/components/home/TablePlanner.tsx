@@ -81,17 +81,21 @@ export default function TablePlanner() {
       </div>
 
       {/* Büyük yeşil daire: ortada kişi sayısı, çevresinde önerilen pizzalar */}
-      <div className="relative mx-auto aspect-square w-full max-w-md rounded-full bg-leaf/60 shadow-[inset_0_0_0_2.5rem_rgba(114,176,101,0.35)]">
-        <div className="absolute inset-0 grid place-items-center text-center text-flour">
-          <div>
-            <p className="font-script text-2xl font-bold">kişilik sofra</p>
-            <p className="font-hero text-8xl leading-none font-black">{people}</p>
+      {/* Tepeden görülen, kırmızı beyaz karolu örtülü yuvarlak masa; ortada kişi sayısı yazan bir kart durur. */}
+      <div className="relative mx-auto aspect-square w-full max-w-lg">
+        <img src="/images/ana-sayfa/masa.webp" alt="" className="absolute inset-0 h-full w-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)] select-none" />
+        <div className="absolute inset-0 grid place-items-center text-center">
+          <div className="grid aspect-square w-[30%] place-items-center rounded-full bg-flour text-forest shadow-[0_8px_18px_rgba(0,0,0,0.3)]">
+            <div>
+              <p className="font-hero text-6xl leading-none font-black sm:text-7xl">{people}</p>
+              <p className="font-script text-xl font-bold sm:text-2xl">kişilik sofra</p>
+            </div>
           </div>
         </div>
         {/* Her kişi için bir tahta; kişi sayısı arttıkça tahtalar çemberin çevresine eşit aralıklarla dizilir ve küçülür. */}
         {Array.from({ length: people }, (_, index) => {
           const angle = (index / people) * Math.PI * 2 - Math.PI / 2
-          const width = people <= 2 ? 30 : people <= 4 ? 26 : people <= 6 ? 22 : 19
+          const width = people <= 2 ? 27 : people <= 4 ? 24 : people <= 6 ? 21 : 18
           const preset = PRESETS[index % PRESETS.length]
           return (
             <div
@@ -99,8 +103,8 @@ export default function TablePlanner() {
               className="absolute transition-all duration-500 ease-out"
               style={{
                 width: `${width}%`,
-                left: `${50 + Math.cos(angle) * 42 - width / 2}%`,
-                top: `${50 + Math.sin(angle) * 42 - width / 2}%`,
+                left: `${50 + Math.cos(angle) * 33 - width / 2}%`,
+                top: `${50 + Math.sin(angle) * 33 - width / 2}%`,
               }}
             >
               <Plate toppings={presetToppings(preset)} sauce={preset.sauce} className="animate-[float-in_0.4s_ease-out]" />

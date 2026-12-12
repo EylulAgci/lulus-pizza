@@ -23,13 +23,13 @@ export default function ReviewTickets() {
             <li key={review.order} className="relative pt-1" style={{ transform: `rotate(${[-2, 1.5, -1, 2][index]}deg)`, transformOrigin: 'top center' }}>
               {/* Telefonda fişler alt alta dizildiği için her fişin kendi rayı vardır. */}
               {index > 0 && <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)] sm:hidden" />}
-              <img src="/images/ana-sayfa/mandal.webp" alt="" className="absolute -top-2 left-1/2 z-10 h-16 -translate-x-1/2 drop-shadow-md select-none" />
-              <figure className="relative isolate mt-6 px-7 pt-9 pb-14 font-mono text-[15px] text-zinc-800">
+              <img src="/images/ana-sayfa/mandal.webp" alt="" className="absolute -top-5 left-1/2 z-10 h-24 -translate-x-1/2 drop-shadow-[0_4px_4px_rgba(0,0,0,0.35)] select-none" />
+              <figure className="relative isolate mt-6 px-7 pt-14 pb-14 font-mono text-[15px] text-zinc-800">
                 {/* Kağıt ve gölgesi yazıdan ayrı bir katmandadır. */}
                 <img
                   src="/images/ana-sayfa/fis.webp"
                   alt=""
-                  className="absolute inset-0 -z-10 h-full w-full drop-shadow-[0_12px_14px_rgba(28,51,23,0.22)] select-none"
+                  className="absolute inset-0 -z-10 h-full w-full select-none [filter:sepia(0.32)_saturate(1.25)_brightness(0.98)_drop-shadow(0_12px_14px_rgba(28,51,23,0.22))]"
                 />
                 <p className="text-center text-xs tracking-widest text-zinc-500 uppercase">Lulu&apos;s · Sipariş fişi</p>
                 <p className="mt-1 text-center text-[13px] text-zinc-500">{review.order}</p>
