@@ -114,7 +114,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           <p className="-mt-3 text-center font-script text-5xl font-bold text-tomato">Adres notu</p>
         </>
       )}
-      <fieldset disabled={disabled} className="contents">
+      <fieldset disabled={disabled} className="m-0 min-w-0 space-y-4 border-0 p-0">
       {!hideQuantity && (
       <div className="flex items-center justify-between gap-3">
         <span className={paper ? noteLabelClass : 'text-sm font-semibold'} id="order-quantity-label">
