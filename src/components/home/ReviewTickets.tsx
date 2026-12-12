@@ -16,21 +16,20 @@ export default function ReviewTickets() {
       </div>
       <div className="relative mt-12">
         {/* Mutfaktaki paslanmaz çelik sipariş rayı */}
-        <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)]" />
-        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <span aria-hidden="true" className="absolute inset-x-0 top-8 h-3 sm:top-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)]" />
+        {/* Telefonda fişler yan yana dizilir ve parmakla kaydırılır; daha geniş ekranda ızgara olur. */}
+        <ul className="-mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pt-5 pb-6 [scrollbar-width:none] sm:pt-0 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
           {REVIEWS.map((review, index) => (
             <li
               key={review.order}
               // Fiş mandaldan asılıdır: üzerine gelince tepesinden dönerek hafifçe yana sallanır (sırayla sağa, sola).
-              className="relative pt-1 transition-[rotate] duration-700 ease-[cubic-bezier(.34,1.8,.5,1)] [rotate:var(--egim)] hover:[rotate:var(--sallanma)]"
+              className="relative w-[78%] shrink-0 snap-center pt-1 transition-[rotate] sm:w-auto duration-700 ease-[cubic-bezier(.34,1.8,.5,1)] [rotate:var(--egim)] hover:[rotate:var(--sallanma)]"
               style={{
                 transformOrigin: '50% 12px',
                 ['--egim' as string]: `${[-2, 1.5, -1, 2][index]}deg`,
                 ['--sallanma' as string]: `${[-2, 1.5, -1, 2][index] + (index % 2 ? -6 : 6)}deg`,
               }}
             >
-              {/* Telefonda fişler alt alta dizildiği için her fişin kendi rayı vardır. */}
-              {index > 0 && <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)] sm:hidden" />}
               <img src="/images/ana-sayfa/mandal.webp" alt="" className="absolute -top-5 left-1/2 z-10 h-24 -translate-x-1/2 drop-shadow-[0_4px_4px_rgba(0,0,0,0.35)] select-none" />
               <figure className="relative isolate mt-6 px-7 pt-14 pb-12 font-mono text-[15px] text-zinc-800">
                 {/* Kağıt ve gölgesi yazıdan ayrı bir katmandadır. */}

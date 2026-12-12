@@ -1001,7 +1001,7 @@ export default function PizzaBuilderPage() {
   // Altındaki içerik okunabilsin diye zemin rengine doğru hafif bir geçiş vardır.
   const barDock = (
     <div
-      className={`z-30 lg:fixed lg:inset-x-0 lg:bottom-0 lg:m-0 lg:bg-gradient-to-t lg:to-transparent lg:pt-12 ${
+      className={`order-2 z-30 lg:fixed lg:inset-x-0 lg:bottom-0 lg:m-0 lg:bg-gradient-to-t lg:to-transparent lg:pt-12 ${
         dark ? 'lg:from-black/60 lg:via-black/30' : steelCounter ? 'lg:from-[#c4c7ca] lg:via-[#c4c7ca]/80' : 'lg:from-[#e9d6b9] lg:via-[#e9d6b9]/80'
       }`}
     >
@@ -1071,8 +1071,9 @@ export default function PizzaBuilderPage() {
           </div>
           <div className="space-y-4 p-3 lg:contents">
             <div className="lg:absolute lg:top-[13%] lg:left-[1.5%] lg:z-[2] lg:w-[19%]">{tray}</div>
-            <div className="lg:absolute lg:top-[3%] lg:right-[1.5%] lg:z-[2] lg:w-[18vw]">{receipt}</div>
+            {/* Telefonda düğmeler ve adımlar pizzanın hemen altında, sipariş fişi onların altındadır. */}
             {barDock}
+            <div className="lg:absolute lg:top-[3%] lg:right-[1.5%] lg:z-[2] lg:w-[18vw]">{receipt}</div>
           </div>
         </div>
       </div>
@@ -1095,13 +1096,14 @@ export default function PizzaBuilderPage() {
           className="pointer-events-none absolute right-0 bottom-0 w-[min(26vw,24rem)] -scale-y-100 select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]"
         />
       )}
-    <div className="relative mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-[3vw] lg:pb-48">
+    {/* Telefonda sıra: (teslimatta adres notu) → pizza → düğmeler ve adımlar → sepet ve sipariş fişi. */}
+    <div className="relative mx-auto flex flex-col gap-5 px-3 py-5 sm:px-6 lg:block lg:space-y-5 lg:px-[3vw] lg:pb-48">
       <h1 className="sr-only">Pizzanı oluştur</h1>
 
       {/* Geniş ekranda seçenekler ekranın en solunda, sipariş fişi en sağında; sahne kalan alanın tam ortasındadır. */}
       {/* Yan sütunlar eşit genişlikte olduğu için sahne sayfanın tam ortasına düşer. */}
       <div
-        className={`grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:items-start ${step.id === 'teslimat' ? 'lg:grid-cols-[27vw_1fr_27vw]' : 'lg:grid-cols-[21.5vw_1fr_21.5vw]'}`}
+        className={`contents lg:grid lg:min-h-[calc(100vh-17rem)] lg:items-start lg:gap-6 ${step.id === 'teslimat' ? 'lg:grid-cols-[27vw_1fr_27vw]' : 'lg:grid-cols-[21.5vw_1fr_21.5vw]'}`}
       >
         <div
           className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-md lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' || step.id === 'baharat' || step.id === 'sos' ? 'lg:w-[19vw]' : step.id === 'teslimat' ? 'lg:w-full' : 'lg:w-[17vw]'}`}
@@ -1123,6 +1125,7 @@ export default function PizzaBuilderPage() {
         <div className="order-3 min-w-0 lg:sticky lg:top-24 lg:w-[18vw]">
           {receipt}
         </div>
+
       </div>
 
       {barDock}
