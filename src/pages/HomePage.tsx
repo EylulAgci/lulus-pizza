@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
-import BentoGrid from '../components/home/BentoGrid'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import HeroCarousel from '../components/home/HeroCarousel'
 import HowItWorks from '../components/home/HowItWorks'
 import MenuSection from '../components/home/MenuSection'
@@ -17,6 +17,14 @@ const STATS = [
 ]
 
 export default function HomePage() {
+  // Üst menüdeki bölüm bağlantıları (/#menu gibi) sayfayı ilgili bölüme kaydırır.
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
+  }, [hash])
+
   return (
     <div className="overflow-x-clip">
       <HeroCarousel />
@@ -24,10 +32,11 @@ export default function HomePage() {
       {/* Kayan yazı şeridi */}
       <div className="overflow-hidden border-y border-flour/10 bg-forest py-4 text-flour" aria-label={MARQUEE.join(', ')}>
         <div aria-hidden="true" className="flex w-max animate-[marquee_40s_linear_infinite] motion-reduce:animate-none">
+          {/* İki eş yarım; her yarım en geniş ekrandan da uzun olsun diye liste üç kez tekrarlanır. Animasyon tam bir yarım kayınca başa döner ve ek yeri görünmez. */}
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0">
-              {MARQUEE.map((text) => (
-                <span key={text} className="font-hero flex items-center gap-8 pr-8 text-xl italic">
+              {[...MARQUEE, ...MARQUEE, ...MARQUEE].map((text, index) => (
+                <span key={index} className="font-hero flex items-center gap-8 pr-8 text-xl italic">
                   {text}
                   <span className="text-saffron">✱</span>
                 </span>
@@ -65,7 +74,6 @@ export default function HomePage() {
         </dl>
       </section>
 
-      <BentoGrid />
       <MenuSection />
       <HowItWorks />
       <TablePlanner />

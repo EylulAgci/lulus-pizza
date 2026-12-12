@@ -39,7 +39,7 @@ export default function TablePlanner() {
     .join(' + ')
 
   return (
-    <section aria-labelledby="plan-title" className="grid items-center gap-10 overflow-hidden bg-forest px-4 py-16 sm:px-8 lg:grid-cols-2 lg:px-[6vw]">
+    <section id="sofra" aria-labelledby="plan-title" className="scroll-mt-4 grid items-center gap-10 overflow-hidden bg-forest px-4 py-16 sm:px-8 lg:grid-cols-2 lg:px-[6vw]">
       <div>
         <div id="plan-title">
           <SectionTitle number="03" label="Kaç kişisiniz?" accent="kur." dark>
@@ -88,21 +88,22 @@ export default function TablePlanner() {
             <p className="font-hero text-8xl leading-none font-black">{people}</p>
           </div>
         </div>
-        {sizes.map((size, index) => {
-          const angle = (index / sizes.length) * Math.PI * 2 - Math.PI / 3
-          const width = { kucuk: 22, orta: 26, buyuk: 30 }[size]
+        {/* Her kişi için bir tahta; kişi sayısı arttıkça tahtalar çemberin çevresine eşit aralıklarla dizilir ve küçülür. */}
+        {Array.from({ length: people }, (_, index) => {
+          const angle = (index / people) * Math.PI * 2 - Math.PI / 2
+          const width = people <= 2 ? 30 : people <= 4 ? 26 : people <= 6 ? 22 : 19
+          const preset = PRESETS[index % PRESETS.length]
           return (
             <div
-              key={`${people}-${index}`}
-              className="absolute animate-[float-in_0.5s_ease-out]"
+              key={index}
+              className="absolute transition-all duration-500 ease-out"
               style={{
                 width: `${width}%`,
-                left: `${50 + Math.cos(angle) * 40 - width / 2}%`,
-                top: `${50 + Math.sin(angle) * 40 - width / 2}%`,
-                animationDelay: `${index * 80}ms`,
+                left: `${50 + Math.cos(angle) * 42 - width / 2}%`,
+                top: `${50 + Math.sin(angle) * 42 - width / 2}%`,
               }}
             >
-              <Plate toppings={presetToppings(PRESETS[index % PRESETS.length])} sauce={PRESETS[index % PRESETS.length].sauce} />
+              <Plate toppings={presetToppings(preset)} sauce={preset.sauce} className="animate-[float-in_0.4s_ease-out]" />
             </div>
           )
         })}

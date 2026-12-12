@@ -11,7 +11,7 @@ export default function MenuSection() {
   const shown = filter === 'Tümü' ? PRESETS : PRESETS.filter((preset) => preset.tag === filter)
 
   return (
-    <section aria-labelledby="menu-title" className="bg-flour px-4 py-16 sm:px-8 lg:px-[6vw]">
+    <section id="menu" aria-labelledby="menu-title" className="scroll-mt-4 bg-flour px-4 py-16 sm:px-8 lg:px-[6vw]">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 id="menu-title" className="font-hero text-5xl leading-tight font-black tracking-tight text-forest sm:text-6xl">

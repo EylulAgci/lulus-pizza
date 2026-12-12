@@ -10,7 +10,7 @@ const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0
 /** Mutfaktaki sipariş ipi gibi: yorumlar mandallarla asılı fişlerde durur. */
 export default function ReviewTickets() {
   return (
-    <section aria-labelledby="reviews-title" className="bg-flour px-4 py-16 sm:px-8 lg:px-[6vw]">
+    <section id="yorumlar" aria-labelledby="reviews-title" className="scroll-mt-4 bg-flour px-4 py-16 sm:px-8 lg:px-[6vw]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h2 id="reviews-title" className="font-hero text-5xl leading-tight font-black tracking-tight text-forest sm:text-6xl">
           Fırından <span className="font-script text-[1.15em] font-bold text-chili">yorumlar.</span>

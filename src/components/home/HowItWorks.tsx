@@ -18,17 +18,22 @@ const STEPS = [
 
 /** Bir tabak çizgi üzerinde adımdan adıma kayar; tabakta önce hiçbir şey yoktur, sonra hamur, sonunda pişmiş pizza. */
 export default function HowItWorks() {
-  const [step, setStep] = useState(0)
+  // Hiç başa dönmeyen sayaç: adım = sayaç % 3, tur = sayaç / 3. Her turda yeni bir tahta soldan girer,
+  // bir önceki turun tahtası (pişmiş pizza) sağdan çıkar; böylece tahta hiçbir zaman geri kaymaz.
+  const [tick, setTick] = useState(0)
+  const step = tick % STEPS.length
+  const cycle = Math.floor(tick / STEPS.length)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => setStep((current) => (current + 1) % STEPS.length), STEP_MS)
-    return () => window.clearInterval(id)
-  }, [step])
+    const id = window.setTimeout(() => setTick((current) => current + 1), STEP_MS)
+    return () => window.clearTimeout(id)
+  }, [tick])
 
   const pizza = PRESETS[2]
+  const boardClass = 'absolute bottom-0 aspect-square w-[34%] -translate-x-1/2 transition-[left,opacity] duration-700 ease-[cubic-bezier(.6,.05,.25,1)] sm:w-[24%]'
   return (
-    <section aria-labelledby="how-title" className="bg-wheat px-4 py-16 sm:px-8 lg:px-[6vw]">
+    <section id="nasil-calisir" aria-labelledby="how-title" className="scroll-mt-4 overflow-hidden bg-wheat px-4 py-16 sm:px-8 lg:px-[6vw]">
       <div id="how-title">
         <SectionTitle number="02" label="Nasıl çalışır" accent="Sıfır stres." center>
           Üç adım.
@@ -36,34 +41,36 @@ export default function HowItWorks() {
       </div>
 
       <div className="relative mx-auto mt-10 h-48 max-w-5xl sm:h-64">
-        <div
-          className="absolute bottom-0 aspect-square w-[34%] transition-[left] duration-700 ease-[cubic-bezier(.6,.05,.25,1)] sm:w-[24%]"
-          style={{ left: `${[16.67, 50, 83.33][step]}%`, transform: 'translateX(-50%)' }}
-        >
-          {step === 2 ? (
-            <Plate toppings={presetToppings(pizza)} className="h-full w-full animate-[float-in_0.5s_ease-out]" />
-          ) : (
-            // Boş tabak; ikinci adımda üstünde açılmış hamur ve malzemeler durur.
-            <div
-              className="relative h-full w-full rounded-full shadow-[0_18px_40px_rgba(28,51,23,0.35)]"
-              style={{ background: 'radial-gradient(circle at 50% 50%, #f2efe8 0 60%, #e4dfd5 66%, #f5f2ec 70%, #d9d3c8 100%)' }}
-            >
-              {step === 1 && (
-                <>
-                  <img src={workshopImage('acik-hamur')} alt="" className="absolute inset-[9%] h-[82%] w-[82%] animate-[float-in_0.5s_ease-out] object-contain" />
-                  {['mozzarella', 'biber', 'domates-dilim', 'misir'].map((name, index) => (
-                    <img
-                      key={name}
-                      src={workshopImage(name)}
-                      alt=""
-                      className="absolute h-[26%] w-[26%] animate-[float-in_0.6s_ease-out] object-contain drop-shadow"
-                      style={{ left: `${[18, 54, 22, 52][index]}%`, top: `${[20, 18, 52, 54][index]}%`, animationDelay: `${index * 90}ms` }}
-                    />
-                  ))}
-                </>
-              )}
-            </div>
-          )}
+        {/* Bir önceki turun tahtası sağdan çıkıp kaybolur. */}
+        {cycle > 0 && (
+          <div key={cycle - 1} className={boardClass} style={{ left: '125%', opacity: 0 }} aria-hidden="true">
+            <Plate toppings={presetToppings(pizza)} className="h-full w-full" />
+          </div>
+        )}
+        <div key={cycle} className={boardClass} style={{ left: `${[16.67, 50, 83.33][step]}%` }}>
+          <div className="h-full w-full animate-[board-enter_0.7s_cubic-bezier(.6,.05,.25,1)]">
+            {step === 2 ? (
+              <Plate toppings={presetToppings(pizza)} className="h-full w-full animate-[float-in_0.5s_ease-out]" />
+            ) : (
+              // Boş tahta; ikinci adımda üstünde açılmış hamur ve malzemeler durur.
+              <Plate className="h-full w-full">
+                {step === 1 && (
+                  <>
+                    <img src={workshopImage('acik-hamur')} alt="" className="absolute inset-[9%] h-[82%] w-[82%] animate-[float-in_0.5s_ease-out] object-contain" />
+                    {['mozzarella', 'biber', 'domates-dilim', 'misir'].map((name, index) => (
+                      <img
+                        key={name}
+                        src={workshopImage(name)}
+                        alt=""
+                        className="absolute h-[26%] w-[26%] animate-[float-in_0.6s_ease-out] object-contain drop-shadow"
+                        style={{ left: `${[18, 54, 22, 52][index]}%`, top: `${[20, 18, 52, 54][index]}%`, animationDelay: `${index * 90}ms` }}
+                      />
+                    ))}
+                  </>
+                )}
+              </Plate>
+            )}
+          </div>
         </div>
       </div>
       <div className="mx-auto mt-6 h-0.5 max-w-5xl bg-forest/80" />
@@ -73,7 +80,7 @@ export default function HowItWorks() {
           <li key={item.title}>
             <button
               type="button"
-              onClick={() => setStep(index)}
+              onClick={() => setTick(cycle * STEPS.length + index)}
               aria-current={step === index ? 'step' : undefined}
               className={`flex w-full flex-col items-center gap-1 rounded-2xl p-2 text-forest transition ${step === index ? 'opacity-100' : 'opacity-45 hover:opacity-75'}`}
             >

@@ -151,6 +151,10 @@
 .font-hero {
   font-variation-settings: "SOFT" 100;
 }
+/* Yeni tahta soldan kayarak gelir. */
+@keyframes board-enter {
+  from { transform: translateX(-160%); opacity: 0; }
+}
 @keyframes marquee {
   to { transform: translateX(-50%); }
 }

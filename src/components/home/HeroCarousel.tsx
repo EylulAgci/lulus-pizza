@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { formatPrice, pizzaPrice, PRESETS, presetToppings } from '../../data/pizzaWorkshop'
+import { PRESETS, presetToppings } from '../../data/pizzaWorkshop'
 import Plate from './Plate'
 
 const AUTO_MS = 3800
@@ -104,14 +103,6 @@ export default function HeroCarousel() {
         →
       </button>
 
-      {/* Ortadaki pizzanın adı ve fiyatı; tıklanınca oluşturucu bu pizzayla açılır. */}
-      <div aria-live="polite" className="absolute bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full bg-flour/95 py-2 pr-2 pl-5 whitespace-nowrap shadow-lg">
-        <span className="font-hero text-lg font-bold text-forest">{current.name}</span>
-        <span className="text-sm text-forest/70">{formatPrice(pizzaPrice({ ...current, toppings: presetToppings(current) }))}</span>
-        <Link to={`/siparis/olustur?hazir=${current.id}`} className="rounded-full bg-forest px-4 py-2 text-sm font-semibold text-flour transition hover:bg-forest/85">
-          Bununla başla →
-        </Link>
-      </div>
     </section>
   )
 }
