@@ -13,7 +13,6 @@ export default function ReviewTickets() {
         <h2 id="reviews-title" className="font-hero text-5xl leading-tight font-black tracking-tight text-forest sm:text-6xl">
           Fırından <span className="font-script text-[1.15em] font-bold text-chili">yorumlar.</span>
         </h2>
-        <p className="text-base text-forest/60">Örnek müşteri yorumları</p>
       </div>
       <div className="relative mt-12">
         {/* Mutfaktaki paslanmaz çelik sipariş rayı */}
