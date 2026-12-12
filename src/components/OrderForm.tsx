@@ -12,6 +12,10 @@ interface Props {
   cancelLabel?: string
   /** Adet değiştikçe haber verir (ör. yandaki fiş güncellensin diye). */
   onQuantityChange?: (quantity: number) => void
+  /** `note`: çizgili bir not kağıdı gibi görünür, alanlar tek sütundur (pizza oluştururken teslimat adımında). */
+  look?: 'card' | 'note'
+  /** Gönderildikten sonra alanlar kilitlenir. */
+  disabled?: boolean
 }
 
 type Field = 'name' | 'phone' | 'address'
@@ -21,13 +25,22 @@ const MAX_QUANTITY = 10
 const inputClass =
   'w-full rounded-xl border border-line bg-white px-3 py-2 outline-none transition focus:border-tomato focus:ring-2 focus:ring-tomato/20 aria-[invalid=true]:border-tomato'
 const labelClass = 'mb-1 block text-sm font-semibold'
+// Not kağıdında alanlar kutu değil, kağıdın çizgisi üstüne el yazısıyla yazılmış gibidir.
+const noteInputClass =
+  'w-full border-0 border-b-2 border-dashed border-ink/30 bg-transparent px-1 py-0.5 font-script text-2xl leading-tight text-ink outline-none transition placeholder:text-ink/35 focus:border-tomato aria-[invalid=true]:border-tomato'
+const noteLabelClass = 'block text-xs font-bold tracking-wider text-ink/60 uppercase'
+const NOTE_LINES =
+  'repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(70,110,180,0.18) 31px, rgba(70,110,180,0.18) 32px)'
 const stepButton = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-white text-lg font-bold transition hover:border-ink disabled:opacity-40'
 
 /** Telefon numarasındaki rakamlar; boşluk, parantez ve tire yok sayılır. */
 const phoneDigits = (value: string) => value.replace(/\D/g, '')
 
 /** Sipariş verirken ve düzenlerken kullanılan teslimat formu. */
-export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, onCancel, cancelLabel = 'Vazgeç', onQuantityChange }: Props) {
+export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, onCancel, cancelLabel = 'Vazgeç', onQuantityChange, look = 'card', disabled = false }: Props) {
+  const paper = look === 'note'
+  const inputCls = paper ? noteInputClass : inputClass
+  const labelCls = paper ? noteLabelClass : labelClass
   const [quantity, setQuantityState] = useState(initial?.quantity ?? 1)
   const setQuantity = (update: (current: number) => number) => {
     const next = update(quantity)
@@ -73,7 +86,24 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
   })
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="space-y-4 rounded-3xl border border-line bg-paper p-5 shadow-lg">
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className={
+        paper
+          ? 'relative -rotate-1 space-y-3 bg-[#fdf7dc] px-5 pt-9 pb-5 shadow-[0_2px_3px_rgba(0,0,0,0.18),0_14px_24px_rgba(0,0,0,0.28)]'
+          : 'space-y-4 rounded-3xl border border-line bg-paper p-5 shadow-lg'
+      }
+      style={paper ? { backgroundImage: NOTE_LINES } : undefined}
+    >
+      {paper && (
+        <>
+          {/* Kağıdı tezgaha tutturan bant ve el yazısıyla başlık */}
+          <span aria-hidden="true" className="absolute -top-3 left-1/2 h-7 w-28 -translate-x-1/2 rotate-2 bg-[#e2c792]/85 shadow-sm" />
+          <p className="-mt-3 text-center font-script text-3xl font-bold text-tomato">Adres notu</p>
+        </>
+      )}
+      <fieldset disabled={disabled} className="contents">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold" id="order-quantity-label">
           Kaç adet?
@@ -96,16 +126,16 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           : `${BULK_DISCOUNT.minQuantity} ve üzeri pizzada %${BULK_DISCOUNT.rate * 100} indirim.`}
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={paper ? 'space-y-3' : 'grid gap-4 sm:grid-cols-2'}>
         <div>
-          <label htmlFor="order-name" className={labelClass}>
+          <label htmlFor="order-name" className={labelCls}>
             Ad soyad
           </label>
-          <input {...fieldProps('name')} value={name} maxLength={60} autoComplete="name" onChange={(e) => setName(e.target.value)} className={inputClass} />
+          <input {...fieldProps('name')} value={name} maxLength={60} autoComplete="name" onChange={(e) => setName(e.target.value)} className={inputCls} />
           {error('name')}
         </div>
         <div>
-          <label htmlFor="order-phone" className={labelClass}>
+          <label htmlFor="order-phone" className={labelCls}>
             Telefon
           </label>
           <input
@@ -117,13 +147,13 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
             autoComplete="tel"
             placeholder="0532 123 45 67"
             onChange={(e) => setPhone(e.target.value)}
-            className={inputClass}
+            className={inputCls}
           />
           {error('phone')}
         </div>
       </div>
       <div>
-        <label htmlFor="order-address" className={labelClass}>
+        <label htmlFor="order-address" className={labelCls}>
           Adres
         </label>
         <textarea
@@ -134,12 +164,12 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           autoComplete="street-address"
           placeholder="Mahalle, sokak, bina ve daire numarası"
           onChange={(e) => setAddress(e.target.value)}
-          className={`${inputClass} resize-none`}
+          className={`${inputCls} resize-none`}
         />
         {error('address')}
       </div>
       <div>
-        <label htmlFor="order-note" className={labelClass}>
+        <label htmlFor="order-note" className={labelCls}>
           Not <span className="font-normal text-muted">(isteğe bağlı)</span>
         </label>
         <input
@@ -148,7 +178,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           maxLength={120}
           placeholder="Ör. zile basmayın, kapıya bırakın"
           onChange={(e) => setNote(e.target.value)}
-          className={inputClass}
+          className={inputCls}
         />
       </div>
 
@@ -162,6 +192,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
           {submitLabel} · {formatPrice(lineTotal(unitPrice, quantity))}
         </button>
       </div>
+      </fieldset>
     </form>
   )
 }

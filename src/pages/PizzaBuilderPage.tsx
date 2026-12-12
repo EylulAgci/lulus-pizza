@@ -6,7 +6,6 @@ import IngredientTray from '../components/workshop/IngredientTray'
 import { OvenHeat, type OvenMouth } from '../components/workshop/OvenFire'
 import OrderReceipt from '../components/workshop/OrderReceipt'
 import PizzaPreview from '../components/workshop/PizzaPreview'
-import { useToast } from '../context/toastContext'
 import {
   CRUSTS,
   DEFAULT_BAKE,
@@ -39,6 +38,15 @@ const PEEL_OUT_MS = 900
 const BAKE_MS = 5000
 const LOAD_MS = 1800
 const UNLOAD_MS = 1600
+/** Teslimat: pizzanın kutuya girişi, küreğin çekilişi, kapağın kapanışı, notun kutuya uçuşu ve kutunun ayrılışı. */
+const BOX_IN_MS = 1300
+const PEEL_RETRACT_MS = 800
+const LID_MS = 900
+const NOTE_FLY_MS = 900
+const BOX_LEAVE_MS = 1300
+type BoxPhase = 'boxing' | 'closing' | 'ready' | 'sticking' | 'stuck' | 'leaving' | 'done'
+/** Kapak, kutunun üst kenarından menteşelidir (görselde kutu %5 boşlukla başlar). */
+const LID_HINGE = '50% 5%'
 
 /** Fırın sahnesinin oranı (genişlik / yükseklik); konumlar bu kutuya göre % olarak verilir. */
 const SCENE_RATIO = 1.6
@@ -102,12 +110,6 @@ const primaryButton =
   'rounded-full bg-tomato px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-tomato-dark disabled:cursor-not-allowed disabled:bg-tomato/40'
 const secondaryButton = 'rounded-full border border-line bg-paper px-5 py-3 font-semibold transition hover:border-ink disabled:opacity-40'
 
-const DONENESS_MESSAGE = {
-  pale: 'Pizzan az pişmiş, yumuşak kıvamda; istersen fırın adımına dönüp süreyi artırabilirsin.',
-  ok: 'Pizzan tam kıvamında pişti!',
-  burnt: 'Pizzan iyi pişmiş, kenarları kıtır; istersen fırın adımına dönüp süreyi azaltabilirsin.',
-}
-
 /** Sürüklerken görünen şekil: eldivenli bir el, parmaklarının arasında bir tutam malzeme. */
 function HandGhost({ image }: { image: string }) {
   // El görselinde parmak uçları tuvalin yaklaşık %25 sağında ve %42 aşağısında; imleç tam oraya denk gelir.
@@ -143,7 +145,6 @@ function Peel({ className = '', style }: { className?: string; style?: CSSProper
 
 export default function PizzaBuilderPage() {
   const navigate = useNavigate()
-  const { showToast } = useToast()
 
   const [stepIndex, setStepIndex] = useState(0)
   const [message, setMessage] = useState('Hamur merdaneyle açılıyor...')
@@ -172,6 +173,14 @@ export default function PizzaBuilderPage() {
   const [ovenPhase, setOvenPhase] = useState<OvenPhase>('setup')
   const [bakeProgress, setBakeProgress] = useState(0)
   const [quantity, setQuantity] = useState(1)
+  const [boxPhase, setBoxPhase] = useState<BoxPhase>('boxing')
+  const [orderId, setOrderId] = useState<string | null>(null)
+  /** Kutunun kapağına yapışan küçük not: alıcının adı ve adresi. */
+  const [label, setLabel] = useState<{ name: string; address: string } | null>(null)
+  /** Not kağıdının kutuya uçarken aldığı konum. */
+  const [noteFly, setNoteFly] = useState<CSSProperties | null>(null)
+  const noteRef = useRef<HTMLDivElement>(null)
+  const lidRef = useRef<HTMLDivElement>(null)
 
   const pizzaRef = useRef<HTMLDivElement>(null)
   const ovenRef = useRef<HTMLDivElement>(null)
@@ -179,7 +188,8 @@ export default function PizzaBuilderPage() {
 
   const step = PIZZA_STEPS[stepIndex]
   const ovenBusy = ovenPhase === 'loading' || ovenPhase === 'baking' || ovenPhase === 'unloading'
-  const busy = rolling || pouringSauce || peel !== 'none' || ovenBusy
+  const boxBusy = step.id === 'teslimat' && boxPhase !== 'ready' && boxPhase !== 'done'
+  const busy = rolling || pouringSauce || peel !== 'none' || ovenBusy || boxBusy
   const result = doneness(bake)
 
   const pizzaScale = findSize(size).scale
@@ -315,14 +325,40 @@ export default function PizzaBuilderPage() {
     later(() => {
       setOvenPhase('done')
       goTo(PIZZA_STEPS.length - 1)
-      setMessage(DONENESS_MESSAGE[result])
+      startBoxing()
     }, LOAD_MS + BAKE_MS + UNLOAD_MS + 300)
+  }
+
+  // ---- Teslimat: pizza kutuya konur, kapak kapanır, adres notu yazılınca kutuya yapışır ve kutu yola çıkar ----
+
+  function startBoxing() {
+    setBoxPhase('boxing')
+    setMessage('Pizzan kürekle kutuya konuluyor...')
+    later(() => setBoxPhase('closing'), BOX_IN_MS + PEEL_RETRACT_MS)
+    later(() => {
+      setBoxPhase('ready')
+      setMessage('Kutu hazır. Adresini nota yaz ve onayla.')
+    }, BOX_IN_MS + PEEL_RETRACT_MS + LID_MS)
   }
 
   function placeOrder(input: OrderInput) {
     const order = createOrder({ size, crust, sauce: sauceType, toppings, spices, bake }, input)
-    showToast('Siparişin alındı, pizzan hazırlanıyor')
-    navigate(`/siparis/${order.id}`)
+    setOrderId(order.id)
+    setLabel({ name: input.customer.name, address: input.customer.address })
+    setMessage('')
+    // Not kağıdı küçülerek kutunun kapağına uçar.
+    const from = noteRef.current?.getBoundingClientRect()
+    const to = lidRef.current?.getBoundingClientRect()
+    if (from && to) {
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2)
+      const dy = to.top + to.height * 0.55 - (from.top + from.height / 2)
+      const scale = (to.width * 0.4) / from.width
+      setNoteFly({ transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-7deg)`, transition: `transform ${NOTE_FLY_MS}ms cubic-bezier(0.5, 0, 0.3, 1), opacity 200ms ${NOTE_FLY_MS - 150}ms`, opacity: 0, zIndex: 50 })
+    }
+    setBoxPhase('sticking')
+    later(() => setBoxPhase('stuck'), NOTE_FLY_MS - 100)
+    later(() => setBoxPhase('leaving'), NOTE_FLY_MS + 600)
+    later(() => setBoxPhase('done'), NOTE_FLY_MS + 600 + BOX_LEAVE_MS)
   }
 
   function restart() {
@@ -336,6 +372,10 @@ export default function PizzaBuilderPage() {
     setToppings([])
     setSpreadFrom(null)
     setSpices([])
+    setBoxPhase('boxing')
+    setOrderId(null)
+    setLabel(null)
+    setNoteFly(null)
     setPeel('none')
     setOvenPhase('setup')
     setBakeProgress(0)
@@ -484,24 +524,85 @@ export default function PizzaBuilderPage() {
         </button>
       ) : null
   } else if (step.id === 'teslimat') {
-    // Pişmiş pizza solda (telefonda formun üstünde), teslimat formu ortada durur.
+    // Solda (telefonda üstte) adres notu, ortada pizza kutusu. Pizza kürekle kutuya girer, kapak kapanır;
+    // not onaylanınca küçülüp kapağa yapışır, kutu yukarı doğru ekrandan çıkar ve sipariş mesajı belirir.
+    const lidOpen = boxPhase === 'boxing'
     tray = (
-      <div className="mx-auto w-full max-w-xs animate-[float-in_0.6s_ease-out] drop-shadow-[0_16px_24px_rgba(43,33,28,0.3)]">
-        <PizzaPreview build={{ toppings, spices }} sauce={sauceType} baked doneness={result} />
-      </div>
-    )
-    stage = (
-      <div className="mx-auto max-w-xl">
+      <div
+        ref={noteRef}
+        className={`relative transition-opacity duration-500 ${boxPhase === 'boxing' || boxPhase === 'closing' ? 'pointer-events-none opacity-60' : ''} ${
+          boxPhase === 'stuck' || boxPhase === 'leaving' || boxPhase === 'done' ? 'invisible' : ''
+        }`}
+        style={noteFly ?? undefined}
+      >
         <OrderForm
+          look="note"
           unitPrice={pizzaPrice({ size, crust, sauce: sauceType, toppings, spices })}
-          submitLabel="Siparişi ver"
+          submitLabel="Onayla"
           onSubmit={placeOrder}
-          onCancel={restart}
-          cancelLabel="Baştan başla"
           onQuantityChange={setQuantity}
+          disabled={boxPhase !== 'ready'}
         />
       </div>
     )
+    stage =
+      boxPhase === 'done' ? (
+        <div className="mx-auto flex min-h-[min(30rem,calc(100vh-20rem))] max-w-lg animate-[pop-in_0.6s_ease-out] flex-col items-center justify-center text-center">
+          <p className="font-hero text-5xl font-black text-forest sm:text-6xl">Siparişiniz alındı</p>
+          <p className="mt-2 font-script text-5xl font-bold text-tomato sm:text-6xl">Afiyet olsun!</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {orderId && (
+              <button type="button" className={primaryButton} onClick={() => navigate(`/siparis/${orderId}`)}>
+                Siparişimi gör
+              </button>
+            )}
+            <button type="button" className={secondaryButton} onClick={restart}>
+              Yeni pizza oluştur
+            </button>
+          </div>
+        </div>
+      ) : (
+        // Kapak açıkken kutunun üstünde yukarı kalkık durur; yer kalsın diye kutu sahnenin alt kısmındadır.
+        <div className="relative mx-auto w-full max-w-[min(30rem,calc(100vh-22rem))] pt-[18%]" style={{ perspective: '1600px' }}>
+          <div
+            className="relative aspect-square"
+            style={{ animation: boxPhase === 'leaving' ? `box-leave ${BOX_LEAVE_MS}ms cubic-bezier(0.55, 0, 0.75, 0.4) forwards` : undefined, transformStyle: 'preserve-3d' }}
+          >
+            <img src={workshopImage('kutu-acik')} alt="Pizza kutusu" draggable={false} className="absolute inset-0 h-full w-full select-none drop-shadow-[0_18px_22px_rgba(43,33,28,0.35)]" />
+            {/* Pişmiş pizza kutunun içinde; ilk anda kürekle aşağıdan gelir. */}
+            <div className="absolute inset-[12%]" style={{ animation: boxPhase === 'boxing' ? `into-box ${BOX_IN_MS}ms ease-out both` : undefined }}>
+              {boxPhase === 'boxing' && (
+                <div className="absolute inset-0" style={{ animation: `peel-retract ${PEEL_RETRACT_MS}ms ease-in ${BOX_IN_MS}ms forwards` }}>
+                  <Peel />
+                </div>
+              )}
+              <PizzaPreview build={{ toppings, spices }} sauce={sauceType} baked doneness={result} className="relative" />
+            </div>
+            {/* Kapak: dışı kapalı kutunun üstü, içi açıkken görünen yüzü. Üst kenarından menteşeli döner. */}
+            <div
+              ref={lidRef}
+              className="absolute inset-0"
+              style={{ transformOrigin: LID_HINGE, transformStyle: 'preserve-3d', transform: `rotateX(${lidOpen ? 118 : 0}deg)`, transition: `transform ${LID_MS}ms ease-in-out` }}
+            >
+              <img src={workshopImage('kutu-kapali')} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none [backface-visibility:hidden]" />
+              <img
+                src={workshopImage('kutu-kapak-ic')}
+                alt=""
+                draggable={false}
+                className="absolute inset-0 h-full w-full select-none [backface-visibility:hidden]"
+                style={{ transform: 'rotateX(180deg)' }}
+              />
+              {label && (boxPhase === 'stuck' || boxPhase === 'leaving') && (
+                <div className="absolute top-[38%] left-1/2 w-[40%] -translate-x-1/2 -rotate-[7deg] animate-[pop-in_0.35s_ease-out] bg-[#fdf7dc] px-3 pt-3 pb-2 text-center shadow-[0_3px_6px_rgba(0,0,0,0.3)] [backface-visibility:hidden]">
+                  <span aria-hidden="true" className="absolute -top-1.5 left-1/2 h-3 w-12 -translate-x-1/2 rotate-2 bg-[#e2c792]/90" />
+                  <p className="truncate font-script text-xl leading-none font-bold text-tomato">{label.name}</p>
+                  <p className="mt-1 line-clamp-2 font-script text-base leading-tight text-ink">{label.address}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )
   } else {
     // Fırın yukarıdan görünür. Pizza önde küreğin üstünde durur; "Tamam" denince kürek pizzayı ağızdan kubbenin
     // altına sürer ve geri gelir. Pişince kürek pizzayı geri alır.
@@ -582,7 +683,8 @@ export default function PizzaBuilderPage() {
   ) : null
 
   // Daha önce geçilen bir adıma dönülebilir; fırın yeniden ayara hazırlanır, pizza tekrar pişirilir.
-  const canJumpTo = (index: number) => !busy && index < stepIndex
+  // Sipariş verildikten sonra geri dönülmez; yeni pizza için baştan başlanır.
+  const canJumpTo = (index: number) => !busy && !orderId && index < stepIndex
   function jumpTo(index: number) {
     if (!canJumpTo(index)) return
     setOvenPhase('setup')
@@ -598,12 +700,12 @@ export default function PizzaBuilderPage() {
   const softTone = dark ? 'text-cream/85' : 'text-ink/70'
   const bottomBar = (
     <div className={`flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8 ${textTone}`}>
-      <div className="lg:w-64 lg:shrink-0">
-        <h2 id="step-title" className="text-xl font-bold">
+      <div className="lg:w-44 lg:shrink-0">
+        {/* Adımın başlığı ekranda yazmaz; ekran okuyucular için durur. */}
+        <h2 id="step-title" className="sr-only">
           {step.title}
         </h2>
-        <p className={`mt-1 text-sm ${softTone}`}>{step.hint}</p>
-        <p className="mt-2 flex gap-4 text-xs">
+        <p className="flex gap-4 text-sm">
           <Link to="/" className={`font-medium hover:underline ${softTone}`}>
             ← Ana sayfa
           </Link>
@@ -781,14 +883,14 @@ export default function PizzaBuilderPage() {
       {/* Yan sütunlar eşit genişlikte olduğu için sahne sayfanın tam ortasına düşer. */}
       <div className="grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:grid-cols-[21.5vw_1fr_21.5vw] lg:items-start">
         <div
-          className={`hidden min-w-0 lg:order-1 lg:block ${step.id === 'malzeme' ? 'lg:w-[19vw]' : step.id === 'baharat' ? 'lg:w-[min(17vw,calc((100vh-20rem)*0.45))]' : 'lg:w-[17vw]'}`}
+          className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-sm lg:w-[19vw] lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' ? 'lg:w-[19vw]' : step.id === 'baharat' ? 'lg:w-[min(17vw,calc((100vh-20rem)*0.45))]' : 'lg:w-[17vw]'}`}
         >
           {tray}
         </div>
 
         <section className="order-1 min-w-0 space-y-4 lg:order-2 lg:self-center" aria-labelledby="step-title">
           {/* Telefonda tepsi, sürükleme mesafesi kısa olsun diye sahnenin hemen üstünde durur. */}
-          {tray && <div className="lg:hidden">{tray}</div>}
+          {tray && step.id !== 'teslimat' && <div className="lg:hidden">{tray}</div>}
 
           <div className="relative px-2 py-2 sm:px-6">{stage}</div>
 

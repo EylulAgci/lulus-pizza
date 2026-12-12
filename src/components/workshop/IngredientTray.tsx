@@ -49,7 +49,8 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
         >
           {title}
         </h2>
-        <ul className="-mx-1 flex gap-x-3 gap-y-4 overflow-x-auto px-1 pb-3 lg:grid lg:max-h-[calc(100vh-22rem)] lg:grid-cols-2 lg:overflow-x-visible lg:overflow-y-auto lg:pt-1 lg:pr-2 lg:[scrollbar-width:thin]">
+        {/* Kaydırma çubuğu görünmez; liste parmakla ya da fare tekerleğiyle kaydırılır. */}
+        <ul className="-mx-1 flex gap-x-3 gap-y-5 overflow-x-auto px-1 pb-3 [scrollbar-width:none] lg:grid lg:max-h-[calc(100vh-22rem)] lg:grid-cols-2 lg:overflow-x-visible lg:overflow-y-auto lg:pt-1 [&::-webkit-scrollbar]:hidden">
           {items.map((item) => {
             const isSelected = selected.includes(item.id)
             return (
@@ -62,7 +63,7 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
                   ghost={ghost?.(item)}
                   onRelease={(point) => onAdd(item.id, point)}
                 >
-                  <span className="relative block cursor-grab pb-3 transition hover:-translate-y-0.5 active:cursor-grabbing">
+                  <span className="relative block cursor-grab pb-4 transition hover:-translate-y-0.5 active:cursor-grabbing">
                     <img
                       src={workshopImage(container(item.id))}
                       alt=""
@@ -70,7 +71,7 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
                       className={`block aspect-square w-full select-none object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)] ${isSelected ? 'rounded-xl ring-3 ring-basil' : ''}`}
                     />
                     {item.price !== undefined && (
-                      <span className="absolute top-1.5 left-1.5 rounded-full bg-ink/80 px-1.5 py-0.5 text-[10.5px] font-bold text-cream shadow">{formatPrice(item.price)}</span>
+                      <span className="absolute top-1 left-1 rounded-full bg-ink/85 px-2 py-0.5 text-[13px] font-bold text-cream shadow">{formatPrice(item.price)}</span>
                     )}
                     <span
                       aria-hidden="true"
@@ -80,9 +81,10 @@ export default function IngredientTray({ title, items, onAdd, disabled, selected
                     >
                       {isSelected ? check : '+'}
                     </span>
+                    {/* Malzemenin adı da başlık gibi yırtık kenarlı bir kağıt şeride yazılıdır. */}
                     <span
-                      title={item.name}
-                      className="absolute bottom-0 left-1/2 max-w-full -translate-x-1/2 truncate rounded-full bg-white px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-ink shadow"
+                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 -rotate-1 bg-[#f6eedb] px-3 pt-0.5 pb-1 font-script text-xl leading-none font-bold whitespace-nowrap text-ink shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                      style={{ clipPath: TORN_STRIP }}
                     >
                       {item.name}
                     </span>

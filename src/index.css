@@ -158,3 +158,16 @@
 @keyframes marquee {
   to { transform: translateX(-50%); }
 }
+
+/* Teslimat: pizza küreğin üstünde aşağıdan kutuya girer, kürek geri çekilir, kutu yukarı uçar. */
+@keyframes into-box {
+  from { transform: translateY(125%); }
+}
+@keyframes peel-retract {
+  to { transform: translateY(130%); opacity: 0; }
+}
+@keyframes box-leave {
+  0% { transform: translateY(0) rotate(0deg); }
+  15% { transform: translateY(4%) rotate(1deg); }
+  100% { transform: translateY(-170vh) rotate(-8deg); }
+}
