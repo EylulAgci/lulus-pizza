@@ -457,7 +457,7 @@ export default function PizzaBuilderPage() {
           selected={toppings.map((item) => item.toppingId)}
           disabled={peel !== 'none'}
           ghost={(item) => <HandGhost image={item.image} />}
-          metal
+          pans
           onAdd={addTopping}
         />
       ) : (
@@ -781,7 +781,7 @@ export default function PizzaBuilderPage() {
       {/* Yan sütunlar eşit genişlikte olduğu için sahne sayfanın tam ortasına düşer. */}
       <div className="grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:grid-cols-[21.5vw_1fr_21.5vw] lg:items-start">
         <div
-          className={`hidden min-w-0 lg:order-1 lg:block ${step.id === 'malzeme' ? 'lg:w-[21vw]' : step.id === 'baharat' ? 'lg:w-[min(17vw,calc((100vh-20rem)*0.45))]' : 'lg:w-[17vw]'}`}
+          className={`hidden min-w-0 lg:order-1 lg:block ${step.id === 'malzeme' ? 'lg:w-[19vw]' : step.id === 'baharat' ? 'lg:w-[min(17vw,calc((100vh-20rem)*0.45))]' : 'lg:w-[17vw]'}`}
         >
           {tray}
         </div>

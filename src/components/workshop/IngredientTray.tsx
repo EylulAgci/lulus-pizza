@@ -23,7 +23,13 @@ interface Props {
   metal?: boolean
   /** Bölmede görünen kabın görseli; verilmezse malzemenin çelik haznesi kullanılır. */
   container?: (id: string) => string
+  /** Tepsi yoktur: çelik kaplar doğrudan tezgahın üstünde iki sütun halinde durur, başlık kağıt bir etikettir. */
+  pans?: boolean
 }
+
+/** Kağıt şeridin iki ucu yırtık gibi tırtıklıdır. */
+const TORN_STRIP =
+  'polygon(0 8%, 3% 0, 97% 4%, 100% 0, 98.5% 22%, 100% 40%, 98% 58%, 100% 78%, 98.5% 100%, 2% 96%, 0 100%, 1.5% 80%, 0 62%, 2% 44%, 0 26%)'
 
 /** Sol taraftaki malzeme tepsisi. Telefonda yatay kayan bir şerit olur. */
 const check = (
@@ -32,7 +38,64 @@ const check = (
   </svg>
 )
 
-export default function IngredientTray({ title, items, onAdd, disabled, selected = [], ghost, metal = false, container = (id) => `hazne-${id}` }: Props) {
+export default function IngredientTray({ title, items, onAdd, disabled, selected = [], ghost, metal = false, container = (id) => `hazne-${id}`, pans = false }: Props) {
+  if (pans) {
+    return (
+      <section aria-label={title}>
+        {/* Başlık, tezgaha yapıştırılmış yırtık kenarlı bir kağıt şerittir; üstüne elle yazılmış gibi durur. */}
+        <h2
+          className="relative mx-auto mb-4 w-fit -rotate-2 bg-[#f6eedb] px-8 pt-1 pb-1.5 font-script text-[2rem] leading-none font-bold text-ink shadow-[0_3px_6px_rgba(0,0,0,0.28)]"
+          style={{ clipPath: TORN_STRIP }}
+        >
+          {title}
+        </h2>
+        <ul className="-mx-1 flex gap-x-3 gap-y-4 overflow-x-auto px-1 pb-3 lg:grid lg:max-h-[calc(100vh-22rem)] lg:grid-cols-2 lg:overflow-x-visible lg:overflow-y-auto lg:pt-1 lg:pr-2 lg:[scrollbar-width:thin]">
+          {items.map((item) => {
+            const isSelected = selected.includes(item.id)
+            return (
+              <li key={item.id} className="w-28 shrink-0 lg:w-auto">
+                <DraggableItem
+                  label={`${item.name} ekle`}
+                  image={workshopImage(item.image)}
+                  disabled={disabled}
+                  pressed={selected.length ? isSelected : undefined}
+                  ghost={ghost?.(item)}
+                  onRelease={(point) => onAdd(item.id, point)}
+                >
+                  <span className="relative block cursor-grab pb-3 transition hover:-translate-y-0.5 active:cursor-grabbing">
+                    <img
+                      src={workshopImage(container(item.id))}
+                      alt=""
+                      draggable={false}
+                      className={`block aspect-square w-full select-none object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)] ${isSelected ? 'rounded-xl ring-3 ring-basil' : ''}`}
+                    />
+                    {item.price !== undefined && (
+                      <span className="absolute top-1.5 left-1.5 rounded-full bg-ink/80 px-1.5 py-0.5 text-[10.5px] font-bold text-cream shadow">{formatPrice(item.price)}</span>
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-full text-base leading-none font-bold shadow ${
+                        isSelected ? 'bg-basil text-white' : 'bg-white/95 text-ink'
+                      }`}
+                    >
+                      {isSelected ? check : '+'}
+                    </span>
+                    <span
+                      title={item.name}
+                      className="absolute bottom-0 left-1/2 max-w-full -translate-x-1/2 truncate rounded-full bg-white px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-ink shadow"
+                    >
+                      {item.name}
+                    </span>
+                  </span>
+                </DraggableItem>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    )
+  }
+
   if (metal) {
     // Pizzacılardaki gibi çelik, bölmeli bir malzeme tepsisi: her bölmede bir malzeme, köşesinde ekleme işareti, altında adı.
     return (
