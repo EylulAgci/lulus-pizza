@@ -197,7 +197,7 @@ export default function OrderForm({ initial, unitPrice, submitLabel, onSubmit, o
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+      <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         {onCancel && (
           <button type="button" onClick={onCancel} className="rounded-full border border-line px-5 py-3 font-semibold transition hover:border-ink">
             {cancelLabel}
