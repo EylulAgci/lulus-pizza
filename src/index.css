@@ -146,6 +146,11 @@
   0%, 45% { transform: var(--mouth); }
   100% { transform: var(--fore); }
 }
+/* Fırından çıkan pizza küreğiyle birlikte ekranın altına doğru kayıp kaybolur. */
+@keyframes drop-away {
+  from { transform: var(--fore); }
+  to { transform: var(--fore) translateY(160%); opacity: 0; }
+}
 
 /* Ana sayfa */
 .font-hero {

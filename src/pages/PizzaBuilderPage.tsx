@@ -29,7 +29,7 @@ import { createOrder } from '../services/orderStorage'
 
 type Point = { x: number; y: number } | null
 /** Fırın adımının aşamaları: ayar, küreğe alıp fırına koyma, pişme, küreğe alıp çıkarma, bitti. */
-type OvenPhase = 'setup' | 'loading' | 'baking' | 'unloading' | 'done'
+type OvenPhase = 'setup' | 'loading' | 'baking' | 'unloading' | 'leaving' | 'done'
 
 const ROLL_MS = 1800
 const SAUCE_POUR_MS = 1500
@@ -38,6 +38,8 @@ const PEEL_OUT_MS = 900
 const BAKE_MS = 5000
 const LOAD_MS = 1800
 const UNLOAD_MS = 1600
+/** Fırından çıkan pizza küreğiyle birlikte aşağı kayıp sahneden çıkar. */
+const OVEN_LEAVE_MS = 900
 /** Teslimat: pizzanın kutuya girişi, küreğin çekilişi, kapağın kapanışı, notun kutuya uçuşu ve kutunun ayrılışı. */
 const BOX_IN_MS = 1300
 const PEEL_RETRACT_MS = 800
@@ -187,7 +189,7 @@ export default function PizzaBuilderPage() {
   const timers = useRef<number[]>([])
 
   const step = PIZZA_STEPS[stepIndex]
-  const ovenBusy = ovenPhase === 'loading' || ovenPhase === 'baking' || ovenPhase === 'unloading'
+  const ovenBusy = ovenPhase === 'loading' || ovenPhase === 'baking' || ovenPhase === 'unloading' || ovenPhase === 'leaving'
   const boxBusy = step.id === 'teslimat' && boxPhase !== 'ready' && boxPhase !== 'done'
   const busy = rolling || pouringSauce || peel !== 'none' || ovenBusy || boxBusy
   const result = doneness(bake)
@@ -323,10 +325,14 @@ export default function PizzaBuilderPage() {
       setMessage('Kürekle fırından çıkarılıyor...')
     }, LOAD_MS + BAKE_MS)
     later(() => {
+      setOvenPhase('leaving')
+      setMessage('')
+    }, LOAD_MS + BAKE_MS + UNLOAD_MS + 200)
+    later(() => {
       setOvenPhase('done')
       goTo(PIZZA_STEPS.length - 1)
       startBoxing()
-    }, LOAD_MS + BAKE_MS + UNLOAD_MS + 300)
+    }, LOAD_MS + BAKE_MS + UNLOAD_MS + 200 + OVEN_LEAVE_MS)
   }
 
   // ---- Teslimat: pizza kutuya konur, kapak kapanır, adres notu yazılınca kutuya yapışır ve kutu yola çıkar ----
@@ -350,9 +356,10 @@ export default function PizzaBuilderPage() {
     const from = noteRef.current?.getBoundingClientRect()
     const to = lidRef.current?.getBoundingClientRect()
     if (from && to) {
-      const dx = to.left + to.width / 2 - (from.left + from.width / 2)
-      const dy = to.top + to.height * 0.55 - (from.top + from.height / 2)
-      const scale = (to.width * 0.4) / from.width
+      // Not, kapaktaki baskının boş kalan sağ alt kısmına yapışır.
+      const dx = to.left + to.width * 0.63 - (from.left + from.width / 2)
+      const dy = to.top + to.height * 0.7 - (from.top + from.height / 2)
+      const scale = (to.width * 0.34) / from.width
       setNoteFly({ transform: `translate(${dx}px, ${dy}px) scale(${scale}) rotate(-7deg)`, transition: `transform ${NOTE_FLY_MS}ms cubic-bezier(0.5, 0, 0.3, 1), opacity 200ms ${NOTE_FLY_MS - 150}ms`, opacity: 0, zIndex: 50 })
     }
     setBoxPhase('sticking')
@@ -419,7 +426,7 @@ export default function PizzaBuilderPage() {
       <div className="relative mx-auto aspect-square w-full max-w-xl lg:max-w-[min(36rem,calc(100vh-17rem))]">
         <div className="absolute inset-0" style={sizedStyle}>
           <img
-            src={workshopImage('acik-hamur')}
+            src={workshopImage('hamur-foto')}
             alt={rolled ? `${findSize(size).name} boy açılmış pizza hamuru` : ''}
             draggable={false}
             className={`absolute inset-0 h-full w-full select-none object-contain transition-all duration-[1600ms] ease-out ${rolled || rolling ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}`}
@@ -463,8 +470,8 @@ export default function PizzaBuilderPage() {
           title="Hamurun"
           disabled={rolling}
           groups={[
-            { title: 'Boy', options: SIZES, value: size, onChange: (id) => setSize(id as PizzaSize) },
-            { title: 'Hamur tipi', options: CRUSTS, value: crust, onChange: (id) => setCrust(id as CrustType) },
+            { title: 'Boy', options: SIZES, value: size, onChange: (id) => setSize(id as PizzaSize), look: 'sizes' },
+            { title: 'Hamur tipi', options: CRUSTS, value: crust, onChange: (id) => setCrust(id as CrustType), look: 'slices' },
           ]}
         />
       ) : (
@@ -507,7 +514,7 @@ export default function PizzaBuilderPage() {
           selected={spices}
           disabled={peel !== 'none'}
           ghost={(item) => <HandGhost image={item.image} />}
-          metal
+          pans
           container={(id) => `baharat-${id}`}
           onAdd={addSpice}
         />
@@ -593,7 +600,7 @@ export default function PizzaBuilderPage() {
                 style={{ transform: 'rotateX(180deg)' }}
               />
               {label && (boxPhase === 'stuck' || boxPhase === 'leaving') && (
-                <div className="absolute top-[38%] left-1/2 w-[40%] -translate-x-1/2 -rotate-[7deg] animate-[pop-in_0.35s_ease-out] bg-[#fdf7dc] px-3 pt-3 pb-2 text-center shadow-[0_3px_6px_rgba(0,0,0,0.3)] [backface-visibility:hidden]">
+                <div className="absolute top-[62%] left-[63%] w-[34%] -translate-x-1/2 -rotate-[7deg] animate-[pop-in_0.35s_ease-out] bg-[#fdf7dc] px-3 pt-3 pb-2 text-center shadow-[0_3px_6px_rgba(0,0,0,0.3)] [backface-visibility:hidden]">
                   <span aria-hidden="true" className="absolute -top-1.5 left-1/2 h-3 w-12 -translate-x-1/2 rotate-2 bg-[#e2c792]/90" />
                   <p className="truncate font-script text-xl leading-none font-bold text-tomato">{label.name}</p>
                   <p className="mt-1 line-clamp-2 font-script text-base leading-tight text-ink">{label.address}</p>
@@ -613,9 +620,15 @@ export default function PizzaBuilderPage() {
           ? 'peel-back 900ms ease-in-out forwards'
           : ovenPhase === 'unloading'
             ? `peel-fetch ${UNLOAD_MS}ms ease-in-out forwards`
-            : undefined
+            : ovenPhase === 'leaving'
+              ? `drop-away ${OVEN_LEAVE_MS}ms ease-in forwards`
+              : undefined
     const pizzaAnimation =
-      ovenPhase === 'loading' ? `pizza-in ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading' ? `pizza-out ${UNLOAD_MS}ms ease-in-out forwards` : undefined
+      ovenPhase === 'loading' ? `pizza-in ${LOAD_MS}ms ease-in-out forwards` : ovenPhase === 'unloading'
+        ? `pizza-out ${UNLOAD_MS}ms ease-in-out forwards`
+        : ovenPhase === 'leaving'
+          ? `drop-away ${OVEN_LEAVE_MS}ms ease-in forwards`
+          : undefined
     const foreBox: CSSProperties = {
       left: `${50 - FORE_WIDTH / 2}%`,
       top: `${FORE_CENTER_Y - (FORE_WIDTH * SCENE_RATIO) / 2}%`,
@@ -633,7 +646,7 @@ export default function PizzaBuilderPage() {
         >
           <PizzaPreview build={{ toppings, spices }} sauce={sauceType} />
           {/* Pişme ilerledikçe pişmiş hali yavaş yavaş belirir; fırından çıkarken pişmiş haliyle görünür. */}
-          <div className="absolute inset-0" style={{ opacity: ovenPhase === 'unloading' ? 1 : bakeProgress }}>
+          <div className="absolute inset-0" style={{ opacity: ovenPhase === 'unloading' || ovenPhase === 'leaving' ? 1 : bakeProgress }}>
             <PizzaPreview build={{ toppings, spices }} sauce={sauceType} baked doneness={result} />
           </div>
         </div>
@@ -883,7 +896,7 @@ export default function PizzaBuilderPage() {
       {/* Yan sütunlar eşit genişlikte olduğu için sahne sayfanın tam ortasına düşer. */}
       <div className="grid gap-6 lg:min-h-[calc(100vh-17rem)] lg:grid-cols-[21.5vw_1fr_21.5vw] lg:items-start">
         <div
-          className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-sm lg:w-[19vw] lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' ? 'lg:w-[19vw]' : step.id === 'baharat' ? 'lg:w-[min(17vw,calc((100vh-20rem)*0.45))]' : 'lg:w-[17vw]'}`}
+          className={`min-w-0 lg:order-1 lg:block ${step.id === 'teslimat' ? 'mx-auto block w-full max-w-sm lg:w-[19vw] lg:max-w-none' : 'hidden'} ${step.id === 'malzeme' || step.id === 'baharat' ? 'lg:w-[19vw]' : 'lg:w-[17vw]'}`}
         >
           {tray}
         </div>

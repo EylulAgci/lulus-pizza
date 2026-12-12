@@ -91,12 +91,7 @@ export default function OrderReceipt({ size, crust, sauce, toppings, spices = []
                 return (
                   <li key={row.id} className={rowLine}>
                     {topping && <img src={workshopImage(topping.image)} alt="" className="h-7 w-7 shrink-0 object-contain drop-shadow-sm" />}
-                    <span className="min-w-0 flex-1">
-                      {row.name}
-                      <span className="block text-[11px] text-ink/60">
-                        {row.count} {row.unit}
-                      </span>
-                    </span>
+                    <span className="min-w-0 flex-1">{row.name}</span>
                     <span className="whitespace-nowrap font-semibold">{formatPrice(row.price)}</span>
                     {onRemoveTopping && (
                       <button type="button" className={smallButton} onClick={() => onRemoveTopping(row.id)} aria-label={`${row.name} malzemesini kaldır`}>
@@ -117,10 +112,7 @@ export default function OrderReceipt({ size, crust, sauce, toppings, spices = []
               {spiceRows.map((spice) => (
                 <li key={spice.id} className={rowLine}>
                   <img src={workshopImage(spice.image)} alt="" className="h-7 w-7 shrink-0 object-contain drop-shadow-sm" />
-                  <span className="min-w-0 flex-1">
-                    {spice.name}
-                    <span className="block text-[11px] text-ink/60">1 {spice.unit}</span>
-                  </span>
+                  <span className="min-w-0 flex-1">{spice.name}</span>
                   <span className="whitespace-nowrap font-semibold">{formatPrice(spice.price)}</span>
                   {onRemoveSpice && (
                     <button type="button" className={smallButton} onClick={() => onRemoveSpice(spice.id)} aria-label={`${spice.name} baharatını kaldır`}>

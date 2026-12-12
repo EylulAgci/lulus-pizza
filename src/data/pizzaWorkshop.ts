@@ -18,6 +18,8 @@ export interface MenuOption<T extends string> {
   name: string
   detail: string
   price: number
+  /** Seçenek kartında gösterilen görsel (atölye görsel adı). */
+  image?: string
 }
 
 /** Pizzanın boyu; taban fiyatı boya göre belirlenir. `scale` hamurun sahnedeki büyüklüğüdür. */
@@ -28,9 +30,9 @@ export const SIZES: (MenuOption<PizzaSize> & { scale: number })[] = [
 ]
 
 export const CRUSTS: MenuOption<CrustType>[] = [
-  { id: 'ince', name: 'İnce hamur', detail: 'Çıtır ve hafif', price: 0 },
-  { id: 'klasik', name: 'Klasik hamur', detail: 'Yumuşak, İtalyan usulü', price: 0 },
-  { id: 'kalin', name: 'Kalın kenar', detail: 'Kenarları kabarık', price: 40 },
+  { id: 'ince', name: 'İnce hamur', detail: 'Çıtır ve hafif', price: 0, image: 'dilim-ince' },
+  { id: 'klasik', name: 'Normal hamur', detail: 'Yumuşak, İtalyan usulü', price: 0, image: 'dilim-klasik' },
+  { id: 'kalin', name: 'Kalın hamur', detail: 'Kenarları kabarık', price: 40, image: 'dilim-kalin' },
 ]
 
 export const SAUCES: MenuOption<SauceType>[] = [

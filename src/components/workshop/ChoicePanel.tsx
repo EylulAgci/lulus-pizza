@@ -1,12 +1,17 @@
 import { useId } from 'react'
-import { formatPrice, type MenuOption } from '../../data/pizzaWorkshop'
+import { formatPrice, workshopImage, type MenuOption } from '../../data/pizzaWorkshop'
 
 export interface ChoiceGroup {
   title: string
   options: MenuOption<string>[]
   value: string | null
   onChange: (id: string) => void
+  /** `sizes`: seçenekler yan yana, her birinde boyuna göre büyüyen hamur fotoğrafı; `slices`: her seçenekte hamurun yandan görünüşü. */
+  look?: 'list' | 'sizes' | 'slices'
 }
+
+/** Boy seçeneklerinde hamur fotoğrafı bu oranlarda küçülür (büyük boy kutuyu doldurur). */
+const SIZE_SCALE: Record<string, number> = { kucuk: 0.66, orta: 0.83, buyuk: 1 }
 
 interface Props {
   title: string
@@ -25,10 +30,48 @@ export default function ChoicePanel({ title, groups, disabled = false }: Props) 
         {groups.map((group) => (
           <fieldset key={group.title} disabled={disabled}>
             <legend className="mb-2 text-xs font-bold tracking-wide text-muted uppercase">{group.title}</legend>
-            {/* Telefonda seçenekler yan yana üç kutu, geniş ekranda alt alta satırlardır. */}
-            <div className="grid grid-cols-3 gap-2 lg:grid-cols-1">
+            {/* Telefonda seçenekler yan yana üç kutu, geniş ekranda alt alta satırlardır; boylar her ekranda yan yanadır. */}
+            <div className={`grid grid-cols-3 gap-2 ${group.look === 'sizes' ? '' : 'lg:grid-cols-1'}`}>
               {group.options.map((option) => {
                 const checked = group.value === option.id
+                if (group.look === 'sizes' || group.look === 'slices') {
+                  const sizes = group.look === 'sizes'
+                  return (
+                    <label
+                      key={option.id}
+                      className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border bg-white px-2 pt-2 pb-2.5 text-center transition hover:border-tomato has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-tomato/40 ${
+                        checked ? 'border-tomato ring-2 ring-tomato/25' : 'border-line'
+                      } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`${id}-${group.title}`}
+                        value={option.id}
+                        checked={checked}
+                        onChange={() => group.onChange(option.id)}
+                        className="sr-only"
+                      />
+                      {sizes ? (
+                        <span className="grid aspect-square w-full place-items-center">
+                          <img
+                            src={workshopImage('hamur-foto')}
+                            alt=""
+                            draggable={false}
+                            className="select-none drop-shadow-[0_3px_4px_rgba(0,0,0,0.25)]"
+                            style={{ width: `${(SIZE_SCALE[option.id] ?? 1) * 100}%` }}
+                          />
+                        </span>
+                      ) : (
+                        // Dilimler aynı genişlikte, alta hizalıdır; hamurun kalınlığı yükseklik farkından görülür.
+                        <span className="flex aspect-[3.6] w-full items-end">
+                          {option.image && <img src={workshopImage(option.image)} alt="" draggable={false} className="w-full select-none" />}
+                        </span>
+                      )}
+                      <span className="block text-sm leading-tight font-semibold lg:text-base">{option.name}</span>
+                      <span className="whitespace-nowrap text-sm font-bold">{option.price === 0 ? 'dahil' : formatPrice(option.price)}</span>
+                    </label>
+                  )
+                }
                 return (
                   <label
                     key={option.id}
