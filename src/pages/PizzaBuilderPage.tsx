@@ -31,7 +31,7 @@ import {
 } from '../data/pizzaWorkshop'
 import type { CrustType, OrderInput, PizzaSize, SauceType } from '../interfaces/order'
 import type { PlacedTopping } from '../interfaces/workshop'
-import { getBasket, getCustomerDraft, saveCustomerDraft, useBasket, type BasketItem } from '../services/basketStorage'
+import { getBasket, getCustomerDraft, saveBasket, saveCustomerDraft, useBasket, type BasketItem } from '../services/basketStorage'
 import { createGroupOrder } from '../services/orderStorage'
 
 type Point = { x: number; y: number } | null
@@ -371,6 +371,25 @@ export default function PizzaBuilderPage() {
 
   /** Şu anki pizzayı sepete koyar; düzenlenen bir pizzaysa sepetteki yerine geri konur. */
   const withCurrent = (list: BasketItem[]) => (editIndex === null ? [...list, currentItem()] : list.map((item, index) => (index === editIndex ? currentItem() : item)))
+
+  // Sipariş verilmeden sayfadan çıkılırsa (başka sayfaya geçmek ya da sekmeyi kapatmak) tasarlanan pizza kaybolmaz,
+  // sepete kaydedilir. Malzeme adımına gelinmiş ve en az bir malzeme serpilmiş olmalıdır; düzenlenen pizza yerine geri konur.
+  const leaveSave = useRef<() => void>(() => {})
+  // Her çizimden sonra en güncel seçimlerle yenilenir.
+  useEffect(() => {
+    leaveSave.current = () => {
+      if (orderId || stepIndex < PIZZA_STEPS.findIndex((item) => item.id === 'malzeme') || sauce === null || toppings.length === 0) return
+      saveBasket(withCurrent(getBasket()))
+    }
+  })
+  useEffect(() => {
+    const save = () => leaveSave.current()
+    window.addEventListener('pagehide', save)
+    return () => {
+      window.removeEventListener('pagehide', save)
+      save()
+    }
+  }, [])
 
   function addAnotherPizza() {
     setBasket(withCurrent(basket))
@@ -759,21 +778,8 @@ export default function PizzaBuilderPage() {
     )
   }
 
-  // Fırın adımında ayar yoktur: solda yalnızca kısa bir bilgi durur, pizza "Fırına ver" düğmesiyle pişer.
+  // Fırın adımında ayar ve yazı yoktur; pizza "Fırına ver" düğmesiyle pişer.
   const ovenScene = step.id === 'firin'
-  if (ovenScene) {
-    tray = (
-      <div className="text-cream [text-shadow:0_2px_6px_rgba(0,0,0,0.7)]">
-        <p className="flex items-center gap-2 text-lg font-bold">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <circle cx="12" cy="13" r="8" />
-            <path d="M12 9v4l2.5 2M9 2h6" />
-          </svg>
-          Taş fırın hazır
-        </p>
-      </div>
-    )
-  }
 
   // Alt çubuktaki ana düğme: fırında pizzayı fırına verir, diğer adımlarda bir sonraki işe geçer.
   // Fırına ver ve "Farklı bir pizza daha ekle", daha belli olsun diye adım çubuğunun üstünde, ortada büyük durur.
@@ -1035,7 +1041,7 @@ export default function PizzaBuilderPage() {
       <div
         className="relative flex flex-1 flex-col overflow-hidden bg-cover bg-center"
         // Sahnenin iki yanı da aynı taş zeminle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
-        style={{ background: FLOOR, backgroundSize: `100% 100%, calc(min(100vw, (100vh - 4rem) * ${SCENE_RATIO}) * ${FLOOR_TILE / 100}) auto` }}
+        style={{ background: FLOOR, backgroundSize: `100% 100%, calc(min(100vw, (100vh - 4.5rem) * ${SCENE_RATIO}) * ${FLOOR_TILE / 100}) auto` }}
       >
         <h1 className="sr-only">Pizzanı oluştur</h1>
         {/* Kareli mutfak bezleri ekranın sol üst ve sağ alt köşesine serilidir (görsel sağ üst köşe içindir, aynalanır). */}
@@ -1048,7 +1054,7 @@ export default function PizzaBuilderPage() {
             className={`pointer-events-none absolute z-[1] w-[min(24vw,26rem)] select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] ${corner}`}
           />
         ))}
-        <div className="relative mx-auto w-full" style={{ maxWidth: `calc((100vh - 4rem) * ${SCENE_RATIO})` }}>
+        <div className="relative mx-auto w-full" style={{ maxWidth: `calc((100vh - 4.5rem) * ${SCENE_RATIO})` }}>
           <div
             ref={ovenRef}
             className="relative w-full overflow-hidden"
