@@ -36,7 +36,7 @@ export default function HomePage() {
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0">
               {[...MARQUEE, ...MARQUEE, ...MARQUEE].map((text, index) => (
-                <span key={index} className="font-hero flex items-center gap-8 pr-8 text-xl italic">
+                <span key={index} className="font-hero flex items-center gap-8 pr-8 text-2xl italic">
                   {text}
                   <span className="text-saffron">✱</span>
                 </span>
@@ -48,12 +48,16 @@ export default function HomePage() {
 
       {/* Sözümüz */}
       <section aria-labelledby="promise-title" className="relative overflow-hidden bg-forest px-4 py-16 sm:px-8 lg:px-[6vw]">
-        <Plate toppings={presetToppings(PRESETS[0])} className="absolute -top-12 -right-12 w-32 sm:-top-16 sm:-right-16 sm:w-72" />
+        <img
+          src="/images/ana-sayfa/karolu-bez.webp"
+          alt=""
+          className="pointer-events-none absolute -top-10 -right-10 w-40 rotate-12 drop-shadow-[0_20px_30px_rgba(0,0,0,0.45)] select-none sm:-top-16 sm:-right-12 sm:w-80"
+        />
         <div id="promise-title" className="sr-only">
           Sözümüz
         </div>
-        <p className="flex items-center gap-2 text-sm font-semibold text-flour/80">
-          <span className="font-hero text-2xl font-black text-saffron">01</span>
+        <p className="flex items-center gap-2 text-lg font-semibold text-flour/80">
+          <span className="font-hero text-3xl font-black text-saffron">01</span>
           <span aria-hidden="true" className="h-5 w-px bg-flour/40" />
           Sözümüz
         </p>
@@ -67,7 +71,7 @@ export default function HomePage() {
               <dt className="sr-only">{stat.label}</dt>
               <dd>
                 <span className="font-hero block text-6xl font-black text-saffron">{stat.value}</span>
-                <span className="text-sm text-flour/60">{stat.label}</span>
+                <span className="text-lg text-flour/70">{stat.label}</span>
               </dd>
             </div>
           ))}
@@ -91,10 +95,10 @@ export default function HomePage() {
           <h2 id="cta-title" className="font-hero mt-2 text-6xl font-black text-flour sm:text-8xl">
             Acıktın <span className="font-script font-bold text-forest">mı?</span>
           </h2>
-          <Link to="/siparis/olustur" className="mt-8 inline-block rounded-full bg-forest px-7 py-3.5 font-semibold text-flour shadow-lg transition hover:bg-forest/85">
+          <Link to="/siparis/olustur" className="mt-8 inline-block rounded-full bg-forest px-8 py-4 text-lg font-semibold text-flour shadow-lg transition hover:bg-forest/85">
             Pizzamı oluştur
           </Link>
-          <p className="mt-4 text-sm text-flour/85">Teslimat ücretsiz. Siparişini istediğin an düzenle ya da iptal et.</p>
+          <p className="mt-4 text-lg text-flour/90">Teslimat ücretsiz. Siparişini istediğin an düzenle ya da iptal et.</p>
         </div>
       </section>
     </div>

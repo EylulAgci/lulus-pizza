@@ -151,9 +151,9 @@
 .font-hero {
   font-variation-settings: "SOFT" 100;
 }
-/* Yeni tahta soldan kayarak gelir. */
+/* Yeni tahta soldan yuvarlanarak gelir. */
 @keyframes board-enter {
-  from { transform: translateX(-160%); opacity: 0; }
+  from { transform: translateX(-160%) rotate(-260deg); opacity: 0; }
 }
 @keyframes marquee {
   to { transform: translateX(-50%); }

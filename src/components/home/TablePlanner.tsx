@@ -46,9 +46,9 @@ export default function TablePlanner() {
             Sofrayı
           </SectionTitle>
         </div>
-        <p className="mt-3 max-w-md text-flour/75">Kaç kişi olduğunuzu seçin, kaç pizza gerektiğini biz söyleyelim.</p>
+        <p className="mt-3 max-w-md text-lg text-flour/80">Kaç kişi olduğunuzu seçin, kaç pizza gerektiğini biz söyleyelim.</p>
 
-        <p className="mt-8 text-sm font-semibold text-flour">Kişi sayısı</p>
+        <p className="mt-8 text-lg font-semibold text-flour">Kişi sayısı</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Kişi sayısı">
           {PEOPLE.map((value) => (
             <button
@@ -56,7 +56,7 @@ export default function TablePlanner() {
               type="button"
               aria-pressed={people === value}
               onClick={() => setPeople(value)}
-              className={`h-10 w-12 rounded-full border text-sm font-bold transition ${
+              className={`h-12 w-14 rounded-full border text-lg font-bold transition ${
                 people === value ? 'border-flour bg-flour text-forest' : 'border-flour/30 text-flour hover:border-flour'
               }`}
             >
@@ -68,16 +68,16 @@ export default function TablePlanner() {
         <p className="font-hero mt-8 text-6xl font-black text-saffron" aria-live="polite">
           {formatPrice(total)}
         </p>
-        <p className="mt-1 text-sm text-flour/70">
+        <p className="mt-1 text-lg text-flour/80">
           {summary} pizza · kişi başı yaklaşık {formatPrice(Math.round(total / people))} · teslimat ücretsiz
         </p>
         <Link
           to={`/siparis/olustur?boy=${sizes[0]}`}
-          className="mt-6 inline-block rounded-full bg-saffron px-6 py-3 font-semibold text-forest transition hover:bg-saffron/85"
+          className="mt-6 inline-block rounded-full bg-saffron px-8 py-4 text-lg font-semibold text-forest transition hover:bg-saffron/85"
         >
           Siparişe başla →
         </Link>
-        <p className="mt-2 text-xs text-flour/50">Fiyatlar margarita üzerinden hesaplanmıştır; malzemeye göre değişir.</p>
+        <p className="mt-2 text-sm text-flour/60">Fiyatlar margarita üzerinden hesaplanmıştır; malzemeye göre değişir.</p>
       </div>
 
       {/* Büyük yeşil daire: ortada kişi sayısı, çevresinde önerilen pizzalar */}

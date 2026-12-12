@@ -15,7 +15,7 @@ export default function MenuSection() {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 id="menu-title" className="font-hero text-5xl leading-tight font-black tracking-tight text-forest sm:text-6xl">
-            Bugünün <span className="font-script text-[1.15em] font-bold text-chili">menüsü.</span>
+            Enfes <span className="font-script text-[1.15em] font-bold text-chili">menümüz.</span>
           </h2>
           <p className="mt-2 max-w-md text-forest/70">Altı hazır pizza. Birini seç, oluşturucuda dilediğin gibi değiştir ya da sıfırdan kendi pizzanı yap.</p>
         </div>

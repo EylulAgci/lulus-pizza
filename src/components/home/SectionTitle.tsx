@@ -15,8 +15,8 @@ interface Props {
 export default function SectionTitle({ number, label, children, accent, dark = false, center = false }: Props) {
   return (
     <div className={center ? 'text-center' : ''}>
-      <p className={`flex items-center gap-2 text-sm font-semibold ${center ? 'justify-center' : ''} ${dark ? 'text-flour/80' : 'text-forest/70'}`}>
-        <span className={`font-hero text-2xl font-black ${dark ? 'text-saffron' : 'text-forest'}`}>{number}</span>
+      <p className={`flex items-center gap-2 text-lg font-semibold ${center ? 'justify-center' : ''} ${dark ? 'text-flour/80' : 'text-forest/70'}`}>
+        <span className={`font-hero text-3xl font-black ${dark ? 'text-saffron' : 'text-forest'}`}>{number}</span>
         <span aria-hidden="true" className={`h-5 w-px ${dark ? 'bg-flour/40' : 'bg-forest/30'}`} />
         {label}
       </p>

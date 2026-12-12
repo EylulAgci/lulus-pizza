@@ -4,6 +4,8 @@ import Plate from './Plate'
 import SectionTitle from './SectionTitle'
 
 const STEP_MS = 2600
+/** Tahta bir adım ilerlerken kendi çevresinde bu kadar döner (çevresi kadar yol alan bir tekerlek gibi). */
+const ROLL_DEG = 160
 const icon = (path: ReactNode) => (
   <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {path}
@@ -31,6 +33,7 @@ export default function HowItWorks() {
   }, [tick])
 
   const pizza = PRESETS[2]
+  const rollClass = 'h-full w-full transition-transform duration-700 ease-[cubic-bezier(.6,.05,.25,1)]'
   const boardClass = 'absolute bottom-0 aspect-square w-[34%] -translate-x-1/2 transition-[left,opacity] duration-700 ease-[cubic-bezier(.6,.05,.25,1)] sm:w-[24%]'
   return (
     <section id="nasil-calisir" aria-labelledby="how-title" className="scroll-mt-4 overflow-hidden bg-wheat px-4 py-16 sm:px-8 lg:px-[6vw]">
@@ -44,11 +47,15 @@ export default function HowItWorks() {
         {/* Bir önceki turun tahtası sağdan çıkıp kaybolur. */}
         {cycle > 0 && (
           <div key={cycle - 1} className={boardClass} style={{ left: '125%', opacity: 0 }} aria-hidden="true">
-            <Plate toppings={presetToppings(pizza)} className="h-full w-full" />
+            <div className={rollClass} style={{ transform: `rotate(${STEPS.length * ROLL_DEG}deg)` }}>
+              <Plate toppings={presetToppings(pizza)} className="h-full w-full" />
+            </div>
           </div>
         )}
         <div key={cycle} className={boardClass} style={{ left: `${[16.67, 50, 83.33][step]}%` }}>
-          <div className="h-full w-full animate-[board-enter_0.7s_cubic-bezier(.6,.05,.25,1)]">
+          {/* Dış katman yuvarlanarak girişi, iç katman adımlar arasındaki dönüşü yapar. */}
+          <div className="h-full w-full animate-[board-enter_0.8s_cubic-bezier(.6,.05,.25,1)]">
+            <div className={rollClass} style={{ transform: `rotate(${step * ROLL_DEG}deg)` }}>
             {step === 2 ? (
               <Plate toppings={presetToppings(pizza)} className="h-full w-full animate-[float-in_0.5s_ease-out]" />
             ) : (
@@ -70,6 +77,7 @@ export default function HowItWorks() {
                 )}
               </Plate>
             )}
+            </div>
           </div>
         </div>
       </div>
@@ -85,9 +93,9 @@ export default function HowItWorks() {
               className={`flex w-full flex-col items-center gap-1 rounded-2xl p-2 text-forest transition ${step === index ? 'opacity-100' : 'opacity-45 hover:opacity-75'}`}
             >
               {item.icon}
-              <span className="text-xs font-semibold">0{index + 1}</span>
+              <span className="text-base font-semibold">0{index + 1}</span>
               <span className="font-hero text-xl font-black sm:text-3xl">{item.title}</span>
-              <span className="hidden max-w-[16rem] text-sm sm:block">{item.text}</span>
+              <span className="hidden max-w-[19rem] text-lg sm:block">{item.text}</span>
             </button>
           </li>
         ))}

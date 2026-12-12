@@ -5,8 +5,6 @@ const REVIEWS = [
   { order: 'Sipariş #1688 · Paz 18:30', name: 'Burak Y.', item: '1 x Mantarlı, sossuz', stars: 5, text: 'Sossuz pizzayı ilk kez denedim; zeytinyağı ve mantar çok iyi gidiyor.', time: '34 dakikada kapıda' },
 ]
 
-const ZIGZAG = 'conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat'
-
 /** Mutfaktaki sipariş ipi gibi: yorumlar mandallarla asılı fişlerde durur. */
 export default function ReviewTickets() {
   return (
@@ -15,28 +13,34 @@ export default function ReviewTickets() {
         <h2 id="reviews-title" className="font-hero text-5xl leading-tight font-black tracking-tight text-forest sm:text-6xl">
           Fırından <span className="font-script text-[1.15em] font-bold text-chili">yorumlar.</span>
         </h2>
-        <p className="text-sm text-forest/60">Örnek müşteri yorumları</p>
+        <p className="text-base text-forest/60">Örnek müşteri yorumları</p>
       </div>
-      <div className="relative mt-10">
-        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 rounded-full bg-forest" />
-        <ul className="grid gap-6 pt-0 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative mt-12">
+        {/* Mutfaktaki paslanmaz çelik sipariş rayı */}
+        <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)]" />
+        <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {REVIEWS.map((review, index) => (
-            <li key={review.order} className="relative pt-3" style={{ transform: `rotate(${[-1.5, 1, -0.5, 1.5][index]}deg)`, transformOrigin: 'top center' }}>
-              {/* Mandal */}
-              <span aria-hidden="true" className="absolute top-0 left-1/2 z-10 h-5 w-4 -translate-x-1/2 rounded-sm bg-forest" />
-              <figure
-                className="bg-white px-5 pt-6 pb-8 font-mono text-[13px] text-forest shadow-[0_10px_20px_rgba(28,51,23,0.15)]"
-                style={{ mask: ZIGZAG, WebkitMask: ZIGZAG }}
-              >
-                <p className="text-[11px] text-forest/60">{review.order}</p>
-                <p className="mt-3 font-bold">{review.name}</p>
-                <p className="text-forest/70">{review.item}</p>
-                <p className="mt-1 text-chili" aria-label={`5 üzerinden ${review.stars} yıldız`}>
+            <li key={review.order} className="relative pt-1" style={{ transform: `rotate(${[-2, 1.5, -1, 2][index]}deg)`, transformOrigin: 'top center' }}>
+              {/* Telefonda fişler alt alta dizildiği için her fişin kendi rayı vardır. */}
+              {index > 0 && <span aria-hidden="true" className="absolute inset-x-0 top-3 h-3 rounded-full bg-gradient-to-b from-zinc-200 via-zinc-400 to-zinc-600 shadow-[0_4px_8px_rgba(0,0,0,0.25)] sm:hidden" />}
+              <img src="/images/ana-sayfa/mandal.webp" alt="" className="absolute -top-2 left-1/2 z-10 h-16 -translate-x-1/2 drop-shadow-md select-none" />
+              <figure className="relative isolate mt-6 px-7 pt-9 pb-14 font-mono text-[15px] text-zinc-800">
+                {/* Kağıt ve gölgesi yazıdan ayrı bir katmandadır. */}
+                <img
+                  src="/images/ana-sayfa/fis.webp"
+                  alt=""
+                  className="absolute inset-0 -z-10 h-full w-full drop-shadow-[0_12px_14px_rgba(28,51,23,0.22)] select-none"
+                />
+                <p className="text-center text-xs tracking-widest text-zinc-500 uppercase">Lulu&apos;s · Sipariş fişi</p>
+                <p className="mt-1 text-center text-[13px] text-zinc-500">{review.order}</p>
+                <p className="mt-3 border-t border-dashed border-zinc-400 pt-3 font-bold">{review.name}</p>
+                <p className="text-zinc-600">{review.item}</p>
+                <p className="mt-1 text-lg text-chili" aria-label={`5 üzerinden ${review.stars} yıldız`}>
                   {'★'.repeat(review.stars)}
-                  <span className="text-forest/20">{'★'.repeat(5 - review.stars)}</span>
+                  <span className="text-zinc-300">{'★'.repeat(5 - review.stars)}</span>
                 </p>
-                <blockquote className="font-hero mt-3 text-lg leading-snug italic">{review.text}</blockquote>
-                <figcaption className="mt-4 text-[11px] font-bold">{review.time}</figcaption>
+                <blockquote className="font-hero mt-3 border-t border-dashed border-zinc-400 pt-3 text-xl leading-snug text-forest italic">{review.text}</blockquote>
+                <figcaption className="mt-4 text-[13px] font-bold">{review.time}</figcaption>
               </figure>
             </li>
           ))}
