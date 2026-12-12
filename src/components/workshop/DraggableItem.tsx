@@ -58,6 +58,7 @@ export default function DraggableItem({ label, image, onRelease, disabled, press
         onPointerDown={handleDown}
         onPointerMove={handleMove}
         onPointerUp={handleUp}
+        // Tarayıcı hareketi kaydırma sayarsa sürükleme iptal edilir.
         onPointerCancel={() => {
           start.current = null
           dragging.current = false
@@ -69,7 +70,9 @@ export default function DraggableItem({ label, image, onRelease, disabled, press
             onRelease(null)
           }
         }}
-        className="block w-full touch-none select-none disabled:cursor-not-allowed disabled:opacity-40"
+        // Dokunmatik ekranda tepsinin kaydığı yöndeki hareket tarayıcıya bırakılır: telefonda yatay kaydırma tepsiyi kaydırır,
+        // pizzaya doğru (aşağı) çekmek malzemeyi sürükler. Geniş ekranda tepsi dikey kayar, pizza yandadır.
+        className="block w-full touch-pan-x select-none disabled:cursor-not-allowed disabled:opacity-40 lg:touch-pan-y"
       >
         {children}
       </button>
