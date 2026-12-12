@@ -79,8 +79,8 @@ const photoStyle: CSSProperties = {
  * Zemin: fotoğraftaki taşlarla aynı, kenarları birbirine eklenebilen bir doku. Karolar fotoğraftakilerle aynı boyda
  * görünsün diye bir doku parçası sahne genişliğinin %36'sını kaplar; kenarlara doğru hafifçe kararır.
  */
-/** Fırının çevresi: hafif unlu, fırçalanmış çelik bir şef tezgahı. Kenarlara doğru hafifçe kararır. */
-const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 50%, rgba(20,20,24,0.35) 100%), url(${workshopImage('tezgah-celik')}) center / cover no-repeat`
+const FLOOR_TILE = 42
+const FLOOR = `radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(20,14,10,0.45) 100%), url(${workshopImage('zemin-tas')}) repeat`
 /** Pizza önde, küreğin üstünde durur: genişliği ve merkezinin yüksekliği (sahneye göre %). */
 const FORE_WIDTH = 22
 const PEEL_FADE = 'linear-gradient(to bottom, black 62%, transparent 80%)'
@@ -593,6 +593,7 @@ export default function PizzaBuilderPage() {
   // Alt kısım beyaz bir kutu değildir: başlık, adımlar ve düğme doğrudan sahnenin üstünde durur.
   // Koyu taş zeminli fırın sahnesinde yazılar açık renkli, açık renkli tezgahta koyu renklidir.
   const dark = ovenScene
+  const steelCounter = stepIndex < PIZZA_STEPS.findIndex((item) => item.id === 'firin')
   const textTone = dark ? 'text-cream [text-shadow:0_2px_6px_rgba(0,0,0,0.75)]' : 'text-ink'
   const softTone = dark ? 'text-cream/85' : 'text-ink/70'
   const bottomBar = (
@@ -703,7 +704,7 @@ export default function PizzaBuilderPage() {
   const barDock = (
     <div
       className={`z-30 lg:fixed lg:inset-x-0 lg:bottom-0 lg:m-0 lg:bg-gradient-to-t lg:to-transparent lg:pt-12 ${
-        dark ? 'lg:from-black/60 lg:via-black/30' : 'lg:from-[#e9d6b9] lg:via-[#e9d6b9]/80'
+        dark ? 'lg:from-black/60 lg:via-black/30' : steelCounter ? 'lg:from-[#c4c7ca] lg:via-[#c4c7ca]/80' : 'lg:from-[#e9d6b9] lg:via-[#e9d6b9]/80'
       }`}
     >
       <div className="relative mx-auto max-w-[1500px] px-3 pb-4 sm:px-6 lg:px-8 lg:pb-10">
@@ -719,11 +720,11 @@ export default function PizzaBuilderPage() {
       <div
         className="relative flex flex-1 flex-col overflow-hidden bg-cover bg-center"
         // Sahnenin iki yanı da aynı taş zeminle dolar; ekran ne kadar geniş olursa olsun boşluk görünmez.
-        style={{ background: FLOOR }}
+        style={{ background: FLOOR, backgroundSize: `100% 100%, calc(min(100vw, (100vh - 4rem) * ${SCENE_RATIO}) * ${FLOOR_TILE / 100}) auto` }}
       >
         <h1 className="sr-only">Pizzanı oluştur</h1>
         {/* Kareli mutfak bezleri ekranın sol üst ve sağ alt köşesine serilidir (görsel sağ üst köşe içindir, aynalanır). */}
-        {['right-0 bottom-0 -scale-y-100'].map((corner) => (
+        {['top-0 left-0 -scale-x-100', 'right-0 bottom-0 -scale-y-100'].map((corner) => (
           <img
             key={corner}
             src={workshopImage('bez-kose')}
@@ -736,7 +737,7 @@ export default function PizzaBuilderPage() {
           <div
             ref={ovenRef}
             className="relative w-full overflow-hidden"
-            style={{ aspectRatio: String(SCENE_RATIO) }}
+            style={{ aspectRatio: String(SCENE_RATIO), background: FLOOR, backgroundSize: `100% 100%, ${FLOOR_TILE}% auto` }}
           >
             <img
               src={workshopImage('firin-foto')}
@@ -759,8 +760,21 @@ export default function PizzaBuilderPage() {
 
   return (
     // Bütün ekranı kaplayan tezgah: seçenekler, sahne ve sipariş fişi yukarıdan görünen tezgahın üstünde durur.
-    <div className="flex-1 overflow-clip bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${workshopImage('sahne-tezgah')})`, backgroundColor: '#e9d6b9' }}>
-    <div className="mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-[3vw] lg:pb-48">
+    // İlk dört adımda (hamur, sos, malzeme, baharat) zemin hafif unlu çelik bir şef tezgahıdır, sağ alt köşesinde kareli bez durur.
+    // Teslimat adımında ahşap tezgah kalır.
+    <div
+      className="relative flex-1 overflow-clip bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: `url(${workshopImage(steelCounter ? 'tezgah-celik' : 'sahne-tezgah')})`, backgroundColor: steelCounter ? '#c4c7ca' : '#e9d6b9' }}
+    >
+      {steelCounter && (
+        <img
+          src={workshopImage('bez-kose')}
+          alt=""
+          draggable={false}
+          className="pointer-events-none absolute right-0 bottom-0 w-[min(26vw,24rem)] -scale-y-100 select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.35)]"
+        />
+      )}
+    <div className="relative mx-auto space-y-5 px-3 py-5 sm:px-6 lg:px-[3vw] lg:pb-48">
       <h1 className="sr-only">Pizzanı oluştur</h1>
 
       {/* Geniş ekranda seçenekler ekranın en solunda, sipariş fişi en sağında; sahne kalan alanın tam ortasındadır. */}
