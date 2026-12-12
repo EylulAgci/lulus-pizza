@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import OrderCard from '../components/OrderCard'
 import type { OrderStatus } from '../interfaces/order'
+import { formatPrice } from '../data/pizzaWorkshop'
 import { getOrders, orderStatus, STATUS_LABELS } from '../services/orderStorage'
 
 const STATUS_KEYS = Object.keys(STATUS_LABELS) as OrderStatus[]
@@ -10,6 +11,9 @@ export default function OrdersPage() {
   const [orders] = useState(getOrders)
   const [params, setParams] = useSearchParams()
   const selected = (params.get('durum') ?? '') as OrderStatus | ''
+  // Birden fazla pizzalık bir sipariş verildikten sonra (?son=id1,id2) yalnızca o siparişin pizzaları gösterilir.
+  const recentIds = params.get('son')?.split(',').filter(Boolean) ?? []
+  const recent = orders.filter((order) => recentIds.includes(order.id))
 
   // Durumlar sayfa açıldığı ana göre hesaplanır.
   const statuses = useMemo(() => new Map(orders.map((order) => [order.id, orderStatus(order)])), [orders])
@@ -32,7 +36,23 @@ export default function OrdersPage() {
         </Link>
       </header>
 
-      {orders.length === 0 ? (
+      {recent.length > 0 ? (
+        <section aria-labelledby="recent-title" className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="recent-title" className="text-2xl font-bold">
+              Son siparişin: {recent.reduce((sum, order) => sum + order.quantity, 0)} pizza · {formatPrice(recent.reduce((sum, order) => sum + order.total, 0))}
+            </h2>
+            <button type="button" onClick={() => setParams({}, { replace: true })} className="font-semibold text-tomato underline-offset-4 hover:underline">
+              Tüm siparişlerimi gör
+            </button>
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {recent.map((order) => (
+              <OrderCard key={order.id} order={order} />
+            ))}
+          </div>
+        </section>
+      ) : orders.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-line bg-paper px-6 py-14 text-center">
           <h2 className="text-2xl font-bold">Henüz siparişin yok</h2>
           <p className="mt-2 text-muted">Hamurundan malzemesine kadar pizzanı kendin oluştur, biz taş fırında pişirelim.</p>
