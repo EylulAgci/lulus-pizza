@@ -20,6 +20,10 @@ Müşterinin pizzasını hamurundan baharatına kadar adım adım, etkileşimli 
 
 ![Kişi sayısına göre pizza ve tutar hesaplayan sofra planlayıcısı](docs/ekran-goruntuleri/6-sofra.png)
 
+**Müşteri yorumları**
+
+![İpe mandalla asılmış sipariş fişleri şeklinde müşteri yorumları](docs/ekran-goruntuleri/7-yorumlar.png)
+
 ## Özellikler
 
 ### Ana sayfa
