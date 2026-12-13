@@ -16,9 +16,9 @@ Müşterinin pizzasını hamurundan baharatına kadar adım adım, etkileşimli 
 |---|---|
 | ![Sepetteki pizzalar ve sipariş formu](docs/ekran-goruntuleri/4-sepet.png) | ![Sipariş durumu ve sipariş fişi](docs/ekran-goruntuleri/5-siparis-detayi.png) |
 
-| Siparişlerim | Telefon görünümü |
-|---|---|
-| ![Verilen siparişlerin listesi](docs/ekran-goruntuleri/6-siparislerim.png) | ![Telefonda pizza oluşturma ekranı](docs/ekran-goruntuleri/7-telefon.png) |
+**Sofra planlayıcısı**
+
+![Kişi sayısına göre pizza ve tutar hesaplayan sofra planlayıcısı](docs/ekran-goruntuleri/6-sofra.png)
 
 ## Özellikler
 
