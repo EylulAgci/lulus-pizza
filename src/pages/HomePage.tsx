@@ -51,6 +51,8 @@ export default function HomePage() {
       <section aria-labelledby="promise-title" className="relative overflow-hidden bg-forest px-4 py-16 sm:px-8 lg:px-[6vw]">
         <img
           src="/images/ana-sayfa/karolu-bez.webp"
+          loading="lazy"
+          decoding="async"
           alt=""
           className="pointer-events-none absolute -top-10 -right-10 w-40 rotate-12 drop-shadow-[0_20px_30px_rgba(0,0,0,0.45)] select-none sm:-top-16 sm:-right-12 sm:w-80"
         />

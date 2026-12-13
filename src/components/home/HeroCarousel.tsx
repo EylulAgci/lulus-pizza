@@ -81,7 +81,7 @@ export default function HeroCarousel() {
             className="absolute transition-all duration-700 ease-[cubic-bezier(.6,.05,.25,1)]"
             style={{ left: slot.left, top: slot.top, width: slot.width, zIndex: slot.z, opacity: slot.opacity }}
           >
-            <Plate photo={preset.photo} />
+            <Plate photo={preset.photo} eager />
           </div>
         )
       })}

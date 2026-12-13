@@ -76,7 +76,7 @@ export default function TablePlanner() {
       {/* Büyük yeşil daire: ortada kişi sayısı, çevresinde önerilen pizzalar */}
       {/* Tepeden görülen, kırmızı beyaz karolu örtülü yuvarlak masa; ortada kişi sayısı yazan bir kart durur. */}
       <div className="relative mx-auto aspect-square w-full max-w-lg">
-        <img src="/images/ana-sayfa/masa.webp" alt="" className="absolute inset-0 h-full w-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)] select-none" />
+        <img src="/images/ana-sayfa/masa.webp" loading="lazy" decoding="async" alt="" className="absolute inset-0 h-full w-full drop-shadow-[0_24px_30px_rgba(0,0,0,0.45)] select-none" />
         <div className="absolute inset-0 grid place-items-center text-center">
           <div className="grid aspect-square w-[30%] place-items-center rounded-full bg-flour text-forest shadow-[0_8px_18px_rgba(0,0,0,0.3)]">
             <div>

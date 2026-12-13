@@ -30,11 +30,13 @@ export default function ReviewTickets() {
                 ['--sallanma' as string]: `${[-2, 1.5, -1, 2][index] + (index % 2 ? -6 : 6)}deg`,
               }}
             >
-              <img src="/images/ana-sayfa/mandal.webp" alt="" className="absolute -top-5 left-1/2 z-10 h-24 -translate-x-1/2 drop-shadow-[0_4px_4px_rgba(0,0,0,0.35)] select-none" />
+              <img src="/images/ana-sayfa/mandal.webp" loading="lazy" decoding="async" alt="" className="absolute -top-5 left-1/2 z-10 h-24 -translate-x-1/2 drop-shadow-[0_4px_4px_rgba(0,0,0,0.35)] select-none" />
               <figure className="relative isolate mt-6 px-7 pt-14 pb-12 font-mono text-[15px] text-zinc-800">
                 {/* Kağıt ve gölgesi yazıdan ayrı bir katmandadır. */}
                 <img
                   src="/images/ana-sayfa/fis.webp"
+                  loading="lazy"
+                  decoding="async"
                   alt=""
                   className="absolute inset-0 -z-10 h-full w-full select-none [filter:sepia(0.32)_saturate(1.25)_brightness(0.98)_drop-shadow(0_12px_14px_rgba(28,51,23,0.22))]"
                 />

@@ -64,11 +64,13 @@ export default function HowItWorks() {
               <Plate className="h-full w-full">
                 {step === 1 && (
                   <>
-                    <img src={workshopImage('acik-hamur')} alt="" className="absolute inset-[9%] h-[82%] w-[82%] animate-[float-in_0.5s_ease-out] object-contain" />
+                    <img src={workshopImage('acik-hamur')} loading="lazy" decoding="async" alt="" className="absolute inset-[9%] h-[82%] w-[82%] animate-[float-in_0.5s_ease-out] object-contain" />
                     {['mozzarella', 'biber', 'domates-dilim', 'misir'].map((name, index) => (
                       <img
                         key={name}
                         src={workshopImage(name)}
+                        loading="lazy"
+                        decoding="async"
                         alt=""
                         className="absolute h-[26%] w-[26%] animate-[float-in_0.6s_ease-out] object-contain drop-shadow"
                         style={{ left: `${[18, 54, 22, 52][index]}%`, top: `${[20, 18, 52, 54][index]}%`, animationDelay: `${index * 90}ms` }}
